@@ -35,3 +35,6 @@ nbproject/Makefile-*
 disassembly/
 *.map
 queuelogs
+
+# MACOS
+.DS_Store
