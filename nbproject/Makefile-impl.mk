@@ -24,7 +24,7 @@ CLEAN_SUBPROJECTS=${CLEAN_SUBPROJECTS_${SUBPROJECTS}}
 
 
 # Project Name
-PROJECTNAME=micromouse-test-enviroment.X
+PROJECTNAME=micromouse
 
 # Active Configuration
 DEFAULTCONF=default
