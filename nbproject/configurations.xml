@@ -15,6 +15,12 @@
       <itemPath>inc/serialProtocol.h</itemPath>
       <itemPath>inc/switches.h</itemPath>
       <itemPath>inc/movement.h</itemPath>
+      <itemPath>inc/motorControls.h</itemPath>
+      <itemPath>inc/bluetoothComms.h</itemPath>
+      <itemPath>inc/exploration.h</itemPath>
+      <itemPath>inc/sensors.h</itemPath>
+      <itemPath>inc/map.h</itemPath>
+      <itemPath>inc/batteryControl.h</itemPath>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"
