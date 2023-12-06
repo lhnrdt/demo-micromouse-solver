@@ -14,6 +14,7 @@
       <itemPath>inc/serialComms.h</itemPath>
       <itemPath>inc/serialProtocol.h</itemPath>
       <itemPath>inc/switches.h</itemPath>
+      <itemPath>inc/movement.h</itemPath>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"
