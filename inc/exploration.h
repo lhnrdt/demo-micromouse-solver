@@ -1,6 +1,6 @@
 /* 
  * File:   exploration.h
- * Author: proto
+ * Author: Johannes
  *
  * Created on December 6, 2023, 1:55 PM
  */
