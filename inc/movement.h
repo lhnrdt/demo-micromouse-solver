@@ -8,6 +8,12 @@
 #ifndef MOVEMENT_H
 #define	MOVEMENT_H
 
+/**
+ * Moves Mouse forward
+ * @param speed 
+ */
+void moveForward(short speed);
+
 
 
 #endif	/* MOVEMENT_H */
