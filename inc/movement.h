@@ -22,19 +22,16 @@ void moveBackward(float speed);
 
 /**
  * Performs a 90 degree left turn
- * @param speed in m/s
  */
 void turnLeft();
 
 /**
  * Performs a 90 degree right turn
- * @param speed in m/s
  */
 void turnRight();
 
 /**
  * Performs a 180 degree turn
- * @param speed in m/s
  */
 void turn180();
 
