@@ -6,6 +6,8 @@
  * initializing the module, sending data to the module, receiving data from the
  * module, and checking if data is available to be read from the module.
  * 
+ * TODO: Implementation depends on the hardware being used.
+ * 
  * Created on December 6, 2023, 1:55 PM
  */
 
