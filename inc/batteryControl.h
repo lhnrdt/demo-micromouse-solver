@@ -11,3 +11,14 @@
 
 #endif	/* BATTERYCONTROL_H */
 
+/**
+ * Returns the charching status of the battery in %  
+ */
+void getBatteryStatus();
+
+/**
+ * Retruns an alert when the charching status gets below 15%
+ */
+void loadingAlert();
+
+
