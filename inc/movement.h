@@ -8,6 +8,9 @@
 #ifndef MOVEMENT_H
 #define	MOVEMENT_H
 
+#include "sensors.h"
+#include "motorControls.h"
+
 /**
  * Moves Robot Forward
  * @param speed in m/s
