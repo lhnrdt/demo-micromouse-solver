@@ -4,7 +4,7 @@
 #include "IOconfig.h"
 #include "myPWM.h"
 #include "serialComms.h"
-
+#include "adc.h"
 /**
  * Calls all the setup functions for the system.
  */
@@ -13,6 +13,7 @@ void setup(void) {
     setupIO(); // configures inputs and outputs
     setupPWM();
     setupUART1();
+    setupADC1();
     
     putsUART1("Oscillator configured.\n");
     putsUART1("IO setup.\n");
