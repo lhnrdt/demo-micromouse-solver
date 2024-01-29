@@ -100,8 +100,14 @@ void setupADC1()
     // begin interrupt configuration
     
     IFS0bits.AD1IF = 0;     // clear interrupt flag in setup
-    IEC0bits.AD1IE = 0;     // disable interrupt
+    IEC0bits.AD1IE = 1;     // disable interrupt
     IPC3bits.AD1IP = 5;     // set priority to 5 (are we sure?)
     
 }
 
+void __attribute__((interrupt, no_auto_psv)) _ADC1Interrupt(void)
+{
+    IFS0bits.AD1IF=0; //reset the interrupt flag
+    AD1CON1bits.ASAM=0; //stop the sampling
+    // rest is handled in DMA interrupt in dma.c
+}
