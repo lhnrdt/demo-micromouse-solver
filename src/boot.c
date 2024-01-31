@@ -18,4 +18,3 @@ void setup(void) {
     setupADC1();
     initDmaChannel4();
 }
-
