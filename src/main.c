@@ -14,13 +14,27 @@
 #include "myTimers.h"
 #include "LEDcontrol.h"
 #include "serialComms.h"
+#include "dma.h"
+#include "sensors.h"
+
+char messageString[100];
+
+void streamPotentiometerValues(void)
+{
+    tx_UART1(0x03);
+    tx_UART1((uint8_t)sensor_to_distance_mm(TEST_SENSOR));
+    tx_UART1(0xFC);
+    setDC1((float)TEST_SENSOR / 4095);
+}
 
 /**
- * 
-*/
+ *
+ */
 int main()
 {
     setup();
+    initTimer1InMS(10, streamPotentiometerValues);
+    startTimer1();
 
     while (1)
     {

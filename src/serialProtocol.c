@@ -41,43 +41,43 @@ void processCommand(char *command)
     if (sscanf(command, "<setDC1 %d>", &dc1) == 1)
     {
         if (dc1 > 100)
-            putsUART1("DC1 too high\n");
+            tx_UART("DC1 too high\n");
         else if (dc1 < 0)
-            putsUART1("DC1 too low\n");
+            tx_UART("DC1 too low\n");
         else
         {
             setDC1((float) dc1 / 100);
             // send the new value back to the PC
             sprintf(message, "DC1 set to %d\n", dc1);
-            putsUART1(message);
+            tx_UART(message);
         }
     }
     else if (sscanf(command, "<setLED4 %d>", &ledValue) == 1)
     {
         setLED4(ledValue);
         sprintf(message, "LED4 set to %d\n", ledValue);
-        putsUART1(message);
+        tx_UART(message);
     }
     else if (sscanf(command, "<setLED5 %d>", &ledValue) == 1)
     {
         setLED5(ledValue);
         sprintf(message, "LED5 set to %d\n", ledValue);
-        putsUART1(message);
+        tx_UART(message);
     }
     else if (sscanf(command, "<setLED6 %d>", &ledValue) == 1)
     {
         setLED6(ledValue);
         sprintf(message, "LED6 set to %d\n", ledValue);
-        putsUART1(message);
+        tx_UART(message);
     }
     else if (sscanf(command, "<setLED7 %d>", &ledValue) == 1)
     {
         setLED7(ledValue);
         sprintf(message, "LED7 set to %d\n", ledValue);
-        putsUART1(message);
+        tx_UART(message);
     }
     else
     {
-        putsUART1("Unknown command\n");
+        tx_UART("Unknown command\n");
     }
 }
