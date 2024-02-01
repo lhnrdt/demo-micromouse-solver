@@ -14,21 +14,24 @@
 #include "myTimers.h"
 #include "LEDcontrol.h"
 #include "serialComms.h"
+#include "serialProtocol.h"
 #include "dma.h"
 #include "sensors.h"
 #include "myPWM.h"
 
-char messageString[100];        
+char messageString[100];
 
 void streamPotentiometerValues(void)
 {
-    tx_UART1(0x03);
-    tx_UART1((uint8_t) (TEST_SENSOR / 4065.0 * 255.0));
-    tx_UART1(sensor_to_distance_mm_poly4(TEST_SENSOR));
-    tx_UART1(sensor_to_distance_mm_poly5(TEST_SENSOR)); 
-    tx_UART1(sensor_to_distance_mm_log(TEST_SENSOR));
-    tx_UART1(0xFC);
-    setDC1((float) TEST_SENSOR / 4095);
+    uint8_t values[] = {
+        (uint8_t)(TEST_SENSOR / 4065.0 * 255.0),
+        sensor_to_distance_mm_poly4(TEST_SENSOR),
+        sensor_to_distance_mm_poly5(TEST_SENSOR),
+        sensor_to_distance_mm_log(TEST_SENSOR),
+    };
+    streamValueArray(values, 4);
+
+    setDC1((float)TEST_SENSOR / 4095);
 }
 
 /**

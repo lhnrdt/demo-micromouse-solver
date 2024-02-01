@@ -40,6 +40,7 @@ extern int bufferIndex;              // index for UART1 buffer
 
 void setupUART1(void);
 void tx_UART(char *buffer);
-
 void tx_UART1(uint8_t data);
+
+void streamValueArray(uint8_t *values, int length);
 #endif /* __SERIALCOMMS_H__ */

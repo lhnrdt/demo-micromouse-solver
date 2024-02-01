@@ -160,3 +160,14 @@ void tx_UART1(uint8_t data)
 		;			/* wait if the buffer is full */
 	U1TXREG = data; /* transfer data byte to TX reg */
 }
+
+void streamValueArray(uint8_t *values, int length)
+{
+	int i;
+	tx_UART1(0x03); // start of transmission
+	for (i = 0; i < length; i++)
+	{
+		tx_UART1(values[i]);
+	}
+	tx_UART1(0xFC); // end of transmission
+}
