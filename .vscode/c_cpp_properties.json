@@ -1,0 +1,33 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "/opt/microchip/xc16/v2.10/include/**",
+                "/opt/microchip/xc16/v2.10/support/generic/h",
+                "/opt/microchip/xc16/v2.10/support/dsPIC33F/h",
+                "${workspaceFolder}/inc"
+            ],
+            "defines": [
+                "__dsPIC33FJ64MC802__"
+            ],
+            "compilerPath": "/opt/microchip/xc16/v2.10/bin/xc16-gcc",
+            "cStandard": "c99",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-gcc-x64"
+        },
+        {
+            "name": "xc16",
+            "includePath": [
+                "${workspaceFolder}/**"
+            ],
+            "defines": [],
+            "compilerPath": "/usr/bin/clang",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-clang-x64"
+        }
+    ],
+    "version": 4
+}
