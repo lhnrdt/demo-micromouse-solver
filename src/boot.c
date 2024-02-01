@@ -16,5 +16,6 @@ void setup(void) {
     setupPWM();
     setupUART1();
     setupADC1();
+    startADC1();
     initDmaChannel4();
 }

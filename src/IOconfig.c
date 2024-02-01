@@ -10,11 +10,11 @@ void setupIO()
 {
 
     int i;
-    AD1PCFGL=0xFFFF; //all pins are now digital, by default they are analogue
+    AD1PCFGL=0b1111111111011110; //set pin configuration, by default they are analogue
     
     // Configure analogue input pins (datasheet 11.3) for ADC1
-    TRISAbits.TRISA0 = 1;   // for ADC to sample voltage from AN0, set it to input 
-    AD1PCFGLbits.PCFG0 = 0; // Then set it to analogue mode
+    // TRISAbits.TRISA0 = 1;   // for ADC to sample voltage from AN0, set it to input 
+    //AD1PCFGLbits.PCFG0 = 0; // Then set it to analogue mode
     
     // set LEDs as output
     TRISBbits.TRISB15 = 0;

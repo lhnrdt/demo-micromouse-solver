@@ -1,7 +1,7 @@
 #include "sensors.h"
 #include <math.h>
 
-double sensor_to_distance_mm_poly4(unsigned int value12Bit)
+uint8_t sensor_to_distance_mm_poly4(unsigned short value12Bit)
 {
 
     // Polynomial coefficients
@@ -14,10 +14,10 @@ double sensor_to_distance_mm_poly4(unsigned int value12Bit)
     // Calculating the distance in mm
     double distance_in_mm = a0 + a1 * value12Bit + a2 * pow(value12Bit, 2) + a3 * pow(value12Bit, 3) + a4 * pow(value12Bit, 4);
 
-    return distance_in_mm;
+    return (uint8_t)distance_in_mm;
 }
 
-double sensor_to_distance_mm_poly5(unsigned int value12Bit)
+uint8_t sensor_to_distance_mm_poly5(unsigned short value12Bit)
 {
 
     // Polynomial coefficients
@@ -31,10 +31,10 @@ double sensor_to_distance_mm_poly5(unsigned int value12Bit)
     // Calculating the distance in mm
     double distance_in_mm = a0 + a1 * value12Bit + a2 * pow(value12Bit, 2) + a3 * pow(value12Bit, 3) + a4 * pow(value12Bit, 4) + a5 * pow(value12Bit, 5);
 
-    return distance_in_mm;
+    return (uint8_t)distance_in_mm;
 }
 
-double sensor_to_distance_mm_log(unsigned int value12Bit)
+uint8_t sensor_to_distance_mm_log(unsigned short value12Bit)
 {
 
     // Logarithmic coefficients
@@ -50,5 +50,5 @@ double sensor_to_distance_mm_log(unsigned int value12Bit)
     // Calculating the distance in mm
     double distance_in_mm = a * log(value12Bit) + b;
 
-    return distance_in_mm;
+    return (uint8_t)distance_in_mm;
 }

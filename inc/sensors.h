@@ -10,25 +10,28 @@
 #ifndef SENSORS_H
 #define SENSORS_H
 
+#include <stdint.h> 
+
 /**
  * @brief Converts the sensor reading to distance in mm using a 4th degree polynomial
+ * (works best for now, needs further testing)
  * @param value12Bit The sensor reading
  * @return The distance in mm
  */
-double sensor_to_distance_mm_poly4(unsigned int value12Bit);
+uint8_t sensor_to_distance_mm_poly4(unsigned short value12Bit);
 
 /**
  * @brief Converts the sensor reading to distance in mm using a 5th degree polynomial
  * @param value12Bit The sensor reading
  * @return The distance in mm
  */
-double sensor_to_distance_mm_poly5(unsigned int value12Bit);
+uint8_t sensor_to_distance_mm_poly5(unsigned short value12Bit);
 
 /**
  * @brief Converts the sensor reading to distance in mm using a logarithmic function
  * @param value12Bit The sensor reading
  * @return The distance in mm
  */
-double sensor_to_distance_mm_log(unsigned int value12Bit);
+uint8_t sensor_to_distance_mm_log(unsigned short value12Bit);
 
 #endif /* SENSORS_H */

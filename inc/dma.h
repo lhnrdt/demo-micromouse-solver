@@ -14,6 +14,9 @@ extern unsigned int adcData[32] __attribute__((space(dma)));
 
 void initDmaChannel4(void);
 
-#define TEST_SENSOR adcData[0] // AN5
+//add some defines to make accessing data more readable
+
+#define IO_1 adcData[0] //AN0
+#define TEST_SENSOR adcData[1]  //AN5
 
 #endif /* DMA_H */
