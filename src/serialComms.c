@@ -28,7 +28,7 @@ void setupUART1(void)
 
 	U1MODEbits.ABAUD = 0; // no auto baud rate detection
 	U1MODEbits.PDSEL = 0; // select 8 bits date, no parity
-	U1MODEbits.STSEL = 0; // one stop bit
+	U1MODEbits.STSEL = 1; // one stop bit
 	U1MODEbits.BRGH = 0;  // No High Speed Mode
 
 	IFS0bits.U1RXIF = 0; // reset the receive interrupt flag
@@ -75,9 +75,9 @@ void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 		if (rxChar == '>')
 		{
 			uartBuffer[bufferIndex] = '\0';
-			tx_UART("\n###");
-			tx_UART(uartBuffer);
-			tx_UART("###\n");
+			tx_UART1("\n###");
+			tx_UART1(uartBuffer);
+			tx_UART1("###\n");
 			processCommand(uartBuffer);
 			bufferIndex = 0;
 		}
@@ -85,7 +85,7 @@ void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 	else
 	{
 		// buffer overflow
-		tx_UART("Buffer overflow\n");
+		tx_UART1("Buffer overflow\n");
 		bufferIndex = 0;
 	}
 
@@ -154,7 +154,7 @@ void tx_UART(char *buffer)
 	}
 }
 
-void tx_UART1(uint8_t data)
+void tx_UART1(int8_t data)
 {
 	while (U1STAbits.UTXBF)
 		;			/* wait if the buffer is full */

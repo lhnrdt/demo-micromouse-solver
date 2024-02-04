@@ -4,6 +4,7 @@
         "xc.h": "c",
         "stdio.h": "c",
         "sensors.h": "c",
-        "dma.h": "c"
+        "dma.h": "c",
+        "cstdint": "cpp"
     }
 }

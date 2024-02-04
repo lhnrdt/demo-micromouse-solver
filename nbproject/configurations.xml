@@ -46,8 +46,8 @@
         <itemPath>src/oscillator.c</itemPath>
         <itemPath>src/serialComms.c</itemPath>
         <itemPath>src/serialProtocol.c</itemPath>
+        <itemPath>src/switches.c</itemPath>
       </logicalFolder>
-      <itemPath>src/switches.c</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
