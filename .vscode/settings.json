@@ -7,6 +7,15 @@
         "dma.h": "c",
         "cstdint": "cpp",
         "cstdlib": "c",
-        "ledcontrol.h": "c"
+        "ledcontrol.h": "c",
+        "libpic30.h": "c",
+        "configbits.h": "c",
+        "serialcomms.h": "c",
+        "mypwm.h": "c",
+        "mytimers.h": "c",
+        "motorcontrols.h": "c",
+        "boot.h": "c",
+        "ioconfig.h": "c",
+        "p33fj64mc802.h": "c"
     }
 }

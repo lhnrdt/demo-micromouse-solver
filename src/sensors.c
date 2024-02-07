@@ -1,4 +1,5 @@
 #include "sensors.h"
+#include "serialComms.h"
 #include <math.h>
 
 uint8_t sensor_to_distance_mm_poly4(unsigned short value12Bit)
@@ -55,12 +56,12 @@ uint8_t sensor_to_distance_mm_log(unsigned short value12Bit)
 
 void requestEnableAllSensors(int enable)
 {
-    tx_UART1(ACTUATOR_ID);
-    tx_UART1(enable ? 0x02 : 0x03);
+    txUART1(ACTUATOR_ID);
+    txUART1(enable ? 0x02 : 0x03);
 }
 
 void requestEnableSend(int enable)
 {
-    tx_UART1(ACTUATOR_ID);
-    tx_UART1(enable ? 0x01 : 0x00);
+    txUART1(ACTUATOR_ID);
+    txUART1(enable ? 0x01 : 0x00);
 }

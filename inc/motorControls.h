@@ -8,6 +8,7 @@
 #ifndef MOTORCONTROLS_H
 #define MOTORCONTROLS_H
 #include <xc.h>
+#include <stdint.h>
 
 void setMotorVoltage(int8_t actuatorId, float voltage);
 

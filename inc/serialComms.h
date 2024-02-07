@@ -32,15 +32,52 @@
 #define __SERIALCOMMS_H__
 
 #include <xc.h> // include processor files - each processor file is guarded.
+#include <stddef.h> 
+#include <stdint.h>
 
-#define BUFFER_SIZE 128
+#define RX_BUFFER_SIZE 128 // size of the UART1 buffer
 
-extern char uartBuffer[BUFFER_SIZE]; // buffer for UART1
-extern int bufferIndex;              // index for UART1 buffer
+typedef void (*RXCallback)(int8_t *data, size_t length);
+extern int8_t UART1RXBuffer[RX_BUFFER_SIZE]; // buffer for UART1
+extern int UART1RXBufferIndex;               // index for UART1 buffer
 
+/**
+ * @brief Initializes UART1 for communication with the PC
+ */
 void setupUART1(void);
-void tx_UART(char *buffer);
-void tx_UART1(int8_t data);
 
-void streamValueArray(uint8_t *values, int length);
+/**
+ * @brief Registers a callback function to be called when a message is received
+ */
+void registerUART1RxCallback(RXCallback callback);
+
+/**
+ * @brief Registers a callback function to be called when a message is transmitted
+*/
+void registerUART1TxCallback(RXCallback callback);
+
+/**
+ * @brief Removes the callback function for when a message is received
+ */
+void removeUART1RxCallback(void);
+
+/**
+ * @brief Removes the callback function for when a message is transmitted
+ */
+void removeUART1RxCallback(void);
+
+/**
+ * @brief This function puts the data string to be transmitted into the transmit buffer (till NULL character)
+ */
+void txUART1string(char *buffer);
+
+/**
+ * @brief Transmit a byte through UART1
+ */
+void txUART1(int8_t data);
+
+/**
+ * @brief Transmit an array of bytes through UART1
+ */
+void txUART1byteArray(uint8_t *values, int length);
 #endif /* __SERIALCOMMS_H__ */

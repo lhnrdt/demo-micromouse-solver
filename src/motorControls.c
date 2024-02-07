@@ -19,7 +19,7 @@ void setMotorVoltage(int8_t actuatorId, float voltage)
     int8_t commandValueLow = commandValue & 0xFF;
     int8_t commandValueHigh = (commandValue >> 8) & 0xFF;
 
-    tx_UART1(actuatorId);
-    tx_UART1(commandValueLow);
-    tx_UART1(commandValueHigh);
+    txUART1(actuatorId);
+    txUART1(commandValueLow);
+    txUART1(commandValueHigh);
 }

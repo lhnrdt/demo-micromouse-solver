@@ -8,7 +8,6 @@
         <itemPath>inc/dma.h</itemPath>
         <itemPath>inc/maze.h</itemPath>
         <itemPath>inc/adc.h</itemPath>
-        <itemPath>inc/serialProtocol.h</itemPath>
         <itemPath>inc/bluetoothComms.h</itemPath>
         <itemPath>inc/motorControls.h</itemPath>
         <itemPath>inc/myPWM.h</itemPath>
@@ -18,7 +17,6 @@
         <itemPath>inc/IOconfig.h</itemPath>
         <itemPath>inc/movement.h</itemPath>
         <itemPath>inc/serialComms.h</itemPath>
-        <itemPath>inc/LEDcontrol.h</itemPath>
         <itemPath>inc/boot.h</itemPath>
         <itemPath>inc/oscillator.h</itemPath>
         <itemPath>inc/configBits.h</itemPath>
@@ -39,13 +37,11 @@
         <itemPath>src/dma.c</itemPath>
         <itemPath>src/boot.c</itemPath>
         <itemPath>src/IOconfig.c</itemPath>
-        <itemPath>src/LEDcontrol.c</itemPath>
         <itemPath>src/main.c</itemPath>
         <itemPath>src/myPWM.c</itemPath>
         <itemPath>src/myTimers.c</itemPath>
         <itemPath>src/oscillator.c</itemPath>
         <itemPath>src/serialComms.c</itemPath>
-        <itemPath>src/serialProtocol.c</itemPath>
         <itemPath>src/switches.c</itemPath>
         <itemPath>src/motorControls.c</itemPath>
       </logicalFolder>

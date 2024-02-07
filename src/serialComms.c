@@ -1,11 +1,14 @@
 
 #include <xc.h>
+#include <stddef.h>
 #include "IOconfig.h"
-#include "serialProtocol.h"
 #include "serialComms.h"
 
-char uartBuffer[BUFFER_SIZE];
-int bufferIndex = 0;
+RXCallback UART1RxCallback = NULL;
+RXCallback UART1TxCallback = NULL;
+
+int8_t UART1RXBuffer[RX_BUFFER_SIZE];
+int UART1RXBufferIndex = 0;
 
 /*
  *	set-up the serial port
@@ -45,11 +48,34 @@ void setupUART1(void)
 
 	// FINALLY,
 	U1MODEbits.UARTEN = 1; // switch the uart on
+	U1STAbits.UTXEN = 1;   // enable transmission
 
-	U1STAbits.UTXEN = 1; // enable transmission
-
-	//   	U1MODE = 0x8000; /* Reset UART to 8-n-1, alt pins, and enable */
+	//  U1MODE = 0x8000; /* Reset UART to 8-n-1, alt pins, and enable */
 	//	U1STA  = 0x0440; /* Reset status register and enable TX & RX*/
+}
+
+void registerUART1RxCallback(RXCallback callback)
+{
+	UART1RxCallback = callback;
+	IEC0bits.U1RXIE = 1; // enable the receive interrupt
+}
+
+void registerUART1TxCallback(RXCallback callback)
+{
+	UART1TxCallback = callback;
+	IEC0bits.U1TXIE = 1; // enable the transmit interrupt
+}
+
+void removeUART1RxCallback(void)
+{
+	UART1RxCallback = NULL;
+	IEC0bits.U1RXIE = 0; // disable the receive interrupt
+}
+
+void removeUART1TxCallback(void)
+{
+	UART1TxCallback = NULL;
+	IEC0bits.U1TXIE = 0; // disable the transmit interrupt
 }
 
 /**
@@ -57,35 +83,29 @@ void setupUART1(void)
  */
 void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 {
-	unsigned int rxData; // a local buffer to copy the data into
-	char rxChar;
-
-	/**Set the UART2 receiving interrupt flag to zero*/
-
+	/**Set the UART1 receiving interrupt flag to zero*/
 	IFS0bits.U1RXIF = 0;
 
+	unsigned int rxData; // a local buffer to copy the data into
 	// we should now read out the data
 	rxData = U1RXREG;
 
-	if (bufferIndex < BUFFER_SIZE)
+	// if we have space in the buffer, we should copy the data into it
+	if (UART1RXBufferIndex < RX_BUFFER_SIZE)
 	{
-		if (rxChar != '\n')
-			uartBuffer[bufferIndex++] = rxChar;
-		if (rxChar == '>')
+		// copy the data into the buffer
+		UART1RXBuffer[UART1RXBufferIndex++] = rxData;
+
+		// if we have a callback, we should call it
+		if (UART1RxCallback != NULL)
 		{
-			uartBuffer[bufferIndex] = '\0';
-			tx_UART1("\n###");
-			tx_UART1(uartBuffer);
-			tx_UART1("###\n");
-			processCommand(uartBuffer);
-			bufferIndex = 0;
+			UART1RxCallback(UART1RXBuffer, UART1RXBufferIndex);
 		}
 	}
 	else
 	{
 		// buffer overflow
-		tx_UART1("Buffer overflow\n");
-		bufferIndex = 0;
+		UART1RXBufferIndex = 0;
 	}
 
 	// we should also clear the overflow bit if it has been set (i.e. if we were to slow to read out the fifo)
@@ -110,24 +130,10 @@ void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
  */
 void __attribute__((interrupt, no_auto_psv)) _U1TXInterrupt(void)
 {
-	// unsigned int rxData; // a local buffer to copy the data into
-	// long i;
-	/**Set the UART2 receiving interrupt flag to zero*/
-
 	IFS0bits.U1TXIF = 0;
-	// LED7=0;//;
 }
 
-/***************************************************************************
- * Function Name     : putsUART1                                            *
- * Description       : This function puts the data string to be transmitted *
- *                     into the transmit buffer (till NULL character)       *
- * Parameters        : unsigned int * address of the string buffer to be    *
- *                     transmitted                                          *
- * Return Value      : None                                                 *
- ***************************************************************************/
-
-void tx_UART(char *buffer)
+void txUART1string(char *buffer)
 {
 	char *temp_ptr = (char *)buffer;
 
@@ -153,20 +159,20 @@ void tx_UART(char *buffer)
 	}
 }
 
-void tx_UART1(int8_t data)
+void txUART1(int8_t data)
 {
 	while (U1STAbits.UTXBF)
 		;			/* wait if the buffer is full */
 	U1TXREG = data; /* transfer data byte to TX reg */
 }
 
-void streamValueArray(uint8_t *values, int length)
+void txUART1byteArray(uint8_t *values, int length)
 {
 	int i;
-	tx_UART1(0x03); // start of transmission
+	txUART1(0x03); // start of transmission
 	for (i = 0; i < length; i++)
 	{
-		tx_UART1(values[i]);
+		txUART1(values[i]);
 	}
-	tx_UART1(0xFC); // end of transmission
+	txUART1(0xFC); // end of transmission
 }

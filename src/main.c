@@ -12,30 +12,15 @@
 #include "xc.h"
 
 #include "myTimers.h"
-#include "LEDcontrol.h"
 #include "serialComms.h"
-#include "serialProtocol.h"
-#include "dma.h"
 #include "sensors.h"
 #include "myPWM.h"
 #include "IOconfig.h"
 #include "switches.h"
 #include "motorControls.h"
 
-char messageString[100];
-
-void streamPotentiometerValues(void)
-{
-    uint8_t values[] = {
-        (uint8_t)(TEST_SENSOR / 4065.0 * 255.0),
-        sensor_to_distance_mm_poly4(TEST_SENSOR),
-        sensor_to_distance_mm_poly5(TEST_SENSOR),
-        sensor_to_distance_mm_log(TEST_SENSOR),
-    };
-    streamValueArray(values, 4);
-
-    setDC1((float)TEST_SENSOR / 4095);
-}
+#define FCY 7372800UL // Instruction cycle frequency, 7.3728MHz - required for __delayXXX() to work
+#include <libpic30.h>
 
 void switchPressed(void)
 {
@@ -67,9 +52,9 @@ void switchPressed(void)
     command = (command + 1) % 4;
 }
 
-void timerCallback(void)
+void toggleLED6(void)
 {
-    debounceSW1(switchPressed);
+    LED6 = !LED6;
 }
 
 /**
@@ -78,8 +63,13 @@ void timerCallback(void)
 int main()
 {
     setup();
-    initTimer1InMS(10, timerCallback);
-    startTimer1();
+
+    setupSwitches();
+    LED4 = LEDOFF;
+    __delay_ms(3000);
+    LED4 = LEDON;
+
+    registerSW1Callback(&toggleLED6);
 
     while (1)
     {
