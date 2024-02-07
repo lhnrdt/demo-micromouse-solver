@@ -47,6 +47,7 @@
         <itemPath>src/serialComms.c</itemPath>
         <itemPath>src/serialProtocol.c</itemPath>
         <itemPath>src/switches.c</itemPath>
+        <itemPath>src/motorControls.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"

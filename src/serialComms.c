@@ -40,7 +40,7 @@ void setupUART1(void)
 	U1STAbits.URXISEL = 0; // generate a receive interrupt as soon as a character has arrived
 	U1STAbits.UTXEN = 1;   // enable the transmission of data
 
-	IEC0bits.U1RXIE = 1; // enable the receive interrupt
+	IEC0bits.U1RXIE = 0; // enable the receive interrupt
 	IEC0bits.U1TXIE = 0; // disable the transmit interrupt
 
 	// FINALLY,
@@ -66,7 +66,6 @@ void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 
 	// we should now read out the data
 	rxData = U1RXREG;
-	rxChar = (char)rxData;
 
 	if (bufferIndex < BUFFER_SIZE)
 	{

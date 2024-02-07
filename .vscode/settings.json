@@ -5,6 +5,8 @@
         "stdio.h": "c",
         "sensors.h": "c",
         "dma.h": "c",
-        "cstdint": "cpp"
+        "cstdint": "cpp",
+        "cstdlib": "c",
+        "ledcontrol.h": "c"
     }
 }

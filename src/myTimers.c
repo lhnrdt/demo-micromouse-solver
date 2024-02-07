@@ -1,5 +1,6 @@
 #include "myTimers.h"
 #include "IOconfig.h"
+#include <stddef.h>
 
 // function pointers to timer callbacks
 void (*timer1Callback)(void);
@@ -141,4 +142,22 @@ int initTimer2InMS(unsigned int timeInMS, void (*func)(void))
     }
 
     return 0; // Return 0 to indicate success
+}
+
+void delayS(unsigned int timeInS)
+{
+
+    while (timeInS--)
+    {
+        initTimer1InMS(500, NULL);
+        startTimer1();
+        while (!IFS0bits.T1IF)
+            ;
+        IFS0bits.T1IF = 0;
+        initTimer1InMS(500, NULL);
+        startTimer1();
+        while (!IFS0bits.T1IF)
+            ;
+        IFS0bits.T1IF = 0;
+    }
 }

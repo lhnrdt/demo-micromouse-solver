@@ -9,6 +9,7 @@
 
 #ifndef SENSORS_H
 #define SENSORS_H
+#define ACTUATOR_ID 2
 
 #include <stdint.h> 
 
@@ -33,5 +34,8 @@ uint8_t sensor_to_distance_mm_poly5(unsigned short value12Bit);
  * @return The distance in mm
  */
 uint8_t sensor_to_distance_mm_log(unsigned short value12Bit);
+
+void requestEnableAllSensors(int enable);
+void requestEnableSend(int enable);
 
 #endif /* SENSORS_H */

@@ -52,3 +52,15 @@ uint8_t sensor_to_distance_mm_log(unsigned short value12Bit)
 
     return (uint8_t)distance_in_mm;
 }
+
+void requestEnableAllSensors(int enable)
+{
+    tx_UART1(ACTUATOR_ID);
+    tx_UART1(enable ? 0x02 : 0x03);
+}
+
+void requestEnableSend(int enable)
+{
+    tx_UART1(ACTUATOR_ID);
+    tx_UART1(enable ? 0x01 : 0x00);
+}

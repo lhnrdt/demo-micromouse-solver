@@ -19,6 +19,8 @@
 #include "sensors.h"
 #include "myPWM.h"
 #include "IOconfig.h"
+#include "switches.h"
+#include "motorControls.h"
 
 char messageString[100];
 
@@ -35,21 +37,39 @@ void streamPotentiometerValues(void)
     setDC1((float)TEST_SENSOR / 4095);
 }
 
-void setMotorVoltage(int8_t actuatorId, int8_t voltage)
+void switchPressed(void)
 {
-    // Besides the actuator ID, the DC motors support 11-bit commands, which are transmitted over two bytes.
-    // Therefore, sending a voltage command to a DC motor takes 3 bytes.
-
-    tx_UART1(0b0000000);             // Actuator ID
-    int8_t partOne = voltage & 0x7F; // The first 7 bits of the voltage
-    int8_t partTwo = voltage >> 7;   // The last 4 bits of the voltage
-    tx_UART1(0b0000000);
-    tx_UART1(0b0000010);
+    // every time the switch is pressed execute the next command
+    static int command = 0;
+    switch (command)
+    {
+    case 0:
+        requestEnableAllSensors(1);
+        requestEnableSend(1);
+        break;
+    case 1:
+        setMotorVoltage(0, 0.5);
+        setMotorVoltage(1, 0.5);
+        break;
+    case 2:
+        setMotorVoltage(0, 0);
+        setMotorVoltage(1, 0);
+        break;
+    case 3:
+        setMotorVoltage(0, -0.5);
+        setMotorVoltage(1, -0.5);
+        break;
+    case 4:
+        requestEnableAllSensors(0);
+        requestEnableSend(0);
+        break;
+    }
+    command = (command + 1) % 4;
 }
 
 void timerCallback(void)
 {
-    setMotorVoltage(0x00, 2);
+    debounceSW1(switchPressed);
 }
 
 /**
@@ -58,14 +78,7 @@ void timerCallback(void)
 int main()
 {
     setup();
-
-    // delay for a bit
-    LED4 = LEDON;
-    for (int i = 0; i < 20000; i++)
-        ;
-    LED4 = LEDOFF;
-
-    initTimer1InMS(100, timerCallback);
+    initTimer1InMS(10, timerCallback);
     startTimer1();
 
     while (1)
