@@ -63,12 +63,6 @@ void toggleLED6(void)
 int main()
 {
     setup();
-
-    setupSwitches();
-    LED4 = LEDOFF;
-    __delay_ms(3000);
-    LED4 = LEDON;
-
     registerSW1Callback(&toggleLED6);
 
     while (1)
