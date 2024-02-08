@@ -31,18 +31,27 @@ void stopWaitingForSimulator()
 int checkObstacleFront()
 {
     int frontSensorReading = peekSensorReading(2);
-    // txUART1AckSensorReading(2, frontSensorReading);
+    if (ENABLE_ACK_SENSOR_READING)
+    {
+        txUART1AckSensorReading(2, frontSensorReading);
 
-    // int8_t byte0 = frontSensorReading & 0x00ff;
-    // int8_t byte1 = frontSensorReading & 0xff00;
+        int8_t byte0 = frontSensorReading & 0x000000ff;
+        int8_t byte1 = frontSensorReading & 0x0000ff00;
+        int8_t byte2 = frontSensorReading & 0x00ff0000;
+        int8_t byte3 = frontSensorReading & 0xff000000;
 
-    // txUART1(byte1);
-    // txUART1(byte0);
-    // txUART1string("\0");
+        txUART1(byte3);
+        txUART1(byte2);
+        txUART1(byte1);
+        txUART1(byte0);
+
+        txUART1string("\0");
+    }
 
     if (frontSensorReading < 1000 && frontSensorReading > 0)
     {
-        // txUART1string("Obstacle detected, stopping.s..\n");
+        if (ENABLE_ACK_SENSOR_READING)
+            txUART1string("Obstacle detected, stopping.s..\n");
         LED7 = LEDON;
         setMotorVoltage(0, 0);
         setMotorVoltage(1, 0);
@@ -68,9 +77,6 @@ int main()
     while (waitingForSimulator)
         ;
 
-    // start the sensors
-    requestEnableAllSensors(1);
-
     // count down
     __delay_ms(500);
     LED4 = LEDOFF;
@@ -79,9 +85,12 @@ int main()
     __delay_ms(500);
     LED6 = LEDOFF;
     __delay_ms(500);
-    requestEnableSend(1);
 
-    initTimer1InMS(500, &checkObstacleFront);
+    // start the sensors
+    requestEnableAllSensors(1);
+    requestEnableSend(1);
+    
+    initTimer1InMS(250, &checkObstacleFront);
     startTimer1();
 
     setMotorVoltage(0, 1);

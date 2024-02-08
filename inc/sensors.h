@@ -17,21 +17,22 @@
 #define DISABLE_ALL_SENSORS 0x03
 #define ENABLE_SEND 0x01
 #define DISABLE_SEND 0x00
+
 #define SENSOR_BUFFER_SIZE 3
 
-#define ENABLE_ACK_SENSOR_READING 0
+#define ENABLE_ACK_SENSOR_READING 1
 
 typedef struct
 {
-    int items[SENSOR_BUFFER_SIZE];
+    int32_t items[SENSOR_BUFFER_SIZE];
     int head;
     int tail;
     int count;
 } RingBuffer;
 
-void pushToBuffer(RingBuffer *s, int value);
-int getNewest(RingBuffer *s);
-int getOldest(RingBuffer *s);
+void pushToBuffer(RingBuffer *s, int32_t value);
+int32_t getNewest(RingBuffer *s);
+int32_t getOldest(RingBuffer *s);
 
 typedef struct
 {
@@ -43,11 +44,11 @@ typedef struct
 // List of sensors
 extern Sensor *sensors[5];
 
-void pushSensorReading(uint8_t id, int value);
+void pushSensorReading(uint8_t id, int32_t value);
 
-void txUART1AckSensorReading(uint8_t id, int value);
+void txUART1AckSensorReading(uint8_t id, int32_t value);
 
-int peekSensorReading(uint8_t id);
+int32_t peekSensorReading(uint8_t id);
 
 void processSensorReadingFromUART(uint8_t byte);
 
