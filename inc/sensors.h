@@ -11,6 +11,11 @@
 #define SENSORS_H
 #define ACTUATOR_ID 2
 
+#define ENABLE_ALL_SENSORS 0x02
+#define DISABLE_ALL_SENSORS 0x03
+#define ENABLE_SEND 0x01
+#define DISABLE_SEND 0x00
+
 #include <stdint.h>
 
 #define SENSOR_BUFFER_SIZE 5

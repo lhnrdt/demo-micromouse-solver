@@ -22,7 +22,7 @@
 #define FCY 7372800UL // Instruction cycle frequency, 7.3728MHz - required for __delayXXX() to work
 #include <libpic30.h>
 
-void switchPressed(void)
+void nextCommand(void)
 {
     // every time the switch is pressed execute the next command
     static int command = 0;
@@ -57,7 +57,7 @@ void toggleLED6(void)
     LED6 = !LED6;
 }
 
-void echoBuffer(int8_t byte)
+void echoBuffer(int16_t byte)
 {
     txUART1(byte);
 }
@@ -68,7 +68,6 @@ void echoBuffer(int8_t byte)
 int main()
 {
     setup();
-    registerSW1Callback(&switchPressed);
 
     registerUART1RxCallback(&echoBuffer);
 

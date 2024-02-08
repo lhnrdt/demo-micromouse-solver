@@ -33,18 +33,13 @@ void removeSW1Callback(SwitchCallback callback)
     SW1Callback = NULL;
 }
 
-/**
- * TODO: add a debounce function to the switch
-*/
+// change notification interrupt service routine (triggered if SW1 changes)
 void __attribute__((interrupt, no_auto_psv)) _CNInterrupt(void)
 {
-    static unsigned long lastInterruptTime = 0;
     IFS1bits.CNIF = 0; // Clear the change notification interrupt flag
-    if (SW1)
+
+    if (SW1 && SW1Callback != NULL)
     {
-        if (SW1Callback != NULL)
-        {
-            SW1Callback();
-        }
+        SW1Callback();
     }
 }

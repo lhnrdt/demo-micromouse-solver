@@ -6,7 +6,7 @@
  */
 void setupOscillator() {
 
-#if (SEVEN_MEG_OSC == 1)
+#if (SEVEN_MEG_OSC == 0)
 
 
     /*** oscillator setup --------------------------------------------------

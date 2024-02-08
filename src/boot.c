@@ -6,6 +6,7 @@
 #include "serialComms.h"
 #include "adc.h"
 #include "dma.h"
+#include "switches.h"
 
 /**
  * Calls all the setup functions for the system.

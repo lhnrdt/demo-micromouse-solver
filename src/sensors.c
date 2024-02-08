@@ -37,7 +37,6 @@ int getSensorReading(uint8_t id, int index)
 
 void processSensorReadingFromUART(int8_t byte)
 {
-    
 }
 
 uint8_t sensor_to_distance_mm_poly4(unsigned short value12Bit)
@@ -95,11 +94,11 @@ uint8_t sensor_to_distance_mm_log(unsigned short value12Bit)
 void requestEnableAllSensors(int enable)
 {
     txUART1(ACTUATOR_ID);
-    txUART1(enable ? 0x02 : 0x03);
+    txUART1(enable ? ENABLE_ALL_SENSORS : DISABLE_ALL_SENSORS);
 }
 
 void requestEnableSend(int enable)
 {
     txUART1(ACTUATOR_ID);
-    txUART1(enable ? 0x01 : 0x00);
+    txUART1(enable ? ENABLE_SEND : DISABLE_SEND);
 }

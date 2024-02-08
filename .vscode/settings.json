@@ -19,6 +19,7 @@
         "p33fj64mc802.h": "c",
         "array": "c",
         "string": "c",
-        "string_view": "c"
+        "string_view": "c",
+        "switches.h": "c"
     }
 }

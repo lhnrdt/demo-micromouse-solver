@@ -30,8 +30,8 @@ void setupUART1(void)
 	U1MODEbits.WAKE = 0; // do not wake up on serial port activity
 
 	U1MODEbits.ABAUD = 0; // no auto baud rate detection
-	U1MODEbits.PDSEL = 0; // select 8 bits date, no parity
-	U1MODEbits.STSEL = 1; // one stop bit
+	U1MODEbits.PDSEL = 0; // select 8 bits data, no parity
+	U1MODEbits.STSEL = 0; // one stop bit
 	U1MODEbits.BRGH = 0;  // No High Speed Mode
 
 	IFS0bits.U1RXIF = 0; // reset the receive interrupt flag
@@ -79,17 +79,16 @@ void removeUART1TxCallback(void)
 }
 
 /**
- * Interrupt service routine for UART1 receive interrupt.
+ * Interrupt service routine for UART1 receive interrupt. Currently configured to triger on every received byte.
  */
 void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 {
 	IFS0bits.U1RXIF = 0; // clear the interrupt flag
-	// read the received byte
+
 	if (UART1RxCallback != NULL)
 	{
 		LED7 = !LED7;
-		// extract bits 7 to 0 from the receive register, account for possible stop bits
-		UART1RxCallback((int8_t)(U1RXREG & 0b0000000011111111));
+		UART1RxCallback(U1RXREG);
 	}
 
 	// we should also clear the overflow bit if it has been set (i.e. if we were to slow to read out the fifo)
@@ -143,20 +142,9 @@ void txUART1string(char *buffer)
 	}
 }
 
-void txUART1(int8_t data)
+void txUART1(int16_t data)
 {
 	while (U1STAbits.UTXBF)
 		;			/* wait if the buffer is full */
 	U1TXREG = data; /* transfer data byte to TX reg */
-}
-
-void txUART1byteArray(uint8_t *values, int length)
-{
-	int i;
-	txUART1(0x03); // start of transmission
-	for (i = 0; i < length; i++)
-	{
-		txUART1(values[i]);
-	}
-	txUART1(0xFC); // end of transmission
 }
