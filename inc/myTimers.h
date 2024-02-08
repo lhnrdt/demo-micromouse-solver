@@ -34,14 +34,14 @@
     #include <xc.h> // include processor files - each processor file is guarded.  
 
 
-void initTimer1(unsigned int period, int prescaleBits, void (*func)(void));
-void initTimer2(unsigned int period, int prescaleBits, void (*func)(void));
+void initTimer1(unsigned int period, int prescaleBits, int (*func)(void));
+void initTimer2(unsigned int period, int prescaleBits, int (*func)(void));
 
 void startTimer1(void); 
 void startTimer2(void);
 
-int initTimer1InMS(unsigned int timeInMS, void (*func)(void));
-int initTimer2InMS(unsigned int timeInMS, void (*func)(void));
+int initTimer1InMS(unsigned int timeInMS, int (*func)(void));
+int initTimer2InMS(unsigned int timeInMS, int (*func)(void));
 
 #endif	/* XC_HEADER_TEMPLATE_H */
 

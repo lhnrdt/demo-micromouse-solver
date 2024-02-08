@@ -2,61 +2,95 @@
 #include "serialComms.h"
 #include <math.h>
 #include <stdio.h>
-#include <inttypes.h>
+#include "IOconfig.h"
 
 // List of sensors {type, lastReadings, bytesExpected}
 
-Sensor distanceSensorFront = {0, {0}, 2};
-Sensor distanceSensorLeft = {0, {0}, 2};
-Sensor distanceSensorRight = {0, {0}, 2};
-Sensor distanceSensorDiagLeft = {0, {0}, 2};
-Sensor distanceSensorDiagRight = {0, {0}, 2};
-Sensor encoderLeft = {1, {0}, 4};
-Sensor encoderRight = {1, {0}, 4};
+RingBuffer distanceSensorFrontBuffer = {.head = 0, .tail = 0, .count = 0};
+RingBuffer distanceSensorDiagLeftBuffer = {.head = 0, .tail = 0, .count = 0};
+RingBuffer distanceSensorDiagRightBuffer = {.head = 0, .tail = 0, .count = 0};
 
-Sensor *sensors[7] = {
-    &distanceSensorFront,
-    &distanceSensorLeft,
-    &distanceSensorRight,
+Sensor distanceSensorFront = {0, &distanceSensorFrontBuffer, 2};
+Sensor distanceSensorDiagLeft = {0, &distanceSensorDiagLeftBuffer, 2};
+Sensor distanceSensorDiagRight = {0, &distanceSensorDiagRightBuffer, 2};
+
+Sensor *sensors[5] = {
     &distanceSensorDiagLeft,
     &distanceSensorDiagRight,
-    &encoderLeft,
-    &encoderRight};
+    &distanceSensorFront,
+    NULL,
+    NULL,
+};
 
-void pushSensorReading(uint8_t id, int32_t value)
+// Pushes a value onto the stack, if the stack is full, the oldest value is removed
+void pushToBuffer(RingBuffer *cb, int value)
 {
-    if (ENABLE_ACK_SENSOR_READING)
-        txUART1AckSensorReading(id, value);
-    for (int i = SENSOR_BUFFER_SIZE - 1; i > 0; i--)
+    cb->items[cb->head] = value;
+    cb->head = (cb->head + 1) % SENSOR_BUFFER_SIZE;
+
+    if (cb->count < SENSOR_BUFFER_SIZE)
     {
-        sensors[id]->lastReadings[i] = sensors[id]->lastReadings[i - 1];
+        cb->count++;
     }
-    sensors[id]->lastReadings[0] = value;
+    else
+    {
+        cb->tail = (cb->tail + 1) % SENSOR_BUFFER_SIZE; // remove the oldest value
+    }
 }
 
-void txUART1AckSensorReading(uint8_t id, int32_t value)
+int getNewest(RingBuffer *cb)
+{
+    if (cb->count == 0)
+    {
+        return -1;
+    }
+    int newestIndex = (cb->head == 0) ? SENSOR_BUFFER_SIZE - 1 : cb->head - 1;
+    return cb->items[newestIndex];
+}
+
+int getOldest(RingBuffer *cb)
+{
+    if (cb->count == 0)
+    {
+        return -1;
+    }
+    return cb->items[cb->tail];
+}
+
+void pushSensorReading(uint8_t id, int value)
+{
+    LED6 = !LED6;
+    if (ENABLE_ACK_SENSOR_READING)
+    {
+        txUART1string("received sensor reading: ");
+        txUART1AckSensorReading(id, value);
+    }
+    pushToBuffer(sensors[id]->lastReadings, value);
+}
+
+void txUART1AckSensorReading(uint8_t id, int value)
 {
     char sensorIdString[4];
     char sensorValueString[12];
     char sensorTypeString[32];
 
     sprintf(sensorIdString, "%d", id);
-    sprintf(sensorValueString, "%" PRId32, value);
+    sprintf(sensorValueString, "%d", value);
 
     switch (sensors[id]->type)
     {
     case 0:
-        sprintf(sensorTypeString, "distance sensor");
+        sprintf(sensorTypeString, "<distance sensor>");
         break;
     case 1:
-        sprintf(sensorTypeString, "encoder sensor");
+        sprintf(sensorTypeString, "<encoder sensor>");
         break;
     default:
-        sprintf(sensorTypeString, "unknown sensor");
+        sprintf(sensorTypeString, "<unknown sensor>");
         break;
     }
 
-    txUART1string("Stored ");
+    txUART1string("int32: ");
     txUART1string(sensorTypeString);
     txUART1string(" reading for sensor ");
     txUART1string(sensorIdString);
@@ -65,16 +99,16 @@ void txUART1AckSensorReading(uint8_t id, int32_t value)
     txUART1string("\n");
 }
 
-int getSensorReading(uint8_t id, int index)
+int peekSensorReading(uint8_t id)
 {
-    return sensors[id]->lastReadings[index];
+    return getNewest(sensors[id]->lastReadings);
 }
 
 void processSensorReadingFromUART(uint8_t byte)
 {
     static uint8_t currentSensorId;
     static unsigned short expectedBytes = 0;
-    static int32_t sensorValue = 0;
+    static int sensorValue = 0;
 
     // If the expected bytes is 0, then the byte is the sensor id
     if (expectedBytes == 0)

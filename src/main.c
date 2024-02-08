@@ -14,52 +14,42 @@
 #include "myTimers.h"
 #include "serialComms.h"
 #include "sensors.h"
-#include "myPWM.h"
 #include "IOconfig.h"
 #include "switches.h"
 #include "motorControls.h"
 
-#define FCY 7372800UL // Instruction cycle frequency, 7.3728MHz - required for __delayXXX() to work
+#define FCY 26730000UL // Instruction cycle frequency, 7.3728MHz - required for __delayXXX() to work
 #include <libpic30.h>
 
-void nextCommand(void)
+int waitingForSimulator = 1;
+
+void stopWaitingForSimulator()
 {
-    // every time the switch is pressed execute the next command
-    static int command = 0;
-    switch (command)
+    waitingForSimulator = 0;
+}
+
+int checkObstacleFront()
+{
+    int frontSensorReading = peekSensorReading(2);
+    // txUART1AckSensorReading(2, frontSensorReading);
+
+    // int8_t byte0 = frontSensorReading & 0x00ff;
+    // int8_t byte1 = frontSensorReading & 0xff00;
+
+    // txUART1(byte1);
+    // txUART1(byte0);
+    // txUART1string("\0");
+
+    if (frontSensorReading < 1000 && frontSensorReading > 0)
     {
-    case 0:
-        requestEnableAllSensors(1);
-        requestEnableSend(1);
-        break;
-    case 1:
-        setMotorVoltage(0, 0.5);
-        setMotorVoltage(1, 0.5);
-        break;
-    case 2:
+        // txUART1string("Obstacle detected, stopping.s..\n");
+        LED7 = LEDON;
         setMotorVoltage(0, 0);
         setMotorVoltage(1, 0);
-        break;
-    case 3:
-        setMotorVoltage(0, -0.5);
-        setMotorVoltage(1, -0.5);
-        break;
-    case 4:
-        requestEnableAllSensors(0);
-        requestEnableSend(0);
-        break;
+        return 1; // stop timer flag
     }
-    command = (command + 1) % 4;
-}
 
-void toggleLED6(void)
-{
-    LED6 = !LED6;
-}
-
-void echoBuffer(uint8_t byte)
-{
-    txUART1(byte);
+    return 0; // continue timer flag
 }
 
 /**
@@ -68,7 +58,34 @@ void echoBuffer(uint8_t byte)
 int main()
 {
     setup();
+    registerSW1Callback(&stopWaitingForSimulator);
     registerUART1RxCallback(&processSensorReadingFromUART);
+
+    // wait for the simulator to be ready
+    LED4 = LEDON;
+    LED5 = LEDON;
+    LED6 = LEDON;
+    while (waitingForSimulator)
+        ;
+
+    // start the sensors
+    requestEnableAllSensors(1);
+
+    // count down
+    __delay_ms(500);
+    LED4 = LEDOFF;
+    __delay_ms(500);
+    LED5 = LEDOFF;
+    __delay_ms(500);
+    LED6 = LEDOFF;
+    __delay_ms(500);
+    requestEnableSend(1);
+
+    initTimer1InMS(500, &checkObstacleFront);
+    startTimer1();
+
+    setMotorVoltage(0, 1);
+    setMotorVoltage(1, 1);
 
     while (1)
     {

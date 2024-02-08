@@ -84,7 +84,6 @@ void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 
 	if (UART1RxCallback != NULL)
 	{
-		LED7 = !LED7;
 		UART1RxCallback(U1RXREG);
 	}
 

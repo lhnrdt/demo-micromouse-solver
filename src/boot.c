@@ -14,7 +14,6 @@
 void setup(void) {
     setupOscillator();
     setupIO(); // configures inputs and outputs
-    setupPWM();
     setupUART1();
     setupADC1();
     startADC1();
