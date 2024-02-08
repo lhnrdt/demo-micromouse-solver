@@ -37,9 +37,7 @@
 
 #define RX_BUFFER_SIZE 128 // size of the UART1 buffer
 
-typedef void (*RXCallback)(int16_t data);
-extern int8_t UART1RXBuffer[RX_BUFFER_SIZE]; // buffer for UART1
-extern int UART1RXBufferIndex;               // index for UART1 buffer
+typedef void (*RXCallback)(uint8_t byte);
 
 /**
  * @brief Initializes UART1 for communication with the PC
@@ -74,6 +72,6 @@ void txUART1string(char *buffer);
 /**
  * @brief Transmit a byte through UART1
  */
-void txUART1(int16_t data);
+void txUART1(uint8_t byte);
 
 #endif /* __SERIALCOMMS_H__ */

@@ -5,7 +5,7 @@
 int motor1bitsOfResolution = 10;
 int motor1maxVoltage = 6;
 
-void setMotorVoltage(int8_t actuatorId, float voltage)
+void setMotorVoltage(uint8_t actuatorId, float voltage)
 {
     // Besides the actuator ID, the DC motors support 11-bit commands, which are transmitted over two bytes.
     // Therefore, sending a voltage command to a DC motor takes 3 bytes.
@@ -16,8 +16,8 @@ void setMotorVoltage(int8_t actuatorId, float voltage)
     int commandValue = voltage / motor1maxVoltage * ((1 << motor1bitsOfResolution) - 1);
 
     // split the commandValue into two bytes
-    int8_t commandValueLow = commandValue & 0xFF;
-    int8_t commandValueHigh = (commandValue >> 8) & 0xFF;
+    uint8_t commandValueLow = commandValue & 0xFF;
+    uint8_t commandValueHigh = (commandValue >> 8) & 0xFF;
 
     txUART1(actuatorId);
     txUART1(commandValueLow);

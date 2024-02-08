@@ -57,7 +57,7 @@ void toggleLED6(void)
     LED6 = !LED6;
 }
 
-void echoBuffer(int16_t byte)
+void echoBuffer(uint8_t byte)
 {
     txUART1(byte);
 }
@@ -68,8 +68,7 @@ void echoBuffer(int16_t byte)
 int main()
 {
     setup();
-
-    registerUART1RxCallback(&echoBuffer);
+    registerUART1RxCallback(&processSensorReadingFromUART);
 
     while (1)
     {

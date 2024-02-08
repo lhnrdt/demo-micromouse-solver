@@ -1,16 +1,18 @@
 #include "sensors.h"
 #include "serialComms.h"
 #include <math.h>
+#include <stdio.h>
+#include <inttypes.h>
 
-// List of sensors
+// List of sensors {type, lastReadings, bytesExpected}
 
 Sensor distanceSensorFront = {0, {0}, 2};
 Sensor distanceSensorLeft = {0, {0}, 2};
 Sensor distanceSensorRight = {0, {0}, 2};
 Sensor distanceSensorDiagLeft = {0, {0}, 2};
 Sensor distanceSensorDiagRight = {0, {0}, 2};
-Sensor encoderLeft = {1, {0}, 2};
-Sensor encoderRight = {1, {0}, 2};
+Sensor encoderLeft = {1, {0}, 4};
+Sensor encoderRight = {1, {0}, 4};
 
 Sensor *sensors[7] = {
     &distanceSensorFront,
@@ -21,8 +23,10 @@ Sensor *sensors[7] = {
     &encoderLeft,
     &encoderRight};
 
-void pushSensorReading(uint8_t id, int value)
+void pushSensorReading(uint8_t id, int32_t value)
 {
+    if (ENABLE_ACK_SENSOR_READING)
+        txUART1AckSensorReading(id, value);
     for (int i = SENSOR_BUFFER_SIZE - 1; i > 0; i--)
     {
         sensors[id]->lastReadings[i] = sensors[id]->lastReadings[i - 1];
@@ -30,13 +34,68 @@ void pushSensorReading(uint8_t id, int value)
     sensors[id]->lastReadings[0] = value;
 }
 
+void txUART1AckSensorReading(uint8_t id, int32_t value)
+{
+    char sensorIdString[4];
+    char sensorValueString[12];
+    char sensorTypeString[32];
+
+    sprintf(sensorIdString, "%d", id);
+    sprintf(sensorValueString, "%" PRId32, value);
+
+    switch (sensors[id]->type)
+    {
+    case 0:
+        sprintf(sensorTypeString, "distance sensor");
+        break;
+    case 1:
+        sprintf(sensorTypeString, "encoder sensor");
+        break;
+    default:
+        sprintf(sensorTypeString, "unknown sensor");
+        break;
+    }
+
+    txUART1string("Stored ");
+    txUART1string(sensorTypeString);
+    txUART1string(" reading for sensor ");
+    txUART1string(sensorIdString);
+    txUART1string(" with value ");
+    txUART1string(sensorValueString);
+    txUART1string("\n");
+}
+
 int getSensorReading(uint8_t id, int index)
 {
     return sensors[id]->lastReadings[index];
 }
 
-void processSensorReadingFromUART(int8_t byte)
+void processSensorReadingFromUART(uint8_t byte)
 {
+    static uint8_t currentSensorId;
+    static unsigned short expectedBytes = 0;
+    static int32_t sensorValue = 0;
+
+    // If the expected bytes is 0, then the byte is the sensor id
+    if (expectedBytes == 0)
+    {
+        sensorValue = 0;                                         // reset the sensor value
+        currentSensorId = byte;                                  // set the current sensor id
+        expectedBytes = sensors[currentSensorId]->bytesExpected; // set the expected bytes
+    }
+    else
+    {
+        expectedBytes--;
+
+        // insert the byte into the sensor value at the correct position
+        sensorValue |= (byte << (8 * expectedBytes));
+
+        // If the expected bytes is 0, then the sensor value is complete
+        if (expectedBytes == 0)
+        {
+            pushSensorReading(currentSensorId, sensorValue);
+        }
+    }
 }
 
 uint8_t sensor_to_distance_mm_poly4(unsigned short value12Bit)

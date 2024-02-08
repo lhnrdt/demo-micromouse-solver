@@ -7,9 +7,6 @@
 RXCallback UART1RxCallback = NULL;
 RXCallback UART1TxCallback = NULL;
 
-int8_t UART1RXBuffer[RX_BUFFER_SIZE];
-int UART1RXBufferIndex = 0;
-
 /*
  *	set-up the serial port
  *   here we aim to achieve a data transfer rate of 57.6 kbit/s,
@@ -142,9 +139,9 @@ void txUART1string(char *buffer)
 	}
 }
 
-void txUART1(int16_t data)
+void txUART1(uint8_t byte)
 {
 	while (U1STAbits.UTXBF)
 		;			/* wait if the buffer is full */
-	U1TXREG = data; /* transfer data byte to TX reg */
+	U1TXREG = byte; /* transfer data byte to TX reg */
 }

@@ -10,6 +10,6 @@
 #include <xc.h>
 #include <stdint.h>
 
-void setMotorVoltage(int8_t actuatorId, float voltage);
+void setMotorVoltage(uint8_t actuatorId, float voltage);
 
 #endif /* MOTORCONTROLS_H */
