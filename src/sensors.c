@@ -2,6 +2,44 @@
 #include "serialComms.h"
 #include <math.h>
 
+// List of sensors
+
+Sensor distanceSensorFront = {0, {0}, 2};
+Sensor distanceSensorLeft = {0, {0}, 2};
+Sensor distanceSensorRight = {0, {0}, 2};
+Sensor distanceSensorDiagLeft = {0, {0}, 2};
+Sensor distanceSensorDiagRight = {0, {0}, 2};
+Sensor encoderLeft = {1, {0}, 2};
+Sensor encoderRight = {1, {0}, 2};
+
+Sensor *sensors[7] = {
+    &distanceSensorFront,
+    &distanceSensorLeft,
+    &distanceSensorRight,
+    &distanceSensorDiagLeft,
+    &distanceSensorDiagRight,
+    &encoderLeft,
+    &encoderRight};
+
+void pushSensorReading(uint8_t id, int value)
+{
+    for (int i = SENSOR_BUFFER_SIZE - 1; i > 0; i--)
+    {
+        sensors[id]->lastReadings[i] = sensors[id]->lastReadings[i - 1];
+    }
+    sensors[id]->lastReadings[0] = value;
+}
+
+int getSensorReading(uint8_t id, int index)
+{
+    return sensors[id]->lastReadings[index];
+}
+
+void processSensorReadingFromUART(int8_t byte)
+{
+    
+}
+
 uint8_t sensor_to_distance_mm_poly4(unsigned short value12Bit)
 {
 

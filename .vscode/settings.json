@@ -16,6 +16,9 @@
         "motorcontrols.h": "c",
         "boot.h": "c",
         "ioconfig.h": "c",
-        "p33fj64mc802.h": "c"
+        "p33fj64mc802.h": "c",
+        "array": "c",
+        "string": "c",
+        "string_view": "c"
     }
 }

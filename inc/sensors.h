@@ -11,7 +11,26 @@
 #define SENSORS_H
 #define ACTUATOR_ID 2
 
-#include <stdint.h> 
+#include <stdint.h>
+
+#define SENSOR_BUFFER_SIZE 5
+
+typedef struct
+{
+    // buffer for last sensor readings, a distance sensor reading has two bytes
+    int type; // 0 for distance, 1 for encoder
+    int lastReadings[SENSOR_BUFFER_SIZE];
+    unsigned short bytesExpected;
+} Sensor;
+
+// List of sensors
+extern Sensor *sensors[7];
+
+void pushSensorReading(uint8_t id, int value);
+
+int getSensorReading(uint8_t id, int index);
+
+void processSensorReadingFromUART(int8_t byte);
 
 /**
  * @brief Converts the sensor reading to distance in mm using a 4th degree polynomial

@@ -56,26 +56,26 @@ void setupUART1(void)
 
 void registerUART1RxCallback(RXCallback callback)
 {
-	UART1RxCallback = callback;
 	IEC0bits.U1RXIE = 1; // enable the receive interrupt
+	UART1RxCallback = callback;
 }
 
 void registerUART1TxCallback(RXCallback callback)
 {
-	UART1TxCallback = callback;
 	IEC0bits.U1TXIE = 1; // enable the transmit interrupt
+	UART1TxCallback = callback;
 }
 
 void removeUART1RxCallback(void)
 {
-	UART1RxCallback = NULL;
 	IEC0bits.U1RXIE = 0; // disable the receive interrupt
+	UART1RxCallback = NULL;
 }
 
 void removeUART1TxCallback(void)
 {
-	UART1TxCallback = NULL;
 	IEC0bits.U1TXIE = 0; // disable the transmit interrupt
+	UART1TxCallback = NULL;
 }
 
 /**
@@ -83,29 +83,13 @@ void removeUART1TxCallback(void)
  */
 void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 {
-	/**Set the UART1 receiving interrupt flag to zero*/
-	IFS0bits.U1RXIF = 0;
-
-	unsigned int rxData; // a local buffer to copy the data into
-	// we should now read out the data
-	rxData = U1RXREG;
-
-	// if we have space in the buffer, we should copy the data into it
-	if (UART1RXBufferIndex < RX_BUFFER_SIZE)
+	IFS0bits.U1RXIF = 0; // clear the interrupt flag
+	// read the received byte
+	if (UART1RxCallback != NULL)
 	{
-		// copy the data into the buffer
-		UART1RXBuffer[UART1RXBufferIndex++] = rxData;
-
-		// if we have a callback, we should call it
-		if (UART1RxCallback != NULL)
-		{
-			UART1RxCallback(UART1RXBuffer, UART1RXBufferIndex);
-		}
-	}
-	else
-	{
-		// buffer overflow
-		UART1RXBufferIndex = 0;
+		LED7 = !LED7;
+		// extract bits 7 to 0 from the receive register, account for possible stop bits
+		UART1RxCallback((int8_t)(U1RXREG & 0b0000000011111111));
 	}
 
 	// we should also clear the overflow bit if it has been set (i.e. if we were to slow to read out the fifo)

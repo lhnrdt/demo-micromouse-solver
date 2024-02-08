@@ -57,13 +57,20 @@ void toggleLED6(void)
     LED6 = !LED6;
 }
 
+void echoBuffer(int8_t byte)
+{
+    txUART1(byte);
+}
+
 /**
  *
  */
 int main()
 {
     setup();
-    registerSW1Callback(&toggleLED6);
+    registerSW1Callback(&switchPressed);
+
+    registerUART1RxCallback(&echoBuffer);
 
     while (1)
     {

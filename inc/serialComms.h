@@ -37,7 +37,7 @@
 
 #define RX_BUFFER_SIZE 128 // size of the UART1 buffer
 
-typedef void (*RXCallback)(int8_t *data, size_t length);
+typedef void (*RXCallback)(int8_t data);
 extern int8_t UART1RXBuffer[RX_BUFFER_SIZE]; // buffer for UART1
 extern int UART1RXBufferIndex;               // index for UART1 buffer
 
