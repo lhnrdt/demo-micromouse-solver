@@ -21,57 +21,25 @@
 
 /*
  * File:
- * Author:
+ * Author: Alexander Lenz
  * Comments:
  * Revision history:
  */
 
 // This is a guard condition so that contents of this file are not included
 // more than once.
-#ifndef __SERIALCOMMS_H__
-#define __SERIALCOMMS_H__
+#ifndef __TIMERS_H__
+#define __TIMERS_H__
 
 #include <xc.h> // include processor files - each processor file is guarded.
-#include <stddef.h> 
-#include <stdint.h>
 
-#define RX_BUFFER_SIZE 128 // size of the UART1 buffer
+void timers_initTimer1(unsigned int period, int prescaleBits, int (*func)(void));
+void timers_initTimer1(unsigned int period, int prescaleBits, int (*func)(void));
 
-typedef void (*RXCallback)(uint8_t byte);
+void timers_startTimer1(void);
+void timers_startTimer2(void);
 
-/**
- * @brief Initializes UART1 for communication with the PC
- */
-void setupUART1(void);
+int timers_initTimer1InMS(unsigned int timeInMS, int (*func)(void));
+int timers_initTimer2InMS(unsigned int timeInMS, int (*func)(void));
 
-/**
- * @brief Registers a callback function to be called when a message is received
- */
-void registerUART1RxCallback(RXCallback callback);
-
-/**
- * @brief Registers a callback function to be called when a message is transmitted
-*/
-void registerUART1TxCallback(RXCallback callback);
-
-/**
- * @brief Removes the callback function for when a message is received
- */
-void removeUART1RxCallback(void);
-
-/**
- * @brief Removes the callback function for when a message is transmitted
- */
-void removeUART1RxCallback(void);
-
-/**
- * @brief This function puts the data string to be transmitted into the transmit buffer (till NULL character)
- */
-void txUART1string(char *buffer);
-
-/**
- * @brief Transmit a byte through UART1
- */
-void txUART1(uint8_t byte);
-
-#endif /* __SERIALCOMMS_H__ */
+#endif /* XC_HEADER_TEMPLATE_H */

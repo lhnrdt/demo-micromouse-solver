@@ -1,5 +1,5 @@
-#include "myTimers.h"
-#include "IOconfig.h"
+#include "timers.h"
+#include "IO.h"
 #include <stddef.h>
 
 // function pointers to timer callbacks
@@ -15,7 +15,7 @@ int timer2StopFlag = 0;
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void initTimer1(unsigned int period, int prescaleBits, int (*func)(void))
+void timers_initTimer1(unsigned int period, int prescaleBits, int (*func)(void))
 {
 
     timer1Callback = func;
@@ -41,7 +41,7 @@ void initTimer1(unsigned int period, int prescaleBits, int (*func)(void))
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void initTimer2(unsigned int period, int prescaleBits, int (*func)(void))
+void timers_initTimer1(unsigned int period, int prescaleBits, int (*func)(void))
 {
     timer2Callback = func;
     T2CON = 0; // ensure Timer 1 is in reset state
@@ -59,12 +59,12 @@ void initTimer2(unsigned int period, int prescaleBits, int (*func)(void))
     timer2StopFlag = 0;
 }
 
-void startTimer1(void)
+void timers_startTimer1(void)
 {
     T1CONbits.TON = 1;
 }
 
-void startTimer2(void)
+void timers_startTimer2(void)
 {
     T2CONbits.TON = 1; //
 }
@@ -99,7 +99,7 @@ void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
  * Initializes Timer 1 with a period in milliseconds
  * Sets the prescaler to the best possible value
  */
-int initTimer1InMS(unsigned int timeInMS, int (*func)(void))
+int timers_initTimer1InMS(unsigned int timeInMS, int (*func)(void))
 {
     // MIN:   1ms
     // MAX: 629ms
@@ -111,25 +111,25 @@ int initTimer1InMS(unsigned int timeInMS, int (*func)(void))
 
     if (timeInMS > 157)
     {
-        initTimer1(1e6 * timeInMS / (37.5 * 256), 0b11, func);
+        timers_initTimer1(1e6 * timeInMS / (37.5 * 256), 0b11, func);
     }
     else if (timeInMS > 19)
     {
-        initTimer1(1e6 * timeInMS / (37.5 * 64), 0b10, func);
+        timers_initTimer1(1e6 * timeInMS / (37.5 * 64), 0b10, func);
     }
     else if (timeInMS > 2)
     {
-        initTimer1(1e6 * timeInMS / (37.5 * 8), 0b01, func);
+        timers_initTimer1(1e6 * timeInMS / (37.5 * 8), 0b01, func);
     }
     else
     {
-        initTimer1(1e6 * timeInMS / 37.5, 0b00, func);
+        timers_initTimer1(1e6 * timeInMS / 37.5, 0b00, func);
     }
 
     return 0; // Return 0 to indicate success
 }
 
-int initTimer2InMS(unsigned int timeInMS, int (*func)(void))
+int timers_initTimer2InMS(unsigned int timeInMS, int (*func)(void))
 {
     // MIN:   1ms
     // MAX: 629ms
@@ -141,19 +141,19 @@ int initTimer2InMS(unsigned int timeInMS, int (*func)(void))
 
     if (timeInMS > 157)
     {
-        initTimer2(1e6 * timeInMS / (37.5 * 256), 0b11, func);
+        timers_initTimer1(1e6 * timeInMS / (37.5 * 256), 0b11, func);
     }
     else if (timeInMS > 19)
     {
-        initTimer2(1e6 * timeInMS / (37.5 * 64), 0b10, func);
+        timers_initTimer1(1e6 * timeInMS / (37.5 * 64), 0b10, func);
     }
     else if (timeInMS > 2)
     {
-        initTimer2(1e6 * timeInMS / (37.5 * 8), 0b01, func);
+        timers_initTimer1(1e6 * timeInMS / (37.5 * 8), 0b01, func);
     }
     else
     {
-        initTimer2(1e6 * timeInMS / 37.5, 0b00, func);
+        timers_initTimer1(1e6 * timeInMS / 37.5, 0b00, func);
     }
 
     return 0; // Return 0 to indicate success

@@ -9,11 +9,11 @@
 #pragma config GSS = OFF  // General Segment Code Protection (User program memory is not code-protected)
 
 // FOSCSEL
-#pragma config FNOSC = FRC // Start with Internal RC Oscillator
-#pragma config IESO = OFF  // Internal External Switch Over Mode (Start-up device with FRC, then automatically switch to user-selected oscillator source when ready)
+#pragma config FNOSC = FRC // Start with Internal RC PLL
+#pragma config IESO = OFF  // Internal External Switch Over Mode (Start-up device with FRC, then automatically switch to user-selected PLL source when ready)
 
 // FOSC
-#pragma config POSCMD = HS    // Primary Oscillator Source (HS Oscillator Mode)
+#pragma config POSCMD = HS    // Primary PLL Source (HS PLL Mode)
 #pragma config OSCIOFNC = OFF // OSC2 Pin Function (OSC2 pin has clock out function)
 #pragma config IOL1WAY = OFF  // Peripheral Pin Select Configuration (Allow Multiple Re-configurations)
 #pragma config FCKSM = CSECMD // Clock Switching and Monitor (Both Clock Switching and Fail-Safe Clock Monitor are enabled)

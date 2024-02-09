@@ -1,4 +1,4 @@
-/* 
+/*
  * File:   boot.h
  * Author: Johannes
  *
@@ -6,14 +6,13 @@
  */
 
 #ifndef __BOOT_H__
-#define	__BOOT_H__
+#define __BOOT_H__
 
 #include <xc.h>
 
 /**
  * Calls all the setup functions for the system.
  */
-void setup(void);
+void boot_setup(void);
 
-
-#endif	/* __BOOT_H__ */
+#endif /* __BOOT_H__ */

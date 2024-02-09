@@ -1,8 +1,8 @@
 #include "sensors.h"
-#include "serialComms.h"
+#include "IO.h"
+#include "UART.h"
 #include <math.h>
 #include <stdio.h>
-#include "IOconfig.h"
 
 // List of sensors {type, lastReadings, bytesExpected}
 
@@ -26,82 +26,18 @@ Sensor *sensors[5] = {
     &encoderSensorRight,
 };
 
-void pushSensorReading(uint8_t id, int value)
+void sensors_pushReading(uint8_t id, int value)
 {
-    LED6 = !LED6;
-    if (ENABLE_ACK_SENSOR_READING)
-    {
-        txUART1string("received sensor reading: ");
-        txUART1AckSensorReading(id, value);
-    }
+    IO_LED6 = !IO_LED6;
     cBuffer_add(sensors[id]->lastReadings, value);
 }
 
-void txUART1AckSensorReading(uint8_t id, int value)
-{
-    char sensorIdString[4];
-    char sensorValueString[12];
-    char sensorTypeString[32];
-
-    sprintf(sensorIdString, "%d", id);
-    sprintf(sensorValueString, "%d", value);
-
-    switch (sensors[id]->type)
-    {
-    case 0:
-        sprintf(sensorTypeString, "<distance sensor>");
-        break;
-    case 1:
-        sprintf(sensorTypeString, "<encoder sensor>");
-        break;
-    default:
-        sprintf(sensorTypeString, "<unknown sensor>");
-        break;
-    }
-
-    txUART1string("int32: ");
-    txUART1string(sensorTypeString);
-    txUART1string(" reading for sensor ");
-    txUART1string(sensorIdString);
-    txUART1string(" with value ");
-    txUART1string(sensorValueString);
-    txUART1string("\n");
-}
-
-int peekSensorReading(uint8_t id)
+int sensors_peekReading(uint8_t id)
 {
     return cBuffer_peek(sensors[id]->lastReadings);
 }
 
-void processSensorReadingFromUART(uint8_t byte)
-{
-    static uint8_t currentSensorId;
-    static unsigned short expectedBytes = 0;
-    static int sensorValue = 0;
-
-    // If the expected bytes is 0, then the byte is the sensor id
-    if (expectedBytes == 0)
-    {
-        sensorValue = 0;                                         // reset the sensor value
-        currentSensorId = byte;                                  // set the current sensor id
-        expectedBytes = sensors[currentSensorId]->bytesExpected; // set the expected bytes
-    }
-    else
-    {
-        expectedBytes--;
-
-        // insert the byte into the sensor value at the correct position
-        sensorValue |= (byte << (8 * expectedBytes));
-
-        // If the expected bytes is 0, then the sensor value is complete
-        if (expectedBytes == 0)
-        {
-            pushSensorReading(currentSensorId, sensorValue);
-        }
-    }
-}
-
-uint8_t sensor_to_distance_mm_poly4(unsigned short value12Bit)
+uint8_t sensors_to_distance_mm_poly4(unsigned short value12Bit)
 {
 
     // Polynomial coefficients
@@ -117,7 +53,7 @@ uint8_t sensor_to_distance_mm_poly4(unsigned short value12Bit)
     return (uint8_t)distance_in_mm;
 }
 
-uint8_t sensor_to_distance_mm_poly5(unsigned short value12Bit)
+uint8_t sensors_to_distance_mm_poly5(unsigned short value12Bit)
 {
 
     // Polynomial coefficients
@@ -134,7 +70,7 @@ uint8_t sensor_to_distance_mm_poly5(unsigned short value12Bit)
     return (uint8_t)distance_in_mm;
 }
 
-uint8_t sensor_to_distance_mm_log(unsigned short value12Bit)
+uint8_t sensors_to_distance_mm_log(unsigned short value12Bit)
 {
 
     // Logarithmic coefficients
@@ -151,16 +87,4 @@ uint8_t sensor_to_distance_mm_log(unsigned short value12Bit)
     double distance_in_mm = a * log(value12Bit) + b;
 
     return (uint8_t)distance_in_mm;
-}
-
-void requestEnableAllSensors(int enable)
-{
-    txUART1(ACTUATOR_ID);
-    txUART1(enable ? ENABLE_ALL_SENSORS : DISABLE_ALL_SENSORS);
-}
-
-void requestEnableSend(int enable)
-{
-    txUART1(ACTUATOR_ID);
-    txUART1(enable ? ENABLE_SEND : DISABLE_SEND);
 }

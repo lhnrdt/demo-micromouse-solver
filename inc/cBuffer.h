@@ -5,8 +5,8 @@
 #ifndef CBUFFER_H
 #define CBUFFER_H
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 typedef struct
 {

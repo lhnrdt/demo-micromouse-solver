@@ -1,22 +1,23 @@
 #include "boot.h"
-#include <xc.h>
-#include "oscillator.h"
-#include "IOconfig.h"
-#include "myPWM.h"
-#include "serialComms.h"
-#include "adc.h"
+#include "ADC.h"
+#include "IO.h"
+#include "PLL.h"
+#include "PWM.h"
+#include "UART.h"
 #include "dma.h"
 #include "switches.h"
+#include <xc.h>
 
 /**
  * Calls all the setup functions for the system.
  */
-void setup(void) {
-    setupOscillator();
-    setupIO(); // configures inputs and outputs
-    setupUART1();
-    setupADC1();
-    startADC1();
-    setupSwitches();
-    initDmaChannel4();
+void boot_setup(void)
+{
+    PLL_Setup();
+    IO_setup(); // configures inputs and outputs
+    UART_setup1();
+    ADC_setup1();
+    ADC_start1();
+    switches_setup();
+    DMA_initChannel4();
 }

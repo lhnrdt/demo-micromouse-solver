@@ -6,13 +6,13 @@
  */
 
 #include "switches.h"
-#include "IOconfig.h"
-#include <xc.h>
+#include "IO.h"
 #include <stddef.h>
+#include <xc.h>
 
 SwitchCallback SW1Callback = NULL;
 
-void setupSwitches(void)
+void switches_setup(void)
 {
     CNPU2bits.CN27PUE = 1; // Disable pull-up resistor on pin 27 (RB5)
     CNEN2bits.CN27IE = 0;  // Disable change notification on pin 27 (RB5)
@@ -21,13 +21,13 @@ void setupSwitches(void)
     IPC4bits.CNIP = 7;     // Set change notification interrupt priority to 7
 }
 
-void registerSW1Callback(SwitchCallback callback)
+void switches_registerSW1Callback(SwitchCallback callback)
 {
     CNEN2bits.CN27IE = 1; // Enable change notification on pin 27 (RB5)
     SW1Callback = callback;
 }
 
-void removeSW1Callback(SwitchCallback callback)
+void switches_removeSW1Callback(SwitchCallback callback)
 {
     CNEN2bits.CN27IE = 0; // Disable change notification on pin 27 (RB5)
     SW1Callback = NULL;
@@ -38,7 +38,7 @@ void __attribute__((interrupt, no_auto_psv)) _CNInterrupt(void)
 {
     IFS1bits.CNIF = 0; // Clear the change notification interrupt flag
 
-    if (SW1 && SW1Callback != NULL)
+    if (IO_SW1 && SW1Callback != NULL)
     {
         SW1Callback();
     }

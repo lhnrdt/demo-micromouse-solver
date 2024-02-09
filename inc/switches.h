@@ -8,13 +8,13 @@
 #ifndef SWITCHES_H
 #define SWITCHES_H
 
-#include <xc.h>
 #include <stddef.h>
+#include <xc.h>
 
 typedef void (*SwitchCallback)(void);
 
-void setupSwitches(void);
-void registerSW1Callback(SwitchCallback callback);
-void removeSW1Callback(SwitchCallback callback);
+void switches_setup(void);
+void switches_registerSW1Callback(SwitchCallback callback);
+void switches_removeSW1Callback(SwitchCallback callback);
 
 #endif /* SWITCHES_H */

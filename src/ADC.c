@@ -1,20 +1,20 @@
 
-/*! \file   adc.c
+/*! \file   ADC.c
  * Author: Alexander Lenz
  *
  * Created on 10 Oct 2018, 16:53
  */
 
-#include "adc.h"
+#include "ADC.h"
 #include <xc.h>
 
-void startADC1(void)
+void ADC_start1(void)
 {
     AD1CON1bits.ADON = 1; // set on-bit
     AD1CON1bits.ASAM = 1;
 }
 
-void setupADC1()
+void ADC_setup1()
 {
 
     AD1CON1bits.ADON = 0; // disable ADC1 module
