@@ -19,16 +19,15 @@
 #include "timers.h"
 #include <libpic30.h>
 
-int waitForStart = 1;
-
+volatile int waitForStart = 1;
+/**
+ * @brief Clears the wait flag
+ */
 void clearWaitFlag()
 {
     waitForStart = 0;
 }
 
-/**
- *
- */
 int main()
 {
     boot_setup();

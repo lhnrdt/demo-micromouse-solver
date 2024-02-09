@@ -44,9 +44,7 @@ void PLL_Setup()
     // PLL with PLL (NOSC=0b011)
     __builtin_write_OSCCONL(OSCCON || 0x01); // Start clock switching
 
-    while (OSCCONbits.COSC != 0b011)
-        ;
+    while (OSCCONbits.COSC != 0b011) {}
     // In reality, give some time to the PLL to lock
-    while (OSCCONbits.LOCK != 1)
-        ; // Wait for PPL to lock
+    while (OSCCONbits.LOCK != 1) {} // Wait for PPL to lock
 }
