@@ -17,7 +17,7 @@ typedef struct
 /**
  * Builds the maze of the labyrinth based on the exploration data
  * @param explorationData[] -> Data collected during the exlploration
- * TODO: Talk about the exact format of the data and the maze
+ * TODO: Implement
  */
 void maze_buildMaze(float explorationData[]);
 
@@ -26,12 +26,14 @@ void maze_buildMaze(float explorationData[]);
  * @param maze[][] -> Maze of the labyrinth
  * @param start
  * @param goal
+ * TODO: Implement
  */
 void maze_findPath(float maze[], int start, int goal);
 
 /**
  * Adds a node to the maze
  *
+ * TODO: Implement
  */
 exploration_MazeNode maze_addNode(exploration_MazeNode node, exploration_MazeNode previousNode);
 
@@ -40,17 +42,21 @@ exploration_MazeNode maze_addNode(exploration_MazeNode node, exploration_MazeNod
  * @param x
  * @param y
  * @return exploration_MazeNode or NULL if no node exists at the given position
+ * TODO: Implement
  */
 exploration_MazeNode maze_getNodeFromPosition(int x, int y);
 
 /**
  * Visualizes the maze
  * [1, 0, 3], [1, 1, 2]
+ * 
+ * TODO: Implement
  */
 void maze_serializeMaze();
 
 /**
  * Loads the maze from a string
+ * TODO: Implement
  */
 void maze_loadMaze(char maze[]);
 

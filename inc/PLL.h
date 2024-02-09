@@ -9,11 +9,10 @@
 #define PLL_H
 
 #define SEVEN_MEG_OSC 1 // 1 := 7.3728 Mhz Crystal, 0 := 16Mhz Crystal
-#define FCY 26666666UL  // FCY in Hz
 
-/**
- * Needs to be defined for __delay_xx(), defined by libpic30.h to work
- */
+// Needs to be defined for __delay_xx(), defined by libpic30.h to work
+#define FCY 26666666UL // FCY in Hz
+
 #if SEVEN_MEG_OSC
 #define PLL_FREQUENCY 7372800UL // 7.3728Mhz
 #else
