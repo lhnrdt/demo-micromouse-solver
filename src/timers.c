@@ -16,7 +16,7 @@ int timer2StopFlag = 0;
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback *func)
+void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback func)
 {
 
     timer1Callback = func;
@@ -42,7 +42,7 @@ void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback *fun
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer2(unsigned int period, int prescaleBits, timerCallback *func)
+void timers_initTimer2(unsigned int period, int prescaleBits, timerCallback func)
 {
     timer2Callback = func;
     T2CON = 0; // ensure Timer 1 is in reset state
@@ -112,31 +112,45 @@ void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
  * Initializes Timer with a period in milliseconds
  * Sets the prescaler to the best possible value
  */
-void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, timerCallback *func)
+void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, timerCallback func)
 {
 
     if (timeInMS < 1 || timeInMS > 629) return;
 
-    void (*initTimerFunc)(unsigned int, unsigned char, timerCallback *);
+    unsigned int period = 0;
+    int prescaleBits = 0;
+
+    if (timeInMS > 157)
+    {
+        period = 1e6 * timeInMS / (37.5 * 256);
+        prescaleBits = 0b11;
+    }
+    else if (timeInMS > 19)
+    {
+        period = 1e6 * timeInMS / (37.5 * 64);
+        prescaleBits = 0b10;
+    }
+    else if (timeInMS > 2)
+    {
+        period = 1e6 * timeInMS / (37.5 * 8);
+        prescaleBits = 0b01;
+    }
+    else
+    {
+        period = 1e6 * timeInMS / 37.5;
+        prescaleBits = 0b00;
+    }
 
     switch (timerNumber)
     {
     case 1:
-        initTimerFunc = timers_initTimer1;
+        timers_initTimer1(period, prescaleBits, func);
         break;
     case 2:
-        initTimerFunc = timers_initTimer2;
+        timers_initTimer2(period, prescaleBits, func);
         break;
-    default:
-        return; // Invalid timer number
-    }
 
-    if (timeInMS > 157)
-        initTimerFunc(1e6 * timeInMS / (37.5 * 256), 0b11, func);
-    else if (timeInMS > 19)
-        initTimerFunc(1e6 * timeInMS / (37.5 * 64), 0b10, func);
-    else if (timeInMS > 2)
-        initTimerFunc(1e6 * timeInMS / (37.5 * 8), 0b01, func);
-    else
-        initTimerFunc(1e6 * timeInMS / 37.5, 0b00, func);
+    default:
+        break;
+    }
 }

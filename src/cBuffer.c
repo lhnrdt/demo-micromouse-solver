@@ -1,4 +1,5 @@
 #include "cBuffer.h"
+#include <stdlib.h>
 
 cBuffer *cBuffer_create(size_t size)
 {

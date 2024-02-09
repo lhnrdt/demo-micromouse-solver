@@ -31,6 +31,7 @@
 #ifndef __TIMERS_H__
 #define __TIMERS_H__
 
+#include <stddef.h>
 #include <xc.h> // include processor files - each processor file is guarded.
 
 /**
@@ -45,7 +46,7 @@ typedef int (*timerCallback)(void);
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback *func);
+void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback func);
 
 /**
  * Initializes Timer 2
@@ -53,7 +54,7 @@ void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback *fun
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer2(unsigned int period, int prescaleBits, timerCallback *func);
+void timers_initTimer2(unsigned int period, int prescaleBits, timerCallback func);
 
 /**
  * Starts Timer
@@ -71,6 +72,6 @@ void timers_stopTimer(size_t timerNumber);
  * @param timeInMS    time in milliseconds
  * @param func        callback function
  */
-void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, timerCallback *func);
+void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, timerCallback func);
 
 #endif /* XC_HEADER_TEMPLATE_H */

@@ -4,7 +4,7 @@
         "xc.h": "c",
         "stdio.h": "c",
         "sensors.h": "c",
-        "dma.h": "c",
+        "DMA.h": "c",
         "cstdint": "cpp",
         "cstdlib": "c",
         "ledcontrol.h": "c",
@@ -24,5 +24,5 @@
         "cBuffer.h": "c",
         "adc.h": "c",
         "pll.h": "c"
-    }
+    },
 }

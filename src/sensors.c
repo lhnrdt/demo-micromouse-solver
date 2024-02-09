@@ -4,27 +4,21 @@
 #include <math.h>
 #include <stdio.h>
 
-// List of sensors {type, lastReadings, bytesExpected}
 
-cBuffer distanceSensorFrontBuffer = {.head = 0, .tail = 0, .count = 0};
-cBuffer distanceSensorDiagLeftBuffer = {.head = 0, .tail = 0, .count = 0};
-cBuffer distanceSensorDiagRightBuffer = {.head = 0, .tail = 0, .count = 0};
-cBuffer encoderSensorLeftBuffer = {.head = 0, .tail = 0, .count = 0};
-cBuffer encoderSensorRightBuffer = {.head = 0, .tail = 0, .count = 0};
+Sensor *sensors[7];
 
-Sensor distanceSensorFront = {0, &distanceSensorFrontBuffer, 2};
-Sensor distanceSensorDiagLeft = {0, &distanceSensorDiagLeftBuffer, 2};
-Sensor distanceSensorDiagRight = {0, &distanceSensorDiagRightBuffer, 2};
-Sensor encoderSensorLeft = {1, &encoderSensorLeftBuffer, 2};
-Sensor encoderSensorRight = {1, &encoderSensorRightBuffer, 2};
+void sensors_create(size_t bufferSize, size_t sensorTypes[])
+{
 
-Sensor *sensors[5] = {
-    &distanceSensorDiagLeft,
-    &distanceSensorDiagRight,
-    &distanceSensorFront,
-    &encoderSensorLeft,
-    &encoderSensorRight,
-};
+    size_t numSensors = sizeof(sensorTypes) / sizeof(sensorTypes[0]);
+    cBuffer *sensorBuffers[numSensors];
+    for (size_t i = 0; i < numSensors; i++)
+    {
+        sensorBuffers[i] = cBuffer_create(bufferSize);
+        Sensor sensor = {sensorTypes[i], sensorBuffers[i]};
+        sensors[i] = &sensor;
+    }
+}
 
 void sensors_pushReading(uint8_t id, int value)
 {

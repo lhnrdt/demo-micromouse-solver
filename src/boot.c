@@ -4,7 +4,7 @@
 #include "PLL.h"
 #include "PWM.h"
 #include "UART.h"
-#include "dma.h"
+#include "DMA.h"
 #include "switches.h"
 #include <xc.h>
 

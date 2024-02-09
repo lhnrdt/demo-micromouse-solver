@@ -12,6 +12,7 @@
 #include <stdio.h>
 
 #include "IO.h"
+#include "PLL.h"
 #include "UART.h"
 #include "motors.h"
 #include "sensors.h"

@@ -5,24 +5,18 @@
                    displayName="Header Files"
                    projectFiles="true">
       <logicalFolder name="inc" displayName="inc" projectFiles="true">
-        <itemPath>inc/dma.h</itemPath>
-        <itemPath>inc/maze.h</itemPath>
         <itemPath>inc/ADC.h</itemPath>
-        <itemPath>inc/bluetoothComms.h</itemPath>
-        <itemPath>inc/motors.h</itemPath>
-        <itemPath>inc/PWM.h</itemPath>
-        <itemPath>inc/ADC.h</itemPath>
-        <itemPath>inc/exploration.h</itemPath>
-        <itemPath>inc/sensors.h</itemPath>
-        <itemPath>inc/IO.h</itemPath>
-        <itemPath>inc/movement.h</itemPath>
-        <itemPath>inc/UART.h</itemPath>
         <itemPath>inc/boot.h</itemPath>
-        <itemPath>inc/PLL.h</itemPath>
+        <itemPath>inc/cBuffer.h</itemPath>
         <itemPath>inc/configBits.h</itemPath>
-        <itemPath>inc/timers.h</itemPath>
+        <itemPath>inc/DMA.h</itemPath>
+        <itemPath>inc/IO.h</itemPath>
+        <itemPath>inc/PLL.h</itemPath>
+        <itemPath>inc/PWM.h</itemPath>
+        <itemPath>inc/sensors.h</itemPath>
         <itemPath>inc/switches.h</itemPath>
-        <itemPath>inc/dataTypes.h</itemPath>
+        <itemPath>inc/timers.h</itemPath>
+        <itemPath>inc/UART.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
@@ -34,17 +28,17 @@
                    projectFiles="true">
       <logicalFolder name="src" displayName="src" projectFiles="true">
         <itemPath>src/ADC.c</itemPath>
-        <itemPath>src/sensors.c</itemPath>
-        <itemPath>src/dma.c</itemPath>
         <itemPath>src/boot.c</itemPath>
+        <itemPath>src/cBuffer.c</itemPath>
+        <itemPath>src/DMA.c</itemPath>
         <itemPath>src/IO.c</itemPath>
         <itemPath>src/main.c</itemPath>
-        <itemPath>src/PWM.c</itemPath>
-        <itemPath>src/timers.c</itemPath>
         <itemPath>src/PLL.c</itemPath>
-        <itemPath>src/UART.c</itemPath>
+        <itemPath>src/PWM.c</itemPath>
+        <itemPath>src/sensors.c</itemPath>
         <itemPath>src/switches.c</itemPath>
-        <itemPath>src/motors.c</itemPath>
+        <itemPath>src/timers.c</itemPath>
+        <itemPath>src/UART.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -65,7 +59,7 @@
         <targetDevice>dsPIC33FJ128MC802</targetDevice>
         <targetHeader></targetHeader>
         <targetPluginBoard></targetPluginBoard>
-        <platformTool>pk4hybrid</platformTool>
+        <platformTool>Simulator</platformTool>
         <languageToolchain>XC16</languageToolchain>
         <languageToolchainVersion>2.10</languageToolchainVersion>
         <platform>2</platform>
@@ -239,12 +233,12 @@
         <property key="event.recorder.enabled" value="false"/>
         <property key="event.recorder.scvd.files" value=""/>
         <property key="lastid" value=""/>
-        <property key="PLL.auxfrequency" value="120"/>
-        <property key="PLL.auxfrequencyunit" value="Mega"/>
-        <property key="PLL.frequency" value="7.3728"/>
-        <property key="PLL.frequencyunit" value="Mega"/>
-        <property key="PLL.rcfrequency" value="32"/>
-        <property key="PLL.rcfrequencyunit" value="Kilo"/>
+        <property key="oscillator.auxfrequency" value="120"/>
+        <property key="oscillator.auxfrequencyunit" value="Mega"/>
+        <property key="oscillator.frequency" value="1"/>
+        <property key="oscillator.frequencyunit" value="Mega"/>
+        <property key="oscillator.rcfrequency" value="250"/>
+        <property key="oscillator.rcfrequencyunit" value="Kilo"/>
         <property key="periphADC1.altscl" value="false"/>
         <property key="periphADC1.minTacq" value=""/>
         <property key="periphADC1.tacqunits" value="microseconds"/>
@@ -721,6 +715,12 @@
         <property key="OUTPUT COMPARE 3" value="true"/>
         <property key="OUTPUT COMPARE 8" value="true"/>
         <property key="PARALLEL MASTER/SLAVE PORT" value="true"/>
+        <property key="PLL.auxfrequency" value="120"/>
+        <property key="PLL.auxfrequencyunit" value="Mega"/>
+        <property key="PLL.frequency" value="7.3728"/>
+        <property key="PLL.frequencyunit" value="Mega"/>
+        <property key="PLL.rcfrequency" value="32"/>
+        <property key="PLL.rcfrequencyunit" value="Kilo"/>
         <property key="PWM 1" value="true"/>
         <property key="PWM 2" value="true"/>
         <property key="REAL TIME CLOCK AND CALENDAR" value="true"/>
@@ -768,12 +768,6 @@
                   value="${memories.instruction.ram.ranges}"/>
         <property key="memories.programmemory" value="true"/>
         <property key="memories.programmemory.ranges" value="0-157ff"/>
-        <property key="PLL.auxfrequency" value="120"/>
-        <property key="PLL.auxfrequencyunit" value="Mega"/>
-        <property key="PLL.frequency" value="7.3728"/>
-        <property key="PLL.frequencyunit" value="Mega"/>
-        <property key="PLL.rcfrequency" value="32"/>
-        <property key="PLL.rcfrequencyunit" value="Kilo"/>
         <property key="periphADC1.altscl" value="false"/>
         <property key="periphADC1.minTacq" value=""/>
         <property key="periphADC1.tacqunits" value="microseconds"/>

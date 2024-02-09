@@ -1,4 +1,4 @@
-#include "dma.h"
+#include "DMA.h"
 #include "IO.h"
 #include "cBuffer.h"
 #include <stddef.h>
