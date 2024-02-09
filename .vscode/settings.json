@@ -21,6 +21,8 @@
         "string": "c",
         "string_view": "c",
         "switches.h": "c",
-        "cBuffer.h": "c"
+        "cBuffer.h": "c",
+        "adc.h": "c",
+        "pll.h": "c"
     }
 }

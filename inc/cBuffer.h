@@ -1,5 +1,7 @@
 /*
  * File:   cBuffer.h
+ *
+ * Defines a circular buffer data structure.
  */
 
 #ifndef CBUFFER_H

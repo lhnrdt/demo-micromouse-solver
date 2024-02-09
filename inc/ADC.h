@@ -8,10 +8,15 @@
 #ifndef ADC_H
 #define ADC_H
 
-/*! \brief configures the 12bit analog-to-digital converter (ADC1).
+/**
+ * @brief Initializes and configures the 12bit analog-to-digital converter (ADC1).
  *
  */
 void ADC_setup1(void);
+
+/**
+ * @brief Starts the ADC1 module.
+ */
 void ADC_start1(void);
 
 #endif /* ADC_H */

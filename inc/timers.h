@@ -33,13 +33,44 @@
 
 #include <xc.h> // include processor files - each processor file is guarded.
 
-void timers_initTimer1(unsigned int period, int prescaleBits, int (*func)(void));
-void timers_initTimer1(unsigned int period, int prescaleBits, int (*func)(void));
+/**
+ * Timer callback function
+ * @return 0 if the timer should be stopped, 1 if it should continue
+ */
+typedef int (*timerCallback)(void);
 
-void timers_startTimer1(void);
-void timers_startTimer2(void);
+/**
+ * Initializes Timer 1
+ * @param period in ticks
+ * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
+ * @param func callback function
+ */
+void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback *func);
 
-int timers_initTimer1InMS(unsigned int timeInMS, int (*func)(void));
-int timers_initTimer2InMS(unsigned int timeInMS, int (*func)(void));
+/**
+ * Initializes Timer 2
+ * @param period in ticks
+ * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
+ * @param func callback function
+ */
+void timers_initTimer2(unsigned int period, int prescaleBits, timerCallback *func);
+
+/**
+ * Starts Timer
+ */
+void timers_startTimer(size_t timerNumber);
+
+/**
+ * Stops Timer
+ */
+void timers_stopTimer(size_t timerNumber);
+
+/**
+ * Initializes a timer with a time in milliseconds
+ * @param timerNumber timer number
+ * @param timeInMS    time in milliseconds
+ * @param func        callback function
+ */
+void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, timerCallback *func);
 
 #endif /* XC_HEADER_TEMPLATE_H */

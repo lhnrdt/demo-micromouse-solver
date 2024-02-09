@@ -35,7 +35,7 @@
 #include <stdint.h>
 #include <xc.h> // include processor files - each processor file is guarded.
 
-#define RX_BUFFER_SIZE 128 // size of the UART1 buffer
+#define BAUD_RATE 57600 // Baud rate for UART1 in bits per second
 
 typedef void (*RXCallback)(uint8_t byte);
 

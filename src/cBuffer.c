@@ -15,7 +15,6 @@ void cBuffer_destroy(cBuffer *buffer)
     free(buffer);
 }
 
-// Pushes a value onto the stack, if the stack is full, the oldest value is removed
 void cBuffer_add(cBuffer *buffer, int value)
 {
     buffer->items[buffer->head] = value;

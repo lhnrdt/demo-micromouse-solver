@@ -1,5 +1,6 @@
 #include "IO.h"
 #include "xc.h"
+#include <libpic30.h>
 
 /**
  * Configures the inputs and outputs of the system.
@@ -7,7 +8,6 @@
 void IO_setup()
 {
 
-    int i;
     AD1PCFGL = 0b1111111111011110; // set pin configuration, by default they are analogue
 
     // Configure analogue input pins (datasheet 11.3) for ADC1
@@ -15,10 +15,10 @@ void IO_setup()
     // AD1PCFGLbits.PCFG0 = 0; // Then set it to analogue mode
 
     // set LEDs as output
-    TRISBbits.TRISB15 = 0;
-    TRISBbits.TRISB14 = 0;
-    TRISBbits.TRISB13 = 0;
-    TRISBbits.TRISB12 = 0;
+    TRISBbits.TRISB15 = 0; // LED4
+    TRISBbits.TRISB14 = 0; // LED5
+    TRISBbits.TRISB13 = 0; // LED6
+    TRISBbits.TRISB12 = 0; // LED7
 
     TRISBbits.TRISB8 = 0; // UART1 TX
 
@@ -41,10 +41,9 @@ void IO_setup()
 
     // after mapping we lock again
     __builtin_write_OSCCONL(OSCCON | 0x40); // Lock PPS registers (lock again!)
+    __delay_us(350);                        // short delay for changes to take effect,
 
-    for (i = 0; i < 30000; i++)
-        ; // short dirty delay for changes to take effect,
-
+    // set LEDs to off
     IO_LED4 = LEDOFF;
     IO_LED5 = LEDOFF;
     IO_LED6 = LEDOFF;

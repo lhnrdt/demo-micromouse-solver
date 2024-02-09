@@ -13,11 +13,11 @@
  */
 void boot_setup(void)
 {
-    PLL_Setup();
-    IO_setup(); // configures inputs and outputs
-    UART_setup1();
-    ADC_setup1();
-    ADC_start1();
-    switches_setup();
+    PLL_setup();
+    IO_setup();
     DMA_initChannel4();
+    ADC_setup1();
+    PWM_setup();
+    UART_setup1();
+    switches_setup();
 }

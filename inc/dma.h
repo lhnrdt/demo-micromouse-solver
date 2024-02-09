@@ -10,9 +10,13 @@
 
 #include <xc.h>
 
+// define a callback function type for the DMA interrupt
+typedef void (*DMA_interruptCallback)(void);
 extern unsigned int DMA_adcData[32] __attribute__((space(dma)));
 
 void DMA_initChannel4(void);
+void DMA_registerChannel4Callback(DMA_interruptCallback callback);
+void DMA_removeChannel4Callback(DMA_interruptCallback callback);
 
 // add some defines to make accessing data more readable
 

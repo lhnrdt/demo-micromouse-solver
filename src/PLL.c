@@ -4,7 +4,7 @@
 /**
  * Sets up the PLL
  */
-void PLL_Setup()
+void PLL_setup()
 {
 
 #if (SEVEN_MEG_OSC == 0)

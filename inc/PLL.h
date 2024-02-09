@@ -20,6 +20,6 @@
 #define PLL_FREQUENCY 16000000UL // 16Mhz
 #endif
 
-void PLL_Setup(void);
+void PLL_setup(void);
 
 #endif /* PLL_H */

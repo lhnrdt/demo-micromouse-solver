@@ -31,10 +31,32 @@
 #ifndef __PWM_H__
 #define __PWM_H__
 
+#include "PLL.h"
+#include <stddef.h>
 #include <xc.h> // include processor files - each processor file is guarded.
 
-#define PWM_MAX (2 * 26666L)
+#define FPWM 1000                  // 1kHz PWM
+#define PWM_MAX (2 * (FCY / FPWM)) // 2 * (FCY / FPWM) = 2 * (26.666.666 / 1000) = 53333
+
+/**
+ * Initializes the PWM module
+ */
 void PWM_setup();
-void PWM_setDC1(float dutyCycleInPercent);
+
+/**
+ * Sets the duty cycle of the PWMxH1 output
+ */
+void PWM_setDC(size_t channel, float dutyCycleInPercent);
+
+/**
+ * Disables the PWM output
+ * @param channel
+ */
+void PWM_disable(size_t channel);
+
+/**
+ * Disables all PWM outputs
+ */
+void PWM_disableAll();
 
 #endif /* __PWM_H__ */
