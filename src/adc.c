@@ -41,7 +41,6 @@ void setupADC1()
     // AD1CON1bist.DONE=x; //bit set by hardware when conversion done
 
     // ADCON2
-
     AD1CON2bits.VCFG = 0b000; // select Vref+ and Vref- as internal reference voltage
     AD1CON2bits.CSCNA = 1;    // enable analog input SCAN on channel 0
     AD1CON2bits.CHPS = 0b11;  // important for 10 bit mode //unimplemented in 12-bit mode

@@ -10,6 +10,7 @@
 #ifndef SENSORS_H
 #define SENSORS_H
 #include <stdint.h>
+#include "cBuffer.h"
 
 #define ACTUATOR_ID 2
 
@@ -24,31 +25,19 @@
 
 typedef struct
 {
-    int32_t items[SENSOR_BUFFER_SIZE];
-    int head;
-    int tail;
-    int count;
-} RingBuffer;
-
-void pushToBuffer(RingBuffer *s, int32_t value);
-int32_t getNewest(RingBuffer *s);
-int32_t getOldest(RingBuffer *s);
-
-typedef struct
-{
     int type;                 // 0 for distance, 1 for encoder
-    RingBuffer *lastReadings; // max 2 bytes of data
+    cBuffer *lastReadings; // max 2 bytes of data
     unsigned short bytesExpected;
 } Sensor;
 
 // List of sensors
 extern Sensor *sensors[5];
 
-void pushSensorReading(uint8_t id, int32_t value);
+void pushSensorReading(uint8_t id, int value);
 
-void txUART1AckSensorReading(uint8_t id, int32_t value);
+void txUART1AckSensorReading(uint8_t id, int value);
 
-int32_t peekSensorReading(uint8_t id);
+int peekSensorReading(uint8_t id);
 
 void processSensorReadingFromUART(uint8_t byte);
 

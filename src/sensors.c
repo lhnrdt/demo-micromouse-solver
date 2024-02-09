@@ -3,15 +3,14 @@
 #include <math.h>
 #include <stdio.h>
 #include "IOconfig.h"
-#include <inttypes.h>
 
 // List of sensors {type, lastReadings, bytesExpected}
 
-RingBuffer distanceSensorFrontBuffer = {.head = 0, .tail = 0, .count = 0};
-RingBuffer distanceSensorDiagLeftBuffer = {.head = 0, .tail = 0, .count = 0};
-RingBuffer distanceSensorDiagRightBuffer = {.head = 0, .tail = 0, .count = 0};
-RingBuffer encoderSensorLeftBuffer = {.head = 0, .tail = 0, .count = 0};
-RingBuffer encoderSensorRightBuffer = {.head = 0, .tail = 0, .count = 0};
+cBuffer distanceSensorFrontBuffer = {.head = 0, .tail = 0, .count = 0};
+cBuffer distanceSensorDiagLeftBuffer = {.head = 0, .tail = 0, .count = 0};
+cBuffer distanceSensorDiagRightBuffer = {.head = 0, .tail = 0, .count = 0};
+cBuffer encoderSensorLeftBuffer = {.head = 0, .tail = 0, .count = 0};
+cBuffer encoderSensorRightBuffer = {.head = 0, .tail = 0, .count = 0};
 
 Sensor distanceSensorFront = {0, &distanceSensorFrontBuffer, 2};
 Sensor distanceSensorDiagLeft = {0, &distanceSensorDiagLeftBuffer, 2};
@@ -27,42 +26,7 @@ Sensor *sensors[5] = {
     &encoderSensorRight,
 };
 
-// Pushes a value onto the stack, if the stack is full, the oldest value is removed
-void pushToBuffer(RingBuffer *cb, int32_t value)
-{
-    cb->items[cb->head] = value;
-    cb->head = (cb->head + 1) % SENSOR_BUFFER_SIZE;
-
-    if (cb->count < SENSOR_BUFFER_SIZE)
-    {
-        cb->count++;
-    }
-    else
-    {
-        cb->tail = (cb->tail + 1) % SENSOR_BUFFER_SIZE; // remove the oldest value
-    }
-}
-
-int32_t getNewest(RingBuffer *cb)
-{
-    if (cb->count == 0)
-    {
-        return -1;
-    }
-    int newestIndex = (cb->head == 0) ? SENSOR_BUFFER_SIZE - 1 : cb->head - 1;
-    return cb->items[newestIndex];
-}
-
-int32_t getOldest(RingBuffer *cb)
-{
-    if (cb->count == 0)
-    {
-        return -1;
-    }
-    return cb->items[cb->tail];
-}
-
-void pushSensorReading(uint8_t id, int32_t value)
+void pushSensorReading(uint8_t id, int value)
 {
     LED6 = !LED6;
     if (ENABLE_ACK_SENSOR_READING)
@@ -70,17 +34,17 @@ void pushSensorReading(uint8_t id, int32_t value)
         txUART1string("received sensor reading: ");
         txUART1AckSensorReading(id, value);
     }
-    pushToBuffer(sensors[id]->lastReadings, value);
+    cBuffer_add(sensors[id]->lastReadings, value);
 }
 
-void txUART1AckSensorReading(uint8_t id, int32_t value)
+void txUART1AckSensorReading(uint8_t id, int value)
 {
     char sensorIdString[4];
     char sensorValueString[12];
     char sensorTypeString[32];
 
     sprintf(sensorIdString, "%d", id);
-    sprintf(sensorValueString, "%" PRId32, value);
+    sprintf(sensorValueString, "%d", value);
 
     switch (sensors[id]->type)
     {
@@ -104,16 +68,16 @@ void txUART1AckSensorReading(uint8_t id, int32_t value)
     txUART1string("\n");
 }
 
-int32_t peekSensorReading(uint8_t id)
+int peekSensorReading(uint8_t id)
 {
-    return getNewest(sensors[id]->lastReadings);
+    return cBuffer_peek(sensors[id]->lastReadings);
 }
 
 void processSensorReadingFromUART(uint8_t byte)
 {
     static uint8_t currentSensorId;
     static unsigned short expectedBytes = 0;
-    static int32_t sensorValue = 0;
+    static int sensorValue = 0;
 
     // If the expected bytes is 0, then the byte is the sensor id
     if (expectedBytes == 0)
