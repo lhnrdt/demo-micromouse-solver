@@ -70,6 +70,11 @@ void UART_removeTX1Callback(void);
 void UART_TX1String(char *buffer);
 
 /**
+ * @brief Transmit a sensor reading through UART1
+ */
+void UART1_TXsensorReading(uint8_t sensorId, size_t sensorType, int value);
+
+/**
  * @brief Transmit a byte through UART1
  */
 void UART_TX1(uint8_t byte);

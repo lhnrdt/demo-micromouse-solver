@@ -17,7 +17,7 @@ unsigned int DMA_adcData[32] __attribute__((space(dma)));
  * @param MODE DMA channel operating mode select (0=Continuous, Ping-Pong modes disabled, 2=continuous, ping-pong)
  * @return The mask
  */
-int16_t __getDMACON_mask(int CHEN, int SIZE, int DIR, int HALF, int NULLW, int AMODE, int MODE)
+int16_t getDMACON_mask(int CHEN, int SIZE, int DIR, int HALF, int NULLW, int AMODE, int MODE)
 {
     return (CHEN << 15) | (SIZE << 14) | (DIR << 13) | (HALF << 12) | (NULLW << 11) | (AMODE << 8) | (MODE << 0);
 }
@@ -28,15 +28,15 @@ int16_t __getDMACON_mask(int CHEN, int SIZE, int DIR, int HALF, int NULLW, int A
  * @param IRQSEL DMA Peripheral IRQ number select
  * @return The mask
  */
-int16_t __getDMAREQ_mask(int FORCE, int IRQSEL)
+int16_t getDMAREQ_mask(int FORCE, int IRQSEL)
 {
     return (FORCE << 15) | (IRQSEL << 0);
 }
 
 void DMA_initChannel4(void)
 {
-    DMA4CON = __getDMACON_mask(0, 0, 0, 0, 1, 0b10, 0);
-    DMA4REQ = __getDMAREQ_mask(0, 13);
+    DMA4CON = getDMACON_mask(0, 0, 0, 0, 1, 0b10, 0);
+    DMA4REQ = getDMAREQ_mask(0, 13);
 
     DMA4STA = (__builtin_dmaoffset(&(DMA_adcData[0]))); // start address of DMA RAM
     DMA4PAD = (volatile unsigned int)&ADC1BUF0;         // address of peripheral sfr (0x0300)

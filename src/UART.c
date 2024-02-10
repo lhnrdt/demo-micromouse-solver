@@ -137,6 +137,39 @@ void UART_TX1String(char *buffer)
     }
 }
 
+void UART1_TXsensorReading(uint8_t sensorId, size_t sensorType, int value)
+{
+    char sensorIdString[4];
+    char sensorValueString[12];
+    char sensorTypeString[32];
+
+    sprintf(sensorIdString, "%d", sensorId);
+    sprintf(sensorValueString, "%d", value);
+
+    switch (sensorType)
+    {
+    case 0:
+        sprintf(sensorTypeString, "<distance sensor>");
+        break;
+    case 1:
+        sprintf(sensorTypeString, "<encoder sensor>");
+        break;
+    default:
+        sprintf(sensorTypeString, "<unknown sensor>");
+        break;
+    }
+
+    txUART1string(sensorTypeString);
+    txUART1string(" reading for sensor ");
+    txUART1string(sensorIdString);
+    txUART1string(" with value ");
+    txUART1string(sensorValueString);
+    txUART1string("\n");
+    UART_TX1(value & 0xff00);
+    UART_TX1(value & 0x00ff);
+    UART_TX1String("\0");
+}
+
 void UART_TX1(uint8_t byte)
 {
     while (U1STAbits.UTXBF) {} /* wait if the buffer is full */

@@ -13,17 +13,37 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define ENABLE_ACK_SENSOR_READING 0
+#define ACTUATOR_ID 2
+#define ENABLE_ALL_SENSORS 0x02
+#define DISABLE_ALL_SENSORS 0x03
+#define ENABLE_TX 0x01
+#define DISABLE_TX 0x00
+#define DISTANCE_SENSOR 0
+#define ENCODER_SENSOR 1
+
 typedef struct
 {
     size_t type;
     cBuffer *lastReadings;
 } Sensor;
 
-#define DISTANCE_SENSOR 0
-#define ENCODER_SENSOR 1
-
 // List of sensors
 extern Sensor *sensors[7];
+
+/**
+ * @brief Requests to enable or disable all sensors in the simulation
+ * @param enable 1 to enable, 0 to disable
+ * @param TXfunction The function to transmit the enable/disable command
+ */
+void sensors_simRequestEnableAll(int enable, void (*TXfunction)(int8_t));
+
+/**
+ * @brief Requests to enable or disable the transmission of sensor readings to the simulation
+ * @param enable 1 to enable, 0 to disable
+ * @param TXfunction The function to transmit the enable/disable command
+ */
+void sensors_simRequestEnableTX(int enable, void (*TXfunction)(int8_t));
 
 /**
  * @brief Creates the sensors

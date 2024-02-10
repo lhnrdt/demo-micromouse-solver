@@ -4,7 +4,6 @@
 #include <math.h>
 #include <stdio.h>
 
-
 Sensor *sensors[7];
 
 void sensors_create(size_t bufferSize, size_t sensorTypes[])
@@ -81,4 +80,16 @@ uint8_t sensors_to_distance_mm_log(unsigned short value12Bit)
     double distance_in_mm = a * log(value12Bit) + b;
 
     return (uint8_t)distance_in_mm;
+}
+
+void sensors_simRequestEnableAll(int enable, void (*TXfunction)(int8_t))
+{
+    TXfunction(ACTUATOR_ID);
+    TXfunction(enable ? ENABLE_ALL_SENSORS : DISABLE_ALL_SENSORS);
+}
+
+void sensors_simRequestEnableTX(int enable, void (*TXfunction)(int8_t))
+{
+    TXfunction(ACTUATOR_ID);
+    TXfunction(enable ? ENABLE_TX : DISABLE_TX);
 }
