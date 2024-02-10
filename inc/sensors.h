@@ -28,9 +28,6 @@ typedef struct
     cBuffer *lastReadings;
 } Sensor;
 
-// List of sensors
-extern Sensor *sensors[7];
-
 /**
  * @brief Requests to enable or disable all sensors in the simulation
  * @param enable 1 to enable, 0 to disable
@@ -50,21 +47,27 @@ void sensors_simRequestEnableTX(int enable, void (*TXfunction)(int8_t));
  * @param bufferSize The size of the buffer
  * @param sensorTypes The types of the sensors
  */
-void sensors_create(size_t bufferSize, size_t sensorTypes[]);
+Sensor **sensors_create(size_t bufferSize, size_t sensorTypes[]);
+
+/**
+ * @brief Destroys the sensors
+ * @param sensors The sensors to destroy
+ */
+void sensors_destroy(Sensor **sensors);
 
 /**
  * @brief Pushes a reading to the sensor buffer
- * @param id The sensor id
- * @param value The value to push
+ * @param sensor The sensor
+ * @param value The reading
  */
-void sensors_pushReading(uint8_t id, int value);
+void sensors_pushReading(Sensor *sensor, int value);
 
 /**
- * @brief Peeks the last reading from the sensor buffer
- * @param id The sensor id
- * @return The last reading
+ * @brief Peeks the reading from the sensor buffer
+ * @param sensor The sensor
+ * @return The reading
  */
-int sensors_peekReading(uint8_t id);
+int sensors_peekReading(Sensor *sensor);
 
 /**
  * @brief Converts the sensor reading to distance in mm using a 4th degree polynomial

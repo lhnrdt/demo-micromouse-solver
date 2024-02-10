@@ -12,6 +12,6 @@
 #define MOTOR1_BITS_OF_RESOLUTION 10
 #define MOTOR1_MAX_V 6
 
-void motors_setVoltage(uint8_t actuatorId, float voltage);
+void motors_simSetVoltage(uint8_t actuatorId, float voltage, void (*txFunction)(uint8_t));
 
 #endif /* MOTORS_H */

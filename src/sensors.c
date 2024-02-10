@@ -1,33 +1,42 @@
 #include "sensors.h"
-#include "IO.h"
-#include "UART.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-Sensor *sensors[7];
-
-void sensors_create(size_t bufferSize, size_t sensorTypes[])
+Sensor **sensors_create(size_t bufferSize, size_t sensorTypes[])
 {
-
     size_t numSensors = sizeof(sensorTypes) / sizeof(sensorTypes[0]);
-    cBuffer *sensorBuffers[numSensors];
+    Sensor **sensors = (Sensor **)malloc(numSensors * sizeof(Sensor *)); // Allocate memory for the sensors
+
     for (size_t i = 0; i < numSensors; i++)
     {
-        sensorBuffers[i] = cBuffer_create(bufferSize);
-        Sensor sensor = {sensorTypes[i], sensorBuffers[i]};
-        sensors[i] = &sensor;
+        sensors[i] = (Sensor *)malloc(sizeof(Sensor)); // Allocate memory for the sensor
+        sensors[i]->type = sensorTypes[i];
+        sensors[i]->lastReadings = cBuffer_create(bufferSize); // Create the buffer for the sensor
     }
+
+    return sensors;
 }
 
-void sensors_pushReading(uint8_t id, int value)
+void sensors_destroy(Sensor **sensors)
 {
-    IO_LED6 = !IO_LED6;
-    cBuffer_add(sensors[id]->lastReadings, value);
+    size_t numSensors = sizeof(sensors) / sizeof(sensors[0]);
+    for (size_t i = 0; i < numSensors; i++)
+    {
+        cBuffer_destroy(sensors[i]->lastReadings); // Destroy the buffer for the sensor
+        free(sensors[i]);                          // Free the memory for the sensor
+    }
+    free(sensors); // Free the memory for the sensors
 }
 
-int sensors_peekReading(uint8_t id)
+void sensors_pushReading(Sensor *sensor, int value)
 {
-    return cBuffer_peek(sensors[id]->lastReadings);
+    cBuffer_add(sensor->lastReadings, value);
+}
+
+int sensors_peekReading(Sensor *sensor)
+{
+    return cBuffer_peek(sensor->lastReadings);
 }
 
 uint8_t sensors_to_distance_mm_poly4(unsigned short value12Bit)

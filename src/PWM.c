@@ -9,10 +9,10 @@ void PWM_setup()
      * 1ms/37.5nsec = 26666.666 ==> 26666 (fits in 15 bits)
      * of course, we could use a pre-scaler and end up somewhere else
      */
-    P1TCONbits.PTEN = 0;            // Switch off PWM generator
-    P1TCONbits.PTCKPS = 0b00;       // Sets prescaler, available are 1(00),4(01),16(10) or 64(11)
-    P1TPER = PWM_MAX / 2; // 15 bit register
-    PWM1CON1bits.PMOD1 = 1;         // set PWM unit 1 to independent mode
+    P1TCONbits.PTEN = 0;      // Switch off PWM generator
+    P1TCONbits.PTCKPS = 0b00; // Sets prescaler, available are 1(00),4(01),16(10) or 64(11)
+    P1TPER = PWM_MAX / 2;     // 15 bit register
+    PWM1CON1bits.PMOD1 = 1;   // set PWM unit 1 to independent mode
 
     // disable PWM driver
     PWM1CON1bits.PEN1H = 0;

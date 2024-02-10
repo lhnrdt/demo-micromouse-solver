@@ -1,8 +1,7 @@
 #include "motors.h"
-#include "UART.h"
 #include <stdint.h>
 
-void motors_setVoltage(uint8_t actuatorId, float voltage)
+void motors_simSetVoltage(uint8_t actuatorId, float voltage, void (*txFunction)(uint8_t))
 {
     // Besides the actuator ID, the DC motors support 11-bit commands, which are transmitted over two bytes.
     // Therefore, sending a voltage command to a DC motor takes 3 bytes.
@@ -16,7 +15,8 @@ void motors_setVoltage(uint8_t actuatorId, float voltage)
     uint8_t commandValueMSB = commandValue & 0xFF;
     uint8_t commandValueLSB = (commandValue >> 8) & 0xFF;
 
-    txUART1(actuatorId);
-    txUART1(commandValueMSB);
-    txUART1(commandValueLSB);
+    // send the command
+    txFunction(actuatorId);
+    txFunction(commandValueMSB);
+    txFunction(commandValueLSB);
 }
