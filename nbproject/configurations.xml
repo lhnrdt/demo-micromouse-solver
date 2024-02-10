@@ -17,6 +17,7 @@
         <itemPath>inc/switches.h</itemPath>
         <itemPath>inc/timers.h</itemPath>
         <itemPath>inc/UART.h</itemPath>
+        <itemPath>inc/motors.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
@@ -39,6 +40,7 @@
         <itemPath>src/switches.c</itemPath>
         <itemPath>src/timers.c</itemPath>
         <itemPath>src/UART.c</itemPath>
+        <itemPath>src/motors.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -768,6 +770,12 @@
                   value="${memories.instruction.ram.ranges}"/>
         <property key="memories.programmemory" value="true"/>
         <property key="memories.programmemory.ranges" value="0-157ff"/>
+        <property key="oscillator.auxfrequency" value="120"/>
+        <property key="oscillator.auxfrequencyunit" value="Mega"/>
+        <property key="oscillator.frequency" value="1"/>
+        <property key="oscillator.frequencyunit" value="Mega"/>
+        <property key="oscillator.rcfrequency" value="250"/>
+        <property key="oscillator.rcfrequencyunit" value="Kilo"/>
         <property key="periphADC1.altscl" value="false"/>
         <property key="periphADC1.minTacq" value=""/>
         <property key="periphADC1.tacqunits" value="microseconds"/>
