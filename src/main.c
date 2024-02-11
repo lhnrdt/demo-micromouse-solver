@@ -28,18 +28,10 @@
 
 volatile int waitForStart = 1;
 
-// create sensors
-size_t sensorTypes[] = {
-    DISTANCE_SENSOR,
-    DISTANCE_SENSOR,
-    DISTANCE_SENSOR,
-    ENCODER_SENSOR,
-    ENCODER_SENSOR,
-};
-
-Sensor **sensors;
-Sensor *frontSensor;
-int frontSensorReading;
+Sensor frontSensor = {.type = DISTANCE_SENSOR, .data = 0};
+Sensor leftSensor = {.type = DISTANCE_SENSOR, .data = 0};
+Sensor rightSensor = {.type = DISTANCE_SENSOR, .data = 0};
+Sensor *sensors[] = {&leftSensor, &rightSensor, &frontSensor};
 
 /**
  * @brief Clears the wait flag
@@ -51,7 +43,7 @@ void clearWaitFlag()
 
 int checkObstacleFront(Sensor *sensor)
 {
-    int frontSensorReading = sensors_peekReading(sensor);
+    int frontSensorReading = sensors_getReading(sensor);
     if (ENABLE_ACK_SENSOR_READING)
     {
         UART1_TXsensorReading(2, sensor->type, frontSensorReading);
@@ -72,24 +64,24 @@ int checkObstacleFront(Sensor *sensor)
     return 0; // continue timer flag
 }
 
+void DMAcompleteCallback()
+{
+    size_t sensorId;
+    int reading;
+    simulation_parseByteArray(DMA_rawSimSensorData, RAW_SENSOR_BUFFER_SIZE, &sensorId, &reading);
+    sensors_updateReading(sensors[sensorId], reading);
+}
+
 int timerHandler()
 {
-    UART_TX1String("Sensor reading: ");
-    frontSensor = sensors_getSensor(sensors, 2);
-    frontSensorReading = sensors_peekReading(frontSensor);
-    char reading[10];
-    sprintf(reading, "%d\n", frontSensorReading);
-    UART_TX1String(reading);
-    return 0; // continue timer flag
+    return checkObstacleFront(&frontSensor);
 }
 
 int main()
 {
     boot_setup();
-    // DMA_initUARTtoDMA(); // initialize the DMA module for UART1
 
-    // sensors = sensors_create(3, sensorTypes);
-    //  simulation_init(sensors);
+    DMA_registerChannel0Callback(&DMAcompleteCallback);
 
     // register the callback for the switch
     switches_registerSW1Callback(&clearWaitFlag);
@@ -99,7 +91,7 @@ int main()
     IO_LED5 = LEDON;
     IO_LED6 = LEDON;
 
-    while (waitForStart) {}
+    // while (waitForStart) {}
 
     // count down
     __delay_ms(500);
@@ -111,19 +103,17 @@ int main()
     __delay_ms(500);
 
     // request sensor stream
-    // simulation_requestEnableAllSensors(1, &UART_TX1);
-    // simulation_requestEnableTXSensors(1, &UART_TX1);
+    simulation_requestEnableAllSensors(1, &UART_TX1);
+    simulation_requestEnableTXSensors(1, &UART_TX1);
 
     // start driving forward
-    // simulation_setMotorVoltage(0, 0.5, &UART_TX1);
-    // simulation_setMotorVoltage(1, 0.5, &UART_TX1);
-
+    simulation_setMotorVoltage(0, 0.5, &UART_TX1);
+    simulation_setMotorVoltage(1, 0.5, &UART_TX1);
     timers_initTimerInMS(1, 500, &timerHandler);
     timers_startTimer(1);
 
     while (1)
     {
-        simulation_updateSensors();
     }
 
     // sensors_destroy(sensors);

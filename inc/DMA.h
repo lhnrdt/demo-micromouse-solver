@@ -10,14 +10,14 @@
 
 #include <xc.h>
 
-#define RAW_SENSOR_BUFFER_SIZE 128
+#define RAW_SENSOR_BUFFER_SIZE 3
 
 // define a callback function type for the DMA interrupt
 typedef void (*DMA_interruptCallback)(void);
 
 // ADC data buffer
 extern unsigned int DMA_adcData[32] __attribute__((space(dma)));
-extern unsigned int DMA_rawSimSensorData[RAW_SENSOR_BUFFER_SIZE] __attribute__((space(dma)));
+extern int8_t DMA_rawSimSensorData[RAW_SENSOR_BUFFER_SIZE] __attribute__((space(dma)));
 
 /**
  * @brief Initializes the DMA module 0

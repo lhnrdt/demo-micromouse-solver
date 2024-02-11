@@ -8,17 +8,6 @@
 
 #include "UART.h"
 
-Sensor **m_sensors;
-Stream m_sensorStream;
-uint8_t m_buffer[128];
-
-void simulation_init(Sensor **sensors)
-{
-    m_sensors = sensors;
-    unsigned int *data = DMA_rawSimSensorData;
-    size_t size = RAW_SENSOR_BUFFER_SIZE;
-    stream_init(&m_sensorStream, data, size);
-}
 
 void simulation_sendStartMessage(void (*txFunction)(int8_t))
 {
@@ -62,45 +51,8 @@ void simulation_requestEnableTXSensors(int enable, void (*TXfunction)(int8_t))
     TXfunction(enable ? ENABLE_TX : DISABLE_TX);
 }
 
-int m_interpretByteArrayAsInt(uint8_t *byteArray, int size)
+void simulation_parseByteArray(int8_t *data, size_t size, size_t *sensorId, int *reading)
 {
-    int result = 0;
-    for (int i = 0; i < size; i++)
-    {
-        result |= byteArray[i] << (8 * i);
-    }
-    return result;
-}
-
-int simulation_updateSensors()
-{
-    if (!stream_data_available(&m_sensorStream))
-    {
-        return 0;
-    }
-
-    int updatedSensorCount = 0;
-    while (stream_data_available(&m_sensorStream))
-    {
-        unsigned int targetSensorIdByte;
-        stream_read(&m_sensorStream, &targetSensorIdByte);
-
-        Sensor *targetSensor = sensors_getSensor(m_sensors, targetSensorIdByte);
-        int bytesRead = 0;
-        while (bytesRead < sensors_getExpectedReadingSize(targetSensor))
-        {
-            if (stream_data_available(&m_sensorStream))
-            {
-                unsigned int dataByte;
-                stream_read(&m_sensorStream, &dataByte);
-                m_buffer[bytesRead++] = dataByte;
-            }
-        }
-        int sensorReading = m_interpretByteArrayAsInt(m_buffer, bytesRead);
-
-        UART1_TXsensorReading((int8_t)targetSensorIdByte, targetSensor->type, sensorReading);
-        sensors_pushReading(targetSensor, sensorReading);
-        updatedSensorCount++;
-    }
-    return updatedSensorCount;
+    *sensorId = data[0];
+    *reading = (data[1] << 8) | data[2];
 }

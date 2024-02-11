@@ -3,9 +3,11 @@
 #include "cBuffer.h"
 #include <stddef.h>
 
+DMA_interruptCallback channel0Handler = NULL;
 DMA_interruptCallback channel4Handler = NULL;
+
 unsigned int DMA_adcData[32] __attribute__((space(dma)));
-unsigned int DMA_rawSimSensorData[RAW_SENSOR_BUFFER_SIZE] __attribute__((space(dma)));
+int8_t DMA_rawSimSensorData[RAW_SENSOR_BUFFER_SIZE] __attribute__((space(dma)));
 
 /**
  * Generates a mask for the DMA control register.
@@ -36,17 +38,16 @@ int16_t getDMAREQ_mask(int FORCE, int IRQSEL)
 
 void DMA_initUARTtoDMA(void)
 {
-    DMA0CON = getDMACON_mask(0, 0, 0, 0, 1, 0b10, 0);
+    DMA0CON = getDMACON_mask(0, 1, 0, 0, 1, 0b10, 0);
     DMA0REQ = getDMAREQ_mask(0, 0b0001011); // 0001011 = UART1RX - UART1 Receiver
 
     DMA0STA = (__builtin_dmaoffset(&(DMA_rawSimSensorData[0]))); // start address of DMA RAM
     DMA0PAD = (volatile unsigned int)&U1RXREG;                   // address of peripheral sfr (0x0300)
-    DMA0CNT = 1;                                                 // we have 48 a2d  s/h channels for  measurement !!!CHANGE HERE!!!
-
+    DMA0CNT = RAW_SENSOR_BUFFER_SIZE - 1;                        // buffer size (id, 2 bytes of data)
     // Interrupt settings
     IFS0bits.DMA0IF = 0; // Clear DMA interrupt
     IEC0bits.DMA0IE = 0; // disable interrupt
-    IPC1bits.DMA0IP = 5; // set priority of interrupt
+    IPC1bits.DMA0IP = 6; // set priority of interrupt
 
     DMA0CONbits.CHEN = 1; // enable channel
 }
@@ -68,6 +69,17 @@ void DMA_initADC1toDMA(void)
     DMA4CONbits.CHEN = 1; // enable channel
 }
 
+void DMA_registerChannel0Callback(DMA_interruptCallback callback)
+{
+    channel0Handler = callback;
+    IEC0bits.DMA0IE = 1; // enable interrupt
+}
+
+void DMA_removeChannel0Callback(DMA_interruptCallback callback)
+{
+    channel0Handler = NULL;
+    IEC0bits.DMA0IE = 0; // disable interrupt
+}
 void DMA_registerChannel4Callback(DMA_interruptCallback callback)
 {
     channel4Handler = callback;
@@ -79,6 +91,15 @@ void DMA_removeChannel4Callback(DMA_interruptCallback callback)
     channel4Handler = NULL;
     IEC2bits.DMA4IE = 0; // disable interrupt
 }
+
+/**
+ * DMA0 interrupt service routine
+ */
+void __attribute__((interrupt, auto_psv)) _DMA0Interrupt(void)
+{
+    IFS0bits.DMA0IF = 0; // Clear DMA interrupt
+    if (channel0Handler != NULL) channel0Handler();
+};
 
 /**
  * DMA0 interrupt service routine

@@ -165,10 +165,10 @@ void UART1_TXsensorReading(int8_t sensorId, size_t sensorType, int value)
     UART_TX1String(sensorIdString);
     UART_TX1String(" with value ");
     UART_TX1String(sensorValueString);
-    UART_TX1String("\n");
+    UART_TX1String("\n(");
     UART_TX1(value & 0xff00);
     UART_TX1(value & 0x00ff);
-    UART_TX1String("\0");
+    UART_TX1String(")\n");
 }
 
 void UART_TX1(int8_t byte)

@@ -20,12 +20,6 @@
 #define DISABLE_TX 0x00
 
 /**
- * @brief Initializes the simulation
- * @param sensors The sensors
- */
-void simulation_init(Sensor **sensors);
-
-/**
  * @brief Sends a start message to the simulation
  * @param txFunction The function to transmit the start message
  */
@@ -59,11 +53,6 @@ void simulation_requestEnableAllSensors(int enable, void (*TXfunction)(int8_t));
  */
 void simulation_requestEnableTXSensors(int enable, void (*TXfunction)(int8_t));
 
-/**
- * @brief Initializes the simulation
- * @param sensors The sensors
- *
- */
-int simulation_updateSensors();
+void simulation_parseByteArray(int8_t *data, size_t size, size_t *sensorId, int *reading);
 
 #endif /* SIMULATION_H */

@@ -3,53 +3,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-Sensor **sensors_create(size_t sensorTypes[])
+
+void sensors_updateReading(Sensor *sensor, int value)
 {
-    size_t numSensors = sizeof(sensorTypes) / sizeof(sensorTypes[0]);
-    Sensor **sensors = (Sensor **)malloc(numSensors * sizeof(Sensor *)); // Allocate memory for the sensors
-
-    for (size_t i = 0; i < numSensors; i++)
-    {
-        sensors[i] = (Sensor *)malloc(sizeof(Sensor)); // Allocate memory for the sensor
-        sensors[i]->type = sensorTypes[i];
-        sensors[i]->lastReadings = cBuffer_create(bufferSize); // Create the buffer for the sensor
-    }
-
-    return sensors;
+    sensor->data = value;
 }
 
-void sensors_destroy(Sensor **sensors)
+int sensors_getReading(Sensor *sensor)
 {
-    size_t numSensors = sizeof(sensors) / sizeof(sensors[0]);
-    for (size_t i = 0; i < numSensors; i++)
-    {
-        cBuffer_destroy(sensors[i]->lastReadings); // Destroy the buffer for the sensor
-        free(sensors[i]);                          // Free the memory for the sensor
-    }
-    free(sensors); // Free the memory for the sensors
+    return sensor->data;
 }
-
-Sensor *sensors_getSensor(Sensor **sensors, size_t index)
-{
-    return sensors[index];
-}
-
-size_t sensors_getExpectedReadingSize(Sensor *sensor)
-{
-    size_t sizes[] = EXPECTED_SENSOR_READING_SIZE;
-    return sizes[sensor->type];
-}
-
-void sensors_pushReading(Sensor *sensor, int value)
-{
-    cBuffer_add(sensor->lastReadings, value);
-}
-
-int sensors_peekReading(Sensor *sensor)
-{
-    return cBuffer_peek(sensor->lastReadings);
-}
-
 
 uint8_t sensors_to_distance_mm_poly4(unsigned short value12Bit)
 {
