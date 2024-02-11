@@ -13,34 +13,21 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define ENABLE_ACK_SENSOR_READING 0
-#define ACTUATOR_ID 2
-#define ENABLE_ALL_SENSORS 0x02
-#define DISABLE_ALL_SENSORS 0x03
-#define ENABLE_TX 0x01
-#define DISABLE_TX 0x00
 #define DISTANCE_SENSOR 0
 #define ENCODER_SENSOR 1
+
+#define EXPECTED_SENSOR_READING_SIZE \
+    {                                \
+        2, 5,                        \
+    }
+
+// compile time expression to get the expected sensors reading byte size
 
 typedef struct
 {
     size_t type;
     cBuffer *lastReadings;
 } Sensor;
-
-/**
- * @brief Requests to enable or disable all sensors in the simulation
- * @param enable 1 to enable, 0 to disable
- * @param TXfunction The function to transmit the enable/disable command
- */
-void sensors_simRequestEnableAll(int enable, void (*TXfunction)(int8_t));
-
-/**
- * @brief Requests to enable or disable the transmission of sensor readings to the simulation
- * @param enable 1 to enable, 0 to disable
- * @param TXfunction The function to transmit the enable/disable command
- */
-void sensors_simRequestEnableTX(int enable, void (*TXfunction)(int8_t));
 
 /**
  * @brief Creates the sensors
@@ -54,6 +41,18 @@ Sensor **sensors_create(size_t bufferSize, size_t sensorTypes[]);
  * @param sensors The sensors to destroy
  */
 void sensors_destroy(Sensor **sensors);
+
+/**
+ * @brief Gets the sensor at the specified index
+ */
+Sensor *sensors_getSensor(Sensor **sensors, size_t index);
+
+/**
+ * @brief Gets the expected reading size for a sensor
+ * @param sensor The sensor
+ * @return The expected reading size
+ */
+size_t sensors_getExpectedReadingSize(Sensor *sensor);
 
 /**
  * @brief Pushes a reading to the sensor buffer

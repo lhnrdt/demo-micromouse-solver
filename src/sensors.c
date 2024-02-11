@@ -29,6 +29,17 @@ void sensors_destroy(Sensor **sensors)
     free(sensors); // Free the memory for the sensors
 }
 
+Sensor *sensors_getSensor(Sensor **sensors, size_t index)
+{
+    return sensors[index];
+}
+
+size_t sensors_getExpectedReadingSize(Sensor *sensor)
+{
+    size_t sizes[] = EXPECTED_SENSOR_READING_SIZE;
+    return sizes[sensor->type];
+}
+
 void sensors_pushReading(Sensor *sensor, int value)
 {
     cBuffer_add(sensor->lastReadings, value);
@@ -89,16 +100,4 @@ uint8_t sensors_to_distance_mm_log(unsigned short value12Bit)
     double distance_in_mm = a * log(value12Bit) + b;
 
     return (uint8_t)distance_in_mm;
-}
-
-void sensors_simRequestEnableAll(int enable, void (*TXfunction)(int8_t))
-{
-    TXfunction(ACTUATOR_ID);
-    TXfunction(enable ? ENABLE_ALL_SENSORS : DISABLE_ALL_SENSORS);
-}
-
-void sensors_simRequestEnableTX(int enable, void (*TXfunction)(int8_t))
-{
-    TXfunction(ACTUATOR_ID);
-    TXfunction(enable ? ENABLE_TX : DISABLE_TX);
 }

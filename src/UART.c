@@ -4,6 +4,7 @@
 #include "PLL.h"
 #include <stddef.h>
 #include <xc.h>
+#include <stdio.h>
 
 RXCallback UART1RxCallback = NULL;
 RXCallback UART1TxCallback = NULL;
@@ -137,7 +138,7 @@ void UART_TX1String(char *buffer)
     }
 }
 
-void UART1_TXsensorReading(uint8_t sensorId, size_t sensorType, int value)
+void UART1_TXsensorReading(int8_t sensorId, size_t sensorType, int value)
 {
     char sensorIdString[4];
     char sensorValueString[12];
@@ -170,7 +171,7 @@ void UART1_TXsensorReading(uint8_t sensorId, size_t sensorType, int value)
     UART_TX1String("\0");
 }
 
-void UART_TX1(uint8_t byte)
+void UART_TX1(int8_t byte)
 {
     while (U1STAbits.UTXBF) {} /* wait if the buffer is full */
     U1TXREG = byte;            /* transfer data byte to TX reg */

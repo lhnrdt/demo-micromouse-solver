@@ -5,6 +5,7 @@
 
 DMA_interruptCallback channel4Handler = NULL;
 unsigned int DMA_adcData[32] __attribute__((space(dma)));
+unsigned int DMA_rawSimSensorData[RAW_SENSOR_BUFFER_SIZE] __attribute__((space(dma)));
 
 /**
  * Generates a mask for the DMA control register.
@@ -33,7 +34,24 @@ int16_t getDMAREQ_mask(int FORCE, int IRQSEL)
     return (FORCE << 15) | (IRQSEL << 0);
 }
 
-void DMA_initChannel4(void)
+void DMA_initUARTtoDMA(void)
+{
+    DMA0CON = getDMACON_mask(0, 0, 0, 0, 1, 0b10, 0);
+    DMA0REQ = getDMAREQ_mask(0, 13);
+
+    DMA0STA = (__builtin_dmaoffset(&(DMA_rawSimSensorData[0]))); // start address of DMA RAM
+    DMA0PAD = (volatile unsigned int)&U1RXREG;                   // address of peripheral sfr (0x0300)
+    DMA0CNT = 1;                                                 // we have 48 a2d  s/h channels for  measurement !!!CHANGE HERE!!!
+
+    // Interrupt settings
+    IFS0bits.DMA0IF = 0; // Clear DMA interrupt
+    IEC0bits.DMA0IE = 0; // disable interrupt
+    IPC1bits.DMA0IP = 5; // set priority of interrupt
+
+    DMA0CONbits.CHEN = 1; // enable channel
+}
+
+void DMA_initADC1toDMA(void)
 {
     DMA4CON = getDMACON_mask(0, 0, 0, 0, 1, 0b10, 0);
     DMA4REQ = getDMAREQ_mask(0, 13);

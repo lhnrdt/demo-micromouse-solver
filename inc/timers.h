@@ -38,7 +38,7 @@
  * Timer callback function
  * @return 0 if the timer should be stopped, 1 if it should continue
  */
-typedef int (*timerCallback)(void);
+typedef int (*TimerCallback)(void);
 
 /**
  * Initializes Timer 1
@@ -46,7 +46,7 @@ typedef int (*timerCallback)(void);
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback func);
+void timers_initTimer1(unsigned int period, int prescaleBits, TimerCallback func);
 
 /**
  * Initializes Timer 2
@@ -54,7 +54,7 @@ void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback func
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer2(unsigned int period, int prescaleBits, timerCallback func);
+void timers_initTimer2(unsigned int period, int prescaleBits, TimerCallback func);
 
 /**
  * Starts Timer
@@ -72,6 +72,6 @@ void timers_stopTimer(size_t timerNumber);
  * @param timeInMS    time in milliseconds
  * @param func        callback function
  */
-void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, timerCallback func);
+void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, TimerCallback func);
 
 #endif /* XC_HEADER_TEMPLATE_H */

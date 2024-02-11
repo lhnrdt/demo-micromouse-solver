@@ -15,7 +15,7 @@ void boot_setup(void)
 {
     PLL_setup();
     IO_setup();
-    DMA_initChannel4();
+    DMA_initADC1toDMA();
     ADC_setup1();
     PWM_setup();
     UART_setup1();

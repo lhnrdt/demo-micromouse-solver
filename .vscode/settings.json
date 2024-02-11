@@ -23,6 +23,8 @@
         "switches.h": "c",
         "cBuffer.h": "c",
         "adc.h": "c",
-        "pll.h": "c"
+        "pll.h": "c",
+        "stddef.h": "c",
+        "simulation.h": "c"
     },
 }

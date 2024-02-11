@@ -18,6 +18,8 @@
         <itemPath>inc/timers.h</itemPath>
         <itemPath>inc/UART.h</itemPath>
         <itemPath>inc/motors.h</itemPath>
+        <itemPath>inc/simulation.h</itemPath>
+        <itemPath>inc/stream.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
@@ -41,6 +43,8 @@
         <itemPath>src/timers.c</itemPath>
         <itemPath>src/UART.c</itemPath>
         <itemPath>src/motors.c</itemPath>
+        <itemPath>src/simulation.c</itemPath>
+        <itemPath>src/stream.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -61,7 +65,7 @@
         <targetDevice>dsPIC33FJ128MC802</targetDevice>
         <targetHeader></targetHeader>
         <targetPluginBoard></targetPluginBoard>
-        <platformTool>Simulator</platformTool>
+        <platformTool>pk4hybrid</platformTool>
         <languageToolchain>XC16</languageToolchain>
         <languageToolchainVersion>2.10</languageToolchainVersion>
         <platform>2</platform>
