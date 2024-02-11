@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-Sensor **sensors_create(size_t bufferSize, size_t sensorTypes[])
+Sensor **sensors_create(size_t sensorTypes[])
 {
     size_t numSensors = sizeof(sensorTypes) / sizeof(sensorTypes[0]);
     Sensor **sensors = (Sensor **)malloc(numSensors * sizeof(Sensor *)); // Allocate memory for the sensors
@@ -49,6 +49,7 @@ int sensors_peekReading(Sensor *sensor)
 {
     return cBuffer_peek(sensor->lastReadings);
 }
+
 
 uint8_t sensors_to_distance_mm_poly4(unsigned short value12Bit)
 {

@@ -6,8 +6,10 @@
 #include "simulation.h"
 #include "stream.h"
 
-Stream m_sensorStream;
+#include "UART.h"
+
 Sensor **m_sensors;
+Stream m_sensorStream;
 uint8_t m_buffer[128];
 
 void simulation_init(Sensor **sensors)
@@ -89,10 +91,14 @@ int simulation_updateSensors()
         {
             if (stream_data_available(&m_sensorStream))
             {
-                stream_read(&m_sensorStream, m_buffer[bytesRead++]);
+                unsigned int dataByte;
+                stream_read(&m_sensorStream, &dataByte);
+                m_buffer[bytesRead++] = dataByte;
             }
         }
         int sensorReading = m_interpretByteArrayAsInt(m_buffer, bytesRead);
+
+        UART1_TXsensorReading((int8_t)targetSensorIdByte, targetSensor->type, sensorReading);
         sensors_pushReading(targetSensor, sensorReading);
         updatedSensorCount++;
     }

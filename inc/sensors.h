@@ -26,7 +26,8 @@
 typedef struct
 {
     size_t type;
-    cBuffer *lastReadings;
+    int data;
+    size_t expectedBytes;
 } Sensor;
 
 /**
@@ -34,7 +35,7 @@ typedef struct
  * @param bufferSize The size of the buffer
  * @param sensorTypes The types of the sensors
  */
-Sensor **sensors_create(size_t bufferSize, size_t sensorTypes[]);
+Sensor **sensors_create(size_t sensorTypes[]);
 
 /**
  * @brief Destroys the sensors
@@ -67,6 +68,12 @@ void sensors_pushReading(Sensor *sensor, int value);
  * @return The reading
  */
 int sensors_peekReading(Sensor *sensor);
+
+/**
+ * @brief Waits for the sensor to have data
+ * @param sensor The sensor
+ */
+void sensors_waitForData(Sensor *sensor);
 
 /**
  * @brief Converts the sensor reading to distance in mm using a 4th degree polynomial

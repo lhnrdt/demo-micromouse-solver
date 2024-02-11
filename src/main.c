@@ -15,6 +15,7 @@
 #include "xc.h"
 #include <stdio.h>
 
+#include "DMA.h"
 #include "IO.h"
 #include "PLL.h"
 #include "UART.h"
@@ -23,7 +24,6 @@
 #include "simulation.h"
 #include "switches.h"
 #include "timers.h"
-#include "DMA.h"
 #include <libpic30.h>
 
 volatile int waitForStart = 1;
@@ -38,6 +38,8 @@ size_t sensorTypes[] = {
 };
 
 Sensor **sensors;
+Sensor *frontSensor;
+int frontSensorReading;
 
 /**
  * @brief Clears the wait flag
@@ -72,22 +74,25 @@ int checkObstacleFront(Sensor *sensor)
 
 int timerHandler()
 {
-    return checkObstacleFront(sensors[2]);
+    UART_TX1String("Sensor reading: ");
+    frontSensor = sensors_getSensor(sensors, 2);
+    frontSensorReading = sensors_peekReading(frontSensor);
+    char reading[10];
+    sprintf(reading, "%d\n", frontSensorReading);
+    UART_TX1String(reading);
+    return 0; // continue timer flag
 }
 
 int main()
 {
     boot_setup();
-    DMA_initUARTtoDMA(); // initialize the DMA module for UART1
+    // DMA_initUARTtoDMA(); // initialize the DMA module for UART1
 
-    sensors = sensors_create(10, sensorTypes);
+    // sensors = sensors_create(3, sensorTypes);
+    //  simulation_init(sensors);
 
     // register the callback for the switch
     switches_registerSW1Callback(&clearWaitFlag);
-
-    // initialize the timer for the obstacle detection
-    // timers_initTimerInMS(1, 100, &timerHandler);
-    // timers_startTimer(1);
 
     // wait for the simulator to be ready
     IO_LED4 = LEDON;
@@ -105,14 +110,22 @@ int main()
     IO_LED6 = LEDOFF;
     __delay_ms(500);
 
-    // start driving forward
-    simulation_setMotorVoltage(0, 0.5, &UART_TX1);
-    simulation_setMotorVoltage(1, 0.5, &UART_TX1);
-
     // request sensor stream
-    simulation_requestEnableAllSensors(1, &UART_TX1);
-    simulation_requestEnableTXSensors(1, &UART_TX1);
+    // simulation_requestEnableAllSensors(1, &UART_TX1);
+    // simulation_requestEnableTXSensors(1, &UART_TX1);
 
-    sensors_destroy(sensors);
+    // start driving forward
+    // simulation_setMotorVoltage(0, 0.5, &UART_TX1);
+    // simulation_setMotorVoltage(1, 0.5, &UART_TX1);
+
+    timers_initTimerInMS(1, 500, &timerHandler);
+    timers_startTimer(1);
+
+    while (1)
+    {
+        simulation_updateSensors();
+    }
+
+    // sensors_destroy(sensors);
     return 0;
 }

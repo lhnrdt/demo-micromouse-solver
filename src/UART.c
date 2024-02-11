@@ -3,8 +3,8 @@
 #include "IO.h"
 #include "PLL.h"
 #include <stddef.h>
-#include <xc.h>
 #include <stdio.h>
+#include <xc.h>
 
 RXCallback UART1RxCallback = NULL;
 RXCallback UART1TxCallback = NULL;
@@ -133,8 +133,8 @@ void UART_TX1String(char *buffer)
         while (*temp_ptr != '\0')
         {
             while (U1STAbits.UTXBF) {} /* wait if the buffer is full */
+            U1TXREG = *temp_ptr++;     /* transfer data byte to TX reg */
         }
-        U1TXREG = *temp_ptr++; /* transfer data byte to TX reg */
     }
 }
 

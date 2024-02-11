@@ -37,7 +37,7 @@ int16_t getDMAREQ_mask(int FORCE, int IRQSEL)
 void DMA_initUARTtoDMA(void)
 {
     DMA0CON = getDMACON_mask(0, 0, 0, 0, 1, 0b10, 0);
-    DMA0REQ = getDMAREQ_mask(0, 13);
+    DMA0REQ = getDMAREQ_mask(0, 0b0001011); // 0001011 = UART1RX - UART1 Receiver
 
     DMA0STA = (__builtin_dmaoffset(&(DMA_rawSimSensorData[0]))); // start address of DMA RAM
     DMA0PAD = (volatile unsigned int)&U1RXREG;                   // address of peripheral sfr (0x0300)
@@ -54,7 +54,7 @@ void DMA_initUARTtoDMA(void)
 void DMA_initADC1toDMA(void)
 {
     DMA4CON = getDMACON_mask(0, 0, 0, 0, 1, 0b10, 0);
-    DMA4REQ = getDMAREQ_mask(0, 13);
+    DMA4REQ = getDMAREQ_mask(0, 0b0001101); // 0001101 = ADC1 - ADC1 Convert Done
 
     DMA4STA = (__builtin_dmaoffset(&(DMA_adcData[0]))); // start address of DMA RAM
     DMA4PAD = (volatile unsigned int)&ADC1BUF0;         // address of peripheral sfr (0x0300)
