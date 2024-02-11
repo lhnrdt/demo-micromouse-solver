@@ -68,6 +68,25 @@ void DMAcompleteCallback()
 {
     size_t sensorId;
     int reading;
+
+    switch (sensorId)
+    {
+    case 0:
+        IO_LED4 = !IO_LED4;
+        break;
+
+    case 1:
+        IO_LED5 = !IO_LED5;
+        break;
+
+    case 2:
+        IO_LED6 = !IO_LED6;
+        break;
+
+    default:
+        break;
+    }
+
     simulation_parseByteArray(DMA_rawSimSensorData, RAW_SENSOR_BUFFER_SIZE, &sensorId, &reading);
     sensors_updateReading(sensors[sensorId], reading);
 }
@@ -91,7 +110,7 @@ int main()
     IO_LED5 = LEDON;
     IO_LED6 = LEDON;
 
-    // while (waitForStart) {}
+    while (waitForStart) {}
 
     // count down
     __delay_ms(500);

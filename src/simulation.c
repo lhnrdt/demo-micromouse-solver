@@ -4,8 +4,6 @@
 #include "motors.h"
 #include "sensors.h"
 #include "simulation.h"
-#include "stream.h"
-
 #include "UART.h"
 
 

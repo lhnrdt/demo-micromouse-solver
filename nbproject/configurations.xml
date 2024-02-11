@@ -19,7 +19,6 @@
         <itemPath>inc/UART.h</itemPath>
         <itemPath>inc/motors.h</itemPath>
         <itemPath>inc/simulation.h</itemPath>
-        <itemPath>inc/stream.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
@@ -44,7 +43,6 @@
         <itemPath>src/UART.c</itemPath>
         <itemPath>src/motors.c</itemPath>
         <itemPath>src/simulation.c</itemPath>
-        <itemPath>src/stream.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -1310,7 +1308,7 @@
         <property key="debugoptions.debug-startup" value="Use system settings"/>
         <property key="debugoptions.reset-behaviour" value="Use system settings"/>
         <property key="debugoptions.simultaneous.debug" value="false"/>
-        <property key="debugoptions.useswbreakpoints" value="true"/>
+        <property key="debugoptions.useswbreakpoints" value="false"/>
         <property key="event.recorder.enabled" value="false"/>
         <property key="event.recorder.scvd.files" value=""/>
         <property key="freeze.timers" value="false"/>
