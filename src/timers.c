@@ -1,9 +1,14 @@
-#include "myTimers.h"
-#include "IOconfig.h"
+#include "timers.h"
+#include "IO.h"
+#include <stddef.h>
 
 // function pointers to timer callbacks
-void (*timer1Callback)(void);
-void (*timer2Callback)(void);
+
+timerCallback timer1Callback = NULL;
+timerCallback timer2Callback = NULL;
+
+int timer1StopFlag = 0;
+int timer2StopFlag = 0;
 
 /**
  * Initializes Timer 1
@@ -11,7 +16,7 @@ void (*timer2Callback)(void);
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void initTimer1(unsigned int period, int prescaleBits, void (*func)(void))
+void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback func)
 {
 
     timer1Callback = func;
@@ -27,6 +32,8 @@ void initTimer1(unsigned int period, int prescaleBits, void (*func)(void))
     IPC0bits.T1IP = 0x02; // set Timer1 interrupt priority level to 4
     IEC0bits.T1IE = 1;    // enable Timer 1 interrupt
     T1CONbits.TON = 0;    // leave timer disabled initially
+
+    timer1StopFlag = 0;
 }
 
 /**
@@ -35,7 +42,7 @@ void initTimer1(unsigned int period, int prescaleBits, void (*func)(void))
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void initTimer2(unsigned int period, int prescaleBits, void (*func)(void))
+void timers_initTimer2(unsigned int period, int prescaleBits, timerCallback func)
 {
     timer2Callback = func;
     T2CON = 0; // ensure Timer 1 is in reset state
@@ -49,96 +56,101 @@ void initTimer2(unsigned int period, int prescaleBits, void (*func)(void))
     IPC1bits.T2IP = 5;              // set Timer2 interrupt priority level to 5
     IEC0bits.T2IE = 1;              // enable Timer 2 interrupt
     T2CONbits.TON = 0;              // leave timer disabled initially
+
+    timer2StopFlag = 0;
 }
 
-void startTimer1(void)
+void timers_startTimer(size_t timerNumber)
 {
-    T1CONbits.TON = 1;
+    switch (timerNumber)
+    {
+    case 1:
+        T1CONbits.TON = 1;
+        break;
+    case 2:
+        T2CONbits.TON = 1;
+        break;
+    default:
+        return; // Invalid timer number
+    }
 }
 
-void startTimer2(void)
+void timers_stopTimer(size_t timerNumber)
 {
-    T2CONbits.TON = 1; //
+    switch (timerNumber)
+    {
+    case 1:
+        T1CONbits.TON = 0;
+        break;
+    case 2:
+        T2CONbits.TON = 0;
+        break;
+    default:
+        return; // Invalid timer number
+    }
 }
 
 void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
 {
     IFS0bits.T1IF = 0; // reset Timer 1 interrupt flag
-    if (timer1Callback)
-    {
-        timer1Callback();
-    }
-} //
+    if (timer1Callback && !timer1StopFlag)
+        timer1StopFlag = timer1Callback();
+    else
+        T1CONbits.TON = 0;
+}
 
 void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
 {
     IFS0bits.T2IF = 0; // reset Timer 2 interrupt flag
-    if (timer2Callback)
-    {
-        timer2Callback();
-    }
-} //
-
-/**
- * Initializes Timer 1 with a period in milliseconds
- * Sets the prescaler to the best possible value
- */
-int initTimer1InMS(unsigned int timeInMS, void (*func)(void))
-{
-    // MIN:   1ms
-    // MAX: 629ms
-
-    if (timeInMS < 1 || timeInMS > 629)
-    {
-        return -1; // Return an error code
-    }
-
-    if (timeInMS > 157)
-    {
-        initTimer1(1e6 * timeInMS / (37.5 * 256), 0b11, func);
-    }
-    else if (timeInMS > 19)
-    {
-        initTimer1(1e6 * timeInMS / (37.5 * 64), 0b10, func);
-    }
-    else if (timeInMS > 2)
-    {
-        initTimer1(1e6 * timeInMS / (37.5 * 8), 0b01, func);
-    }
+    if (timer2Callback && !timer2StopFlag)
+        timer1StopFlag = timer2Callback();
     else
-    {
-        initTimer1(1e6 * timeInMS / 37.5, 0b00, func);
-    }
-
-    return 0; // Return 0 to indicate success
+        T2CONbits.TON = 0;
 }
 
-int initTimer2InMS(unsigned int timeInMS, void (*func)(void))
+/**
+ * Initializes Timer with a period in milliseconds
+ * Sets the prescaler to the best possible value
+ */
+void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, timerCallback func)
 {
-    // MIN:   1ms
-    // MAX: 629ms
 
-    if (timeInMS < 1 || timeInMS > 629)
-    {
-        return -1; // Return an error code
-    }
+    if (timeInMS < 1 || timeInMS > 629) return;
+
+    unsigned int period = 0;
+    int prescaleBits = 0;
 
     if (timeInMS > 157)
     {
-        initTimer2(1e6 * timeInMS / (37.5 * 256), 0b11, func);
+        period = 1e6 * timeInMS / (37.5 * 256);
+        prescaleBits = 0b11;
     }
     else if (timeInMS > 19)
     {
-        initTimer2(1e6 * timeInMS / (37.5 * 64), 0b10, func);
+        period = 1e6 * timeInMS / (37.5 * 64);
+        prescaleBits = 0b10;
     }
     else if (timeInMS > 2)
     {
-        initTimer2(1e6 * timeInMS / (37.5 * 8), 0b01, func);
+        period = 1e6 * timeInMS / (37.5 * 8);
+        prescaleBits = 0b01;
     }
     else
     {
-        initTimer2(1e6 * timeInMS / 37.5, 0b00, func);
+        period = 1e6 * timeInMS / 37.5;
+        prescaleBits = 0b00;
     }
 
-    return 0; // Return 0 to indicate success
+    switch (timerNumber)
+    {
+    case 1:
+        timers_initTimer1(period, prescaleBits, func);
+        break;
+    case 2:
+        timers_initTimer2(period, prescaleBits, func);
+        break;
+
+    default:
+        break;
+    }
 }

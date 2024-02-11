@@ -4,23 +4,21 @@
     <logicalFolder name="HeaderFiles"
                    displayName="Header Files"
                    projectFiles="true">
-      <itemPath>inc/boot.h</itemPath>
-      <itemPath>inc/configBits.h</itemPath>
-      <itemPath>inc/IOconfig.h</itemPath>
-      <itemPath>inc/LEDcontrol.h</itemPath>
-      <itemPath>inc/myPWM.h</itemPath>
-      <itemPath>inc/myTimers.h</itemPath>
-      <itemPath>inc/oscillator.h</itemPath>
-      <itemPath>inc/serialComms.h</itemPath>
-      <itemPath>inc/serialProtocol.h</itemPath>
-      <itemPath>inc/switches.h</itemPath>
-      <itemPath>inc/movement.h</itemPath>
-      <itemPath>inc/motorControls.h</itemPath>
-      <itemPath>inc/bluetoothComms.h</itemPath>
-      <itemPath>inc/exploration.h</itemPath>
-      <itemPath>inc/sensors.h</itemPath>
-      <itemPath>inc/map.h</itemPath>
-      <itemPath>inc/batteryControl.h</itemPath>
+      <logicalFolder name="inc" displayName="inc" projectFiles="true">
+        <itemPath>inc/ADC.h</itemPath>
+        <itemPath>inc/boot.h</itemPath>
+        <itemPath>inc/cBuffer.h</itemPath>
+        <itemPath>inc/configBits.h</itemPath>
+        <itemPath>inc/DMA.h</itemPath>
+        <itemPath>inc/IO.h</itemPath>
+        <itemPath>inc/PLL.h</itemPath>
+        <itemPath>inc/PWM.h</itemPath>
+        <itemPath>inc/sensors.h</itemPath>
+        <itemPath>inc/switches.h</itemPath>
+        <itemPath>inc/timers.h</itemPath>
+        <itemPath>inc/UART.h</itemPath>
+        <itemPath>inc/motors.h</itemPath>
+      </logicalFolder>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"
@@ -29,16 +27,21 @@
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <itemPath>src/boot.c</itemPath>
-      <itemPath>src/IOconfig.c</itemPath>
-      <itemPath>src/LEDcontrol.c</itemPath>
-      <itemPath>src/main.c</itemPath>
-      <itemPath>src/myPWM.c</itemPath>
-      <itemPath>src/myTimers.c</itemPath>
-      <itemPath>src/oscillator.c</itemPath>
-      <itemPath>src/serialComms.c</itemPath>
-      <itemPath>src/serialProtocol.c</itemPath>
-      <itemPath>src/switches.c</itemPath>
+      <logicalFolder name="src" displayName="src" projectFiles="true">
+        <itemPath>src/ADC.c</itemPath>
+        <itemPath>src/boot.c</itemPath>
+        <itemPath>src/cBuffer.c</itemPath>
+        <itemPath>src/DMA.c</itemPath>
+        <itemPath>src/IO.c</itemPath>
+        <itemPath>src/main.c</itemPath>
+        <itemPath>src/PLL.c</itemPath>
+        <itemPath>src/PWM.c</itemPath>
+        <itemPath>src/sensors.c</itemPath>
+        <itemPath>src/switches.c</itemPath>
+        <itemPath>src/timers.c</itemPath>
+        <itemPath>src/UART.c</itemPath>
+        <itemPath>src/motors.c</itemPath>
+      </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -61,7 +64,7 @@
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC16</languageToolchain>
         <languageToolchainVersion>2.10</languageToolchainVersion>
-        <platform>4</platform>
+        <platform>2</platform>
       </toolsSet>
       <packs>
         <pack name="dsPIC33F-GP-MC_DFP" vendor="Microchip" version="1.3.64"/>
@@ -97,7 +100,7 @@
         <property key="cast-align" value="false"/>
         <property key="code-model" value="default"/>
         <property key="const-model" value="default"/>
-        <property key="data-model" value="default"/>
+        <property key="data-model" value="small-data"/>
         <property key="disable-instruction-scheduling" value="false"/>
         <property key="enable-all-warnings" value="true"/>
         <property key="enable-ansi-std" value="false"/>
@@ -234,9 +237,9 @@
         <property key="lastid" value=""/>
         <property key="oscillator.auxfrequency" value="120"/>
         <property key="oscillator.auxfrequencyunit" value="Mega"/>
-        <property key="oscillator.frequency" value="26.73"/>
+        <property key="oscillator.frequency" value="1"/>
         <property key="oscillator.frequencyunit" value="Mega"/>
-        <property key="oscillator.rcfrequency" value="32"/>
+        <property key="oscillator.rcfrequency" value="250"/>
         <property key="oscillator.rcfrequencyunit" value="Kilo"/>
         <property key="periphADC1.altscl" value="false"/>
         <property key="periphADC1.minTacq" value=""/>
@@ -268,7 +271,7 @@
         <property key="uart0io.uartioenabled" value="false"/>
         <property key="uart1io.output" value="window"/>
         <property key="uart1io.outputfile" value=""/>
-        <property key="uart1io.uartioenabled" value="false"/>
+        <property key="uart1io.uartioenabled" value="true"/>
         <property key="uart2io.output" value="window"/>
         <property key="uart2io.outputfile" value=""/>
         <property key="uart2io.uartioenabled" value="false"/>
@@ -714,6 +717,12 @@
         <property key="OUTPUT COMPARE 3" value="true"/>
         <property key="OUTPUT COMPARE 8" value="true"/>
         <property key="PARALLEL MASTER/SLAVE PORT" value="true"/>
+        <property key="PLL.auxfrequency" value="120"/>
+        <property key="PLL.auxfrequencyunit" value="Mega"/>
+        <property key="PLL.frequency" value="7.3728"/>
+        <property key="PLL.frequencyunit" value="Mega"/>
+        <property key="PLL.rcfrequency" value="32"/>
+        <property key="PLL.rcfrequencyunit" value="Kilo"/>
         <property key="PWM 1" value="true"/>
         <property key="PWM 2" value="true"/>
         <property key="REAL TIME CLOCK AND CALENDAR" value="true"/>
@@ -763,9 +772,9 @@
         <property key="memories.programmemory.ranges" value="0-157ff"/>
         <property key="oscillator.auxfrequency" value="120"/>
         <property key="oscillator.auxfrequencyunit" value="Mega"/>
-        <property key="oscillator.frequency" value="26.73"/>
+        <property key="oscillator.frequency" value="1"/>
         <property key="oscillator.frequencyunit" value="Mega"/>
-        <property key="oscillator.rcfrequency" value="32"/>
+        <property key="oscillator.rcfrequency" value="250"/>
         <property key="oscillator.rcfrequencyunit" value="Kilo"/>
         <property key="periphADC1.altscl" value="false"/>
         <property key="periphADC1.minTacq" value=""/>
@@ -824,7 +833,7 @@
         <property key="uart0io.uartioenabled" value="false"/>
         <property key="uart1io.output" value="window"/>
         <property key="uart1io.outputfile" value=""/>
-        <property key="uart1io.uartioenabled" value="false"/>
+        <property key="uart1io.uartioenabled" value="true"/>
         <property key="uart2io.output" value="window"/>
         <property key="uart2io.outputfile" value=""/>
         <property key="uart2io.uartioenabled" value="false"/>

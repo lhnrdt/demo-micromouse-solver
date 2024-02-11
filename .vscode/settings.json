@@ -1,0 +1,28 @@
+{
+    "files.associations": {
+        "serialprotocol.h": "c",
+        "xc.h": "c",
+        "stdio.h": "c",
+        "sensors.h": "c",
+        "DMA.h": "c",
+        "cstdint": "cpp",
+        "cstdlib": "c",
+        "ledcontrol.h": "c",
+        "libpic30.h": "c",
+        "configbits.h": "c",
+        "uart.h": "c",
+        "PWM.h": "c",
+        "timers.h": "c",
+        "motors.h": "c",
+        "boot.h": "c",
+        "io.h": "c",
+        "p33fj64mc802.h": "c",
+        "array": "c",
+        "string": "c",
+        "string_view": "c",
+        "switches.h": "c",
+        "cBuffer.h": "c",
+        "adc.h": "c",
+        "pll.h": "c"
+    },
+}

@@ -1,45 +1,80 @@
-/* 
+/*
  * File:   sensors.h
  * Author: proto
- * 
- * 4 Sensors: IR Sharp measuring voltage (5x15cm) sides 
- * 1 Sensors: IR Sharp measuring voltage (5x30cm) front
- * 
+ *
+ * 5 Sensors: IR Sharp measuring voltage (5x15cm) sides
+ *
  * Created on December 6, 2023, 1:56 PM
  */
 
 #ifndef SENSORS_H
-#define	SENSORS_H
+#define SENSORS_H
+#include "cBuffer.h"
+#include <stddef.h>
+#include <stdint.h>
 
-#define SENSOR_1_RANGE 15
-#define SENSOR_2_RANGE 15
-#define SENSOR_3_RANGE 15
-#define SENSOR_4_RANGE 15
-#define SENSOR_5_RANGE 30
+#define ENABLE_ACK_SENSOR_READING 0
+#define ACTUATOR_ID 2
+#define ENABLE_ALL_SENSORS 0x02
+#define DISABLE_ALL_SENSORS 0x03
+#define ENABLE_TX 0x01
+#define DISABLE_TX 0x00
+#define DISTANCE_SENSOR 0
+#define ENCODER_SENSOR 1
 
-typedef struct {
-    float left;
-    float right;
-    float front;
-} sensorData;
+typedef struct
+{
+    size_t type;
+    cBuffer *lastReadings;
+} Sensor;
 
-typedef struct {
-    //                  NESW
-    // walls bitfield 0b0001
-    // position
-    // orientation
-} MouseState;
+/**
+ * @brief Creates the sensors
+ * @param bufferSize The size of the buffer
+ * @param sensorTypes The types of the sensors
+ */
+Sensor **sensors_create(size_t bufferSize, size_t sensorTypes[]);
 
-float convertSensorData(int measurement, int sensorID);
+/**
+ * @brief Destroys the sensors
+ * @param sensors The sensors to destroy
+ */
+void sensors_destroy(Sensor **sensors);
 
-float getTrackingError(void);
+/**
+ * @brief Pushes a reading to the sensor buffer
+ * @param sensor The sensor
+ * @param value The reading
+ */
+void sensors_pushReading(Sensor *sensor, int value);
 
-/***
- * Kallman filter?
-*/
-MouseState measureState(void);
+/**
+ * @brief Peeks the reading from the sensor buffer
+ * @param sensor The sensor
+ * @return The reading
+ */
+int sensors_peekReading(Sensor *sensor);
 
+/**
+ * @brief Converts the sensor reading to distance in mm using a 4th degree polynomial
+ * (works best for now, needs further testing)
+ * @param value12Bit The sensor reading
+ * @return The distance in mm
+ */
+uint8_t sensors_to_distance_mm_poly4(unsigned short value12Bit);
 
+/**
+ * @brief Converts the sensor reading to distance in mm using a 5th degree polynomial
+ * @param value12Bit The sensor reading
+ * @return The distance in mm
+ */
+uint8_t sensors_to_distance_mm_poly5(unsigned short value12Bit);
 
-#endif	/* SENSORS_H */
+/**
+ * @brief Converts the sensor reading to distance in mm using a logarithmic function
+ * @param value12Bit The sensor reading
+ * @return The distance in mm
+ */
+uint8_t sensors_to_distance_mm_log(unsigned short value12Bit);
 
+#endif /* SENSORS_H */

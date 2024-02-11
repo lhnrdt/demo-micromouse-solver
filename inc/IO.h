@@ -1,21 +1,21 @@
-/* 
- * File:   IOconfig.h
+/*
+ * File:   IO.h
  * Author: adamp
  *
  * Created on 13 December 2019, 09:38
  */
 
-#ifndef IOCONFIG_H
-#define	IOCONFIG_H
+#ifndef IO_H
+#define IO_H
 
 // maps the pins to the LEDs
-#define LED4 LATBbits.LATB15
-#define LED5 LATBbits.LATB14
-#define LED6 LATBbits.LATB13
-#define LED7 LATBbits.LATB12
+#define IO_LED4 LATBbits.LATB15
+#define IO_LED5 LATBbits.LATB14
+#define IO_LED6 LATBbits.LATB13
+#define IO_LED7 LATBbits.LATB12
 
 // maps the pins to the switches
-#define SW1 !PORTBbits.RB5
+#define IO_SW1 !PORTBbits.RB5
 
 // defines the LED states
 #define LEDON 0
@@ -24,7 +24,6 @@
 /**
  * Configures the inputs and outputs of the system.
  */
-void setupIO();
+void IO_setup();
 
-#endif	/* IOCONFIG_H */
-
+#endif /* IO_H */
