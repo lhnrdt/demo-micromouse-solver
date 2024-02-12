@@ -9,13 +9,15 @@
 
 #ifndef SENSORS_H
 #define SENSORS_H
+#include "DMA.h"
 #include <stddef.h>
 #include <stdint.h>
 
 #define DISTANCE_SENSOR 0
 #define ENCODER_SENSOR 1
 
-// compile time expression to get the expected sensors reading byte size
+#define SENSORS_IO_1 adcData[0]        // AN0
+#define SENSORS_TEST_SENSOR adcData[1] // AN5
 
 typedef struct
 {

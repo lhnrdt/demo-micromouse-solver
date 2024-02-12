@@ -19,7 +19,6 @@
 #include "IO.h"
 #include "PLL.h"
 #include "UART.h"
-#include "main.h"
 #include "motors.h"
 #include "sensors.h"
 #include "simulation.h"
@@ -39,7 +38,7 @@ void clearWaitFlag()
 int checkObstacleFront(void)
 {
     IO_LED4 = !IO_LED4;
-    static int reversing = 0;
+    static int reversing = 0;   
 
     if (!reversing && SIM_FRONT_SENSOR < 1000 && SIM_FRONT_SENSOR > 0)
     {
