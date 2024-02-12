@@ -20,11 +20,13 @@
 #define ENABLE_TX 0x01
 #define DISABLE_TX 0x00
 
-#define SIM_SENSOR_FRONT simulation_getSensorReading(2)
 #define SIM_SENSOR_LEFT simulation_getSensorReading(0)
-#define SIM_SENSOR_RIGHT simulation_getSensorReading(1)
-#define SIM_ENCODER_LEFT simulation_getSensorReading(3)
-#define SIM_ENCODER_RIGHT simulation_getSensorReading(4)
+#define SIM_SENSOR_DIAG_LEFT simulation_getSensorReading(1)
+#define SIM_SENSOR_FRONT simulation_getSensorReading(2)
+#define SIM_SENSOR_DIAG_RIGHT simulation_getSensorReading(3)
+#define SIM_SENSOR_RIGHT simulation_getSensorReading(4)
+#define SIM_ENCODER_LEFT simulation_getSensorReading(5)
+#define SIM_ENCODER_RIGHT simulation_getSensorReading(6)
 
 /**
  *

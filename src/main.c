@@ -43,9 +43,10 @@ void dmaCompleteCallback(void)
 
 int stopInfrontOfWall(void)
 {
-    IO_LED5 = SIM_SENSOR_RIGHT < 4000 ? LEDON : LEDOFF;
-    IO_LED6 = SIM_SENSOR_FRONT < 4000 ? LEDON : LEDOFF;
-    IO_LED7 = SIM_SENSOR_LEFT < 4000 ? LEDON : LEDOFF;
+    IO_LED4 = SIM_SENSOR_DIAG_LEFT < 2000 ? LEDON : LEDOFF;
+    IO_LED5 = SIM_SENSOR_RIGHT < 2000 ? LEDON : LEDOFF;
+    IO_LED6 = SIM_SENSOR_FRONT < 2000 ? LEDON : LEDOFF;
+    IO_LED7 = SIM_SENSOR_LEFT < 2000 ? LEDON : LEDOFF;
 
     if (SIM_SENSOR_FRONT < 2000 && SIM_SENSOR_FRONT > 0)
     {
@@ -82,7 +83,7 @@ int main()
     switches_registerSW1Callback(&clearWaitFlag);
 
     // register the callback for the DMA channel 0 (just for debugging purposes)
-    DMA_registerChannel0Callback(&dmaCompleteCallback);
+    // DMA_registerChannel0Callback(&dmaCompleteCallback);
 
     IO_LED4 = LEDON;
     IO_LED5 = LEDON;

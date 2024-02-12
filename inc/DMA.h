@@ -53,7 +53,7 @@
     ((FORCE << 15) | (IRQSEL << 0))
 
 // Sensor configuration
-#define N_SENSORS 5
+#define N_SENSORS 7
 
 #define UART_DMA_BUFFER_SIZE 2 * N_SENSORS            // 2 bytes per sensor value
 #define DMA_UART_TRIGGER_CNT UART_DMA_BUFFER_SIZE - 1 // (every trigger transfers 1 byte for UART Error flags + 1 byte of actual data) - 1 (from datasheet)

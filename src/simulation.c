@@ -8,14 +8,13 @@
 
 int simulation_getSensorReading(uint8_t sensorId)
 {
-    int arrayIndex = N_SENSORS - 1 - sensorId;
     if (DMA_UARTwritingBufferA)
     {
-        return COMBINE_MSB_LSB(DMA_UARTwriteBufferB, arrayIndex);
+        return COMBINE_MSB_LSB(DMA_UARTwriteBufferB, sensorId);
     }
     else
     {
-        return COMBINE_MSB_LSB(DMA_UARTwriteBufferB, arrayIndex);
+        return COMBINE_MSB_LSB(DMA_UARTwriteBufferB, sensorId);
     }
 }
 
