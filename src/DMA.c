@@ -17,21 +17,24 @@ unsigned int DMA_adcData[32] __attribute__((space(dma)));
  * configures the DMA channel to read 16-bit from the UART module when data is available to be
  * read. The lower byte of the data represents the actual data byte received by the UART module.
  */
-unsigned int DMA_rawSimSensorData[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
+unsigned int DMA_UARTwriteBufferA[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
+unsigned int DMA_UARTwriteBufferB[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
+int DMA_UARTwritingBufferA = 1;
 
 void DMA_initUARTtoDMA(void)
 {
-    DMA0CON = DMA_DMACON_MASK(0, DMA_TRANSFER_SIZE_WORD, 0, 0, 1, DMA_AMODE_PERIPHERAL_INDIRECT, DMA_MODE_CONTINUOUS);
+    DMA0CON = DMA_DMACON_MASK(0, DMA_TRANSFER_SIZE_WORD, 0, 0, 1, DMA_AMODE_PERIPHERAL_INDIRECT, DMA_MODE_CONTINUOUS_PING_PONG);
     DMA0REQ = DMA_DMAREQ_MASK(0, DMA_IRQSEL_UART1RX);
 
-    DMA0STA = (__builtin_dmaoffset(&(DMA_rawSimSensorData[0]))); // start address of DMA RAM
+    DMA0STA = (__builtin_dmaoffset(&(DMA_UARTwriteBufferA[0]))); // start address of DMA RAM A
+    DMA0STB = (__builtin_dmaoffset(&(DMA_UARTwriteBufferB[0]))); // start address of DMA RAM B
     DMA0PAD = (volatile unsigned int)&U1RXREG;                   // address of peripheral sfr (0x0300)
     DMA0CNT = DMA_UART_TRIGGER_CNT;                              // buffer size (id, 2 bytes of data)
-    
+
     // Interrupt settings
     IFS0bits.DMA0IF = 0; // Clear DMA interrupt flag
-    IEC0bits.DMA0IE = 0; // disable interrupt
-    IPC1bits.DMA0IP = 6; // set priority of interrupt
+    IEC0bits.DMA0IE = 1; // enable interrupt to keep track of which buffer is being written to
+    IPC1bits.DMA0IP = 7; // set priority of interrupt
 
     DMA0CONbits.CHEN = 1; // enable channel
 }
@@ -56,24 +59,22 @@ void DMA_initADC1toDMA(void)
 void DMA_registerChannel0Callback(DMA_interruptCallback callback)
 {
     channel0Handler = callback;
-    IEC0bits.DMA0IE = 1; // enable interrupt
+    IEC0bits.DMA0IE = 1; // enable interrupt (if not already enabled)
 }
 
 void DMA_removeChannel0Callback(DMA_interruptCallback callback)
 {
     channel0Handler = NULL;
-    IEC0bits.DMA0IE = 0; // disable interrupt
 }
 void DMA_registerChannel4Callback(DMA_interruptCallback callback)
 {
     channel4Handler = callback;
-    IEC2bits.DMA4IE = 1; // enable interrupt
+    IEC2bits.DMA4IE = 1; // enable interrupt (if not already enabled)
 }
 
 void DMA_removeChannel4Callback(DMA_interruptCallback callback)
 {
     channel4Handler = NULL;
-    IEC2bits.DMA4IE = 0; // disable interrupt
 }
 
 /**
@@ -82,6 +83,7 @@ void DMA_removeChannel4Callback(DMA_interruptCallback callback)
 void __attribute__((interrupt, auto_psv)) _DMA0Interrupt(void)
 {
     IFS0bits.DMA0IF = 0; // Clear DMA interrupt
+    DMA_UARTwritingBufferA = !DMA_UARTwritingBufferA;
     if (channel0Handler != NULL) channel0Handler();
 };
 

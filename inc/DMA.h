@@ -55,7 +55,7 @@
 // Sensor configuration
 #define N_SENSORS 5
 
-#define UART_DMA_BUFFER_SIZE 2 * N_SENSORS + 2        // 2 bytes per sensor value + 1 byte SoT + 1 byte EoT
+#define UART_DMA_BUFFER_SIZE 2 * N_SENSORS            // 2 bytes per sensor value + 1 byte SoT + 1 byte EoT
 #define DMA_UART_TRIGGER_CNT UART_DMA_BUFFER_SIZE - 1 // every trigger transfers 1 byte for UART Error flags + 1 byte of actual data - 1 (from datasheet)
 #define DMA_ADC1_TRIGGER_CNT N_SENSORS - 1
 
@@ -63,9 +63,9 @@
 
 // picks the correct bytes out of the dma buffer
 // buffer structure is like this, due to the way DMA transfers from UART
-// [<0x00><SoT><0x00><msb0>, <0x00><lsb0>, <0x00><msb1>, <0x00><lsb1>, ..., <0x00><0xEoT>]
+// [<0x00><msb0>, <0x00><lsb0>, <0x00><msb1>, <0x00><lsb1>, ...]
 // so value0 is <msb0><lsb0> and so on..
-#define COMBINE_MSB_LSB(array, x) (((array[2 * (x) + 1]) << 8) | (array[2 * (x) + 2] & 0x00FF))
+#define COMBINE_MSB_LSB(array, x) (((array[2 * (x) + 1]) << 8) | (array[2 * (x)] & 0x00FF))
 
 // define a callback function type for the DMA interrupt
 typedef void (*DMA_interruptCallback)(void);
@@ -73,7 +73,10 @@ typedef void (*DMA_interruptCallback)(void);
 // ADC data buffer
 extern unsigned int DMA_adcData[32] __attribute__((space(dma)));
 
-extern unsigned int DMA_rawSimSensorData[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
+// two buffers for ping-pong operation
+extern unsigned int DMA_UARTwriteBufferA[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
+extern unsigned int DMA_UARTwriteBufferB[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
+extern int DMA_UARTwritingBufferA;
 
 /**
  * @brief Initializes the DMA module 0

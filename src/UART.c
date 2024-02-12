@@ -42,7 +42,7 @@ void UART_setup1(void)
     U1STAbits.URXISEL = 0b00; // generate a receive interrupt after one byte
     U1STAbits.UTXEN = 1;      // enable the transmission of data
 
-    IEC0bits.U1RXIE = 0; // enable the receive interrupt
+    IEC0bits.U1RXIE = 1; // enable the receive interrupt
     IEC0bits.U1TXIE = 0; // disable the transmit interrupt
 
     // FINALLY,
@@ -77,12 +77,17 @@ void UART_removeTX1Callback(void)
     UART1TxCallback = NULL;
 }
 
+int UART_completeIntReceived = 1;
+
 /**
  * Interrupt service routine for UART1 receive interrupt. Currently configured to trigger on every received byte.
  */
 void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 {
     IFS0bits.U1RXIF = 0; // clear the interrupt flag
+
+    // this is true every second byte
+    UART_completeIntReceived = !UART_completeIntReceived;
 
     if (UART1RxCallback != NULL)
     {
@@ -194,7 +199,7 @@ void UART_intToBinaryString(unsigned short num, char *str)
     str[17] = '\0'; // Null-terminate the string
 }
 
-int UART_readDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_rawSimSensorData)
+int UART_readDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_UARTwriteBufferA)
 {
     UART_TX1String("\nDMA Buffer: ");
     char str[18];
@@ -203,7 +208,7 @@ int UART_readDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_rawSimSenso
     {
         sprintf(index, "\n%d: ", i);
         UART_TX1String(index);
-        UART_intToBinaryString(DMA_rawSimSensorData[i], str);
+        UART_intToBinaryString(DMA_UARTwriteBufferA[i], str);
         UART_TX1String(str);
     }
     UART_TX1String("\n");

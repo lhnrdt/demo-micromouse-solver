@@ -1,11 +1,23 @@
 #include <stddef.h>
 
 #include "DMA.h"
+#include "UART.h"
 #include "motors.h"
 #include "sensors.h"
 #include "simulation.h"
-#include "UART.h"
 
+int simulation_getSensorReading(uint8_t sensorId)
+{
+    int arrayIndex = N_SENSORS - 1 - sensorId;
+    if (DMA_UARTwritingBufferA)
+    {
+        return COMBINE_MSB_LSB(DMA_UARTwriteBufferB, arrayIndex);
+    }
+    else
+    {
+        return COMBINE_MSB_LSB(DMA_UARTwriteBufferB, arrayIndex);
+    }
+}
 
 void simulation_sendStartMessage(void (*txFunction)(int8_t))
 {
