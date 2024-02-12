@@ -19,6 +19,7 @@
 #include "IO.h"
 #include "PLL.h"
 #include "UART.h"
+#include "main.h"
 #include "motors.h"
 #include "sensors.h"
 #include "simulation.h"
@@ -27,12 +28,6 @@
 #include <libpic30.h>
 
 volatile int waitForStart = 1;
-
-Sensor frontSensor = {.type = DISTANCE_SENSOR, .data = 0};
-Sensor leftSensor = {.type = DISTANCE_SENSOR, .data = 0};
-Sensor rightSensor = {.type = DISTANCE_SENSOR, .data = 0};
-Sensor *sensors[] = {&leftSensor, &rightSensor, &frontSensor};
-
 /**
  * @brief Clears the wait flag
  */
@@ -41,66 +36,48 @@ void clearWaitFlag()
     waitForStart = 0;
 }
 
-int checkObstacleFront(Sensor *sensor)
+int checkObstacleFront(void)
 {
-    int frontSensorReading = sensors_getReading(sensor);
-    if (ENABLE_ACK_SENSOR_READING)
+    IO_LED4 = !IO_LED4;
+    static int reversing = 0;
+
+    if (!reversing && SIM_FRONT_SENSOR < 1000 && SIM_FRONT_SENSOR > 0)
     {
-        UART1_TXsensorReading(2, sensor->type, frontSensorReading);
+        // reverse the robot
+        IO_LED7 = LEDON;
+        reversing = 1;
+        simulation_setMotorVoltage(0, -0.3, &UART_TX1);
+        simulation_setMotorVoltage(1, -0.3, &UART_TX1);
     }
 
-    if (frontSensorReading < 1000 && frontSensorReading > 0)
+    if (reversing && SIM_FRONT_SENSOR > 3000)
     {
-        if (ENABLE_ACK_SENSOR_READING)
-            UART_TX1String("Obstacle detected, stopping.s..\n");
-
-        // stop the robot
-        IO_LED7 = LEDON;
-        simulation_setMotorVoltage(0, 0.0, &UART_TX1);
-        simulation_setMotorVoltage(1, 0.0, &UART_TX1);
-        return 1; // stop timer flag
+        // resume driving forward
+        IO_LED7 = LEDOFF;
+        reversing = 0;
+        simulation_setMotorVoltage(0, 0.3, &UART_TX1);
+        simulation_setMotorVoltage(1, 0.3, &UART_TX1);
     }
 
     return 0; // continue timer flag
 }
 
-void DMAcompleteCallback()
+void countDown(int ms)
 {
-    size_t sensorId;
-    int reading;
-
-    switch (sensorId)
-    {
-    case 0:
-        IO_LED4 = !IO_LED4;
-        break;
-
-    case 1:
-        IO_LED5 = !IO_LED5;
-        break;
-
-    case 2:
-        IO_LED6 = !IO_LED6;
-        break;
-
-    default:
-        break;
-    }
-
-    simulation_parseByteArray(DMA_rawSimSensorData, RAW_SENSOR_BUFFER_SIZE, &sensorId, &reading);
-    sensors_updateReading(sensors[sensorId], reading);
-}
-
-int timerHandler()
-{
-    return checkObstacleFront(&frontSensor);
+    __delay_ms(ms / 4);
+    IO_LED4 = LEDOFF;
+    __delay_ms(ms / 4);
+    IO_LED5 = LEDOFF;
+    __delay_ms(ms / 4);
+    IO_LED6 = LEDOFF;
+    __delay_ms(ms / 4);
 }
 
 int main()
 {
     boot_setup();
 
-    DMA_registerChannel0Callback(&DMAcompleteCallback);
+    DMA_registerChannel0Callback(&UART_readDMABuffer);
 
     // register the callback for the switch
     switches_registerSW1Callback(&clearWaitFlag);
@@ -112,29 +89,22 @@ int main()
 
     while (waitForStart) {}
 
-    // count down
-    __delay_ms(500);
-    IO_LED4 = LEDOFF;
-    __delay_ms(500);
-    IO_LED5 = LEDOFF;
-    __delay_ms(500);
-    IO_LED6 = LEDOFF;
-    __delay_ms(500);
-
     // request sensor stream
     simulation_requestEnableAllSensors(1, &UART_TX1);
     simulation_requestEnableTXSensors(1, &UART_TX1);
 
+    // count down
+    countDown(800);
+
     // start driving forward
-    simulation_setMotorVoltage(0, 0.5, &UART_TX1);
-    simulation_setMotorVoltage(1, 0.5, &UART_TX1);
-    timers_initTimerInMS(1, 500, &timerHandler);
+    simulation_setMotorVoltage(0, 0.3, &UART_TX1);
+    simulation_setMotorVoltage(1, 0.3, &UART_TX1);
+    timers_initTimerInMS(1, 50, &checkObstacleFront);
     timers_startTimer(1);
 
     while (1)
     {
     }
 
-    // sensors_destroy(sensors);
     return 0;
 }

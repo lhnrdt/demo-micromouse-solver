@@ -36,11 +36,11 @@ void UART_setup1(void)
     IFS0bits.U1RXIF = 0; // reset the receive interrupt flag
     IFS0bits.U1TXIF = 0; // reset the transmission interrupt flag
 
-    IPC2bits.U1RXIP = 3; // set the RX interrupt priority
+    IPC2bits.U1RXIP = 5; // set the RX interrupt priority
     IPC3bits.U1TXIP = 5; // set the TX interrupt priority
 
-    U1STAbits.URXISEL = 0; // generate a receive interrupt as soon as a character has arrived
-    U1STAbits.UTXEN = 1;   // enable the transmission of data
+    U1STAbits.URXISEL = 0b00; // generate a receive interrupt after one byte
+    U1STAbits.UTXEN = 1;      // enable the transmission of data
 
     IEC0bits.U1RXIE = 0; // enable the receive interrupt
     IEC0bits.U1TXIE = 0; // disable the transmit interrupt
@@ -78,7 +78,7 @@ void UART_removeTX1Callback(void)
 }
 
 /**
- * Interrupt service routine for UART1 receive interrupt. Currently configured to triger on every received byte.
+ * Interrupt service routine for UART1 receive interrupt. Currently configured to trigger on every received byte.
  */
 void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 {
@@ -175,4 +175,37 @@ void UART_TX1(int8_t byte)
 {
     while (U1STAbits.UTXBF) {} /* wait if the buffer is full */
     U1TXREG = byte;            /* transfer data byte to TX reg */
+}
+
+void UART_intToBinaryString(unsigned short num, char *str)
+{
+    unsigned short mask = 1 << 15; // Start with the highest bit
+    for (int i = 0; i < 17; i++)
+    {
+        if (i == 8)
+            str[i] = ' ';
+        else
+        {
+
+            str[i] = (num & mask) ? '1' : '0';
+            mask >>= 1; // Move to the next bit
+        }
+    }
+    str[17] = '\0'; // Null-terminate the string
+}
+
+int UART_readDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_rawSimSensorData)
+{
+    UART_TX1String("\nDMA Buffer: ");
+    char str[18];
+    char index[7];
+    for (int i = 0; i < UARTDMAbufferSize; i++)
+    {
+        sprintf(index, "\n%d: ", i);
+        UART_TX1String(index);
+        UART_intToBinaryString(DMA_rawSimSensorData[i], str);
+        UART_TX1String(str);
+    }
+    UART_TX1String("\n");
+    return 0; // continue timer flag
 }

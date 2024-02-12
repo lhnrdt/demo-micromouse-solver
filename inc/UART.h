@@ -37,7 +37,7 @@
 
 #define BAUD_RATE 57600 // Baud rate for UART1 in bits per second
 
-typedef void (*RXCallback)(int8_t byte);
+typedef void (*RXCallback)(unsigned int registerContent);
 
 /**
  * @brief Initializes UART1 for communication with the PC
@@ -78,5 +78,15 @@ void UART1_TXsensorReading(int8_t sensorId, size_t sensorType, int value);
  * @brief Transmit a byte through UART1
  */
 void UART_TX1(int8_t byte);
+
+/**
+ * @brief Converts a 16bit int to a string like "00000001 01000000"
+ */
+void UART_intToBinaryString(unsigned short num, char *str);
+
+/**
+ * @brief Reads the DMA buffer and prints the data to the UART
+ */
+int UART_readDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_rawSimSensorData);
 
 #endif /* __UART_H__ */

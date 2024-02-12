@@ -2,50 +2,34 @@
 #include "IO.h"
 #include "cBuffer.h"
 #include <stddef.h>
+#include <stdint.h>
 
 DMA_interruptCallback channel0Handler = NULL;
 DMA_interruptCallback channel4Handler = NULL;
 
 unsigned int DMA_adcData[32] __attribute__((space(dma)));
-int8_t DMA_rawSimSensorData[RAW_SENSOR_BUFFER_SIZE] __attribute__((space(dma)));
 
-/**
- * Generates a mask for the DMA control register.
- * @param CHEN Channel enable
- * @param SIZE Data transfer size (1=byte,0=word)
- * @param DIR Transfer direction (1=read RAM,write to Periph. 0= read from periph, write to RAM)
- * @param HALF Early block transfer complete interrupt (1=interrupt on half block transfer,0=int on full block transfer)
- * @param NULLW Null data write to peripheral mode (Null data write to peripheral as well as write ro RAM, 0=normal)
- * @param AMODE DMA channel operating mode (2,3=Peripheral Indirect Addressing mode, 1=Register Indirect without Post-Increment mode, 0=Register Indirect with Post-Increment mode)
- * @param MODE DMA channel operating mode select (0=Continuous, Ping-Pong modes disabled, 2=continuous, ping-pong)
- * @return The mask
+/*
+ * Size needs to be double the amount of sensor values (2*8bit) in one measurement packet + SoT and EoT Byte
+ * UART Mode needs to be configured to interrupt on every byte arriving
+ *
+ * While configuring UART reception, the DMA channel word size should be set to 16-bit. This
+ * configures the DMA channel to read 16-bit from the UART module when data is available to be
+ * read. The lower byte of the data represents the actual data byte received by the UART module.
  */
-int16_t getDMACON_mask(int CHEN, int SIZE, int DIR, int HALF, int NULLW, int AMODE, int MODE)
-{
-    return (CHEN << 15) | (SIZE << 14) | (DIR << 13) | (HALF << 12) | (NULLW << 11) | (AMODE << 8) | (MODE << 0);
-}
-
-/**
- * Generates a mask for the DMA request register.
- * @param FORCE Force DMA Transfer (1=single DMA transfer,0=automatic initiated by DMA request)
- * @param IRQSEL DMA Peripheral IRQ number select
- * @return The mask
- */
-int16_t getDMAREQ_mask(int FORCE, int IRQSEL)
-{
-    return (FORCE << 15) | (IRQSEL << 0);
-}
+unsigned int DMA_rawSimSensorData[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
 
 void DMA_initUARTtoDMA(void)
 {
-    DMA0CON = getDMACON_mask(0, 1, 0, 0, 1, 0b10, 0);
-    DMA0REQ = getDMAREQ_mask(0, 0b0001011); // 0001011 = UART1RX - UART1 Receiver
+    DMA0CON = DMA_DMACON_MASK(0, DMA_TRANSFER_SIZE_WORD, 0, 0, 1, DMA_AMODE_PERIPHERAL_INDIRECT, DMA_MODE_CONTINUOUS);
+    DMA0REQ = DMA_DMAREQ_MASK(0, DMA_IRQSEL_UART1RX);
 
     DMA0STA = (__builtin_dmaoffset(&(DMA_rawSimSensorData[0]))); // start address of DMA RAM
     DMA0PAD = (volatile unsigned int)&U1RXREG;                   // address of peripheral sfr (0x0300)
-    DMA0CNT = RAW_SENSOR_BUFFER_SIZE - 1;                        // buffer size (id, 2 bytes of data)
+    DMA0CNT = DMA_UART_TRIGGER_CNT;                              // buffer size (id, 2 bytes of data)
+    
     // Interrupt settings
-    IFS0bits.DMA0IF = 0; // Clear DMA interrupt
+    IFS0bits.DMA0IF = 0; // Clear DMA interrupt flag
     IEC0bits.DMA0IE = 0; // disable interrupt
     IPC1bits.DMA0IP = 6; // set priority of interrupt
 
@@ -54,12 +38,12 @@ void DMA_initUARTtoDMA(void)
 
 void DMA_initADC1toDMA(void)
 {
-    DMA4CON = getDMACON_mask(0, 0, 0, 0, 1, 0b10, 0);
-    DMA4REQ = getDMAREQ_mask(0, 0b0001101); // 0001101 = ADC1 - ADC1 Convert Done
+    DMA4CON = DMA_DMACON_MASK(0, DMA_TRANSFER_SIZE_WORD, 0, 0, 1, DMA_AMODE_PERIPHERAL_INDIRECT, DMA_MODE_CONTINUOUS);
+    DMA4REQ = DMA_DMAREQ_MASK(0, DMA_IRQSEL_ADC1);
 
     DMA4STA = (__builtin_dmaoffset(&(DMA_adcData[0]))); // start address of DMA RAM
     DMA4PAD = (volatile unsigned int)&ADC1BUF0;         // address of peripheral sfr (0x0300)
-    DMA4CNT = 1;                                        // we have 2 a2d  s/h channels for  measurement !!!CHANGE HERE!!!
+    DMA4CNT = DMA_ADC1_TRIGGER_CNT;
 
     // Interrupt settings
     IFS2bits.DMA4IF = 0;  // Clear DMA interrupt
