@@ -37,10 +37,11 @@ void clearWaitFlag()
 
 void dmaCompleteCallback(void)
 {
+    // indicate if buffer A or B is being written to
     IO_LED4 = DMA_UARTwritingBufferA;
 }
 
-int checkWalls(void)
+int stopInfrontOfWall(void)
 {
     IO_LED5 = SIM_SENSOR_RIGHT < 4000 ? LEDON : LEDOFF;
     IO_LED6 = SIM_SENSOR_FRONT < 4000 ? LEDON : LEDOFF;
@@ -66,32 +67,10 @@ void countDown(int ms)
     __delay_ms(ms / 4);
 }
 
-void printSensorData(void)
-{
-    char buffer[10];
-    UART_TX1String("Sensor Data: ");
-    UART_TX1String(" Left: ");
-    sprintf(buffer, "%d", simulation_getSensorReading(0));
-    UART_TX1String(buffer);
-    UART_TX1String(" Right: ");
-    sprintf(buffer, "%d", simulation_getSensorReading(1));
-    UART_TX1String(buffer);
-    UART_TX1String(" Front: ");
-    sprintf(buffer, "%d", simulation_getSensorReading(2));
-    UART_TX1String(buffer);
-    UART_TX1String(" POS1CNT: ");
-    sprintf(buffer, "%d", simulation_getSensorReading(3));
-    UART_TX1String(buffer);
-    UART_TX1String(" POS2CNT: ");
-    sprintf(buffer, "%d", simulation_getSensorReading(4));
-    UART_TX1String(buffer);
-    UART_TX1String("\n");
-}
-
 int timerCallback(void)
 {
     IO_LED7 = !IO_LED7;
-    printSensorData();
+    UART_printSensorData();
     return 0;
 }
 
@@ -99,31 +78,31 @@ int main()
 {
     boot_setup();
 
-    // DMA_registerChannel0Callback(&printSensorData);
-
     // register the callback for the switch
     switches_registerSW1Callback(&clearWaitFlag);
+
+    // register the callback for the DMA channel 0 (just for debugging purposes)
     DMA_registerChannel0Callback(&dmaCompleteCallback);
 
-    // wait for the simulator to be ready
     IO_LED4 = LEDON;
     IO_LED5 = LEDON;
     IO_LED6 = LEDON;
-
+    // wait for the simulator to be ready
     while (waitForStart) {}
 
     // request sensor stream
     simulation_requestEnableAllSensors(1, &UART_TX1);
     simulation_requestEnableTXSensors(1, &UART_TX1);
 
-    // count down
+    // count down (LEDs will turn off one by one)
     countDown(800);
 
     // start driving forward
     simulation_setMotorVoltage(0, 0.5, &UART_TX1);
     simulation_setMotorVoltage(1, 0.5, &UART_TX1);
 
-    timers_initTimerInMS(1, 25, &checkWalls);
+    // start timer to check for wall in front
+    timers_initTimerInMS(1, 25, &stopInfrontOfWall);
     timers_startTimer(1);
 
     while (1)

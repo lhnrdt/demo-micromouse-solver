@@ -199,7 +199,7 @@ void UART_intToBinaryString(unsigned short num, char *str)
     str[17] = '\0'; // Null-terminate the string
 }
 
-int UART_readDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_UARTwriteBufferA)
+int UART_printDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_UARTwriteBufferA)
 {
     UART_TX1String("\nDMA Buffer: ");
     char str[18];
@@ -213,4 +213,26 @@ int UART_readDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_UARTwriteBu
     }
     UART_TX1String("\n");
     return 0; // continue timer flag
+}
+
+void UART_printSensorData(void)
+{
+    char buffer[10];
+    UART_TX1String("Sensor Data: ");
+    UART_TX1String(" Left: ");
+    sprintf(buffer, "%d", simulation_getSensorReading(0));
+    UART_TX1String(buffer);
+    UART_TX1String(" Right: ");
+    sprintf(buffer, "%d", simulation_getSensorReading(1));
+    UART_TX1String(buffer);
+    UART_TX1String(" Front: ");
+    sprintf(buffer, "%d", simulation_getSensorReading(2));
+    UART_TX1String(buffer);
+    UART_TX1String(" POS1CNT: ");
+    sprintf(buffer, "%d", simulation_getSensorReading(3));
+    UART_TX1String(buffer);
+    UART_TX1String(" POS2CNT: ");
+    sprintf(buffer, "%d", simulation_getSensorReading(4));
+    UART_TX1String(buffer);
+    UART_TX1String("\n");
 }

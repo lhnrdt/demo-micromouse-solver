@@ -23,6 +23,7 @@ int DMA_UARTwritingBufferA = 1;
 
 void DMA_initUARTtoDMA(void)
 {
+    // continuous ping-pong mode to always have one buffer to read from savely
     DMA0CON = DMA_DMACON_MASK(0, DMA_TRANSFER_SIZE_WORD, 0, 0, 1, DMA_AMODE_PERIPHERAL_INDIRECT, DMA_MODE_CONTINUOUS_PING_PONG);
     DMA0REQ = DMA_DMAREQ_MASK(0, DMA_IRQSEL_UART1RX);
 
@@ -82,9 +83,9 @@ void DMA_removeChannel4Callback(DMA_interruptCallback callback)
  */
 void __attribute__((interrupt, auto_psv)) _DMA0Interrupt(void)
 {
-    IFS0bits.DMA0IF = 0; // Clear DMA interrupt
-    DMA_UARTwritingBufferA = !DMA_UARTwritingBufferA;
-    if (channel0Handler != NULL) channel0Handler();
+    IFS0bits.DMA0IF = 0;                              // Clear DMA interrupt
+    DMA_UARTwritingBufferA = !DMA_UARTwritingBufferA; // keep track of which buffer is being written to
+    if (channel0Handler != NULL) channel0Handler();   // call the callback
 };
 
 /**

@@ -88,6 +88,11 @@ void UART_intToBinaryString(unsigned short num, char *str);
 /**
  * @brief Reads the DMA buffer and prints the data to the UART
  */
-int UART_readDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_UARTwriteBufferA);
+int UART_printDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_UARTwriteBufferA);
+
+/**
+ * @brief Prints the sensor data to the UART
+ */
+void UART_printSensorData(void);
 
 #endif /* __UART_H__ */

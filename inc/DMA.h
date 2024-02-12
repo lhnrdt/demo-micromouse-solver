@@ -74,9 +74,11 @@ typedef void (*DMA_interruptCallback)(void);
 extern unsigned int DMA_adcData[32] __attribute__((space(dma)));
 
 // two buffers for ping-pong operation
+// this is needed so there is always one buffer that can be read from savely
+// while the other one is being written to
 extern unsigned int DMA_UARTwriteBufferA[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
 extern unsigned int DMA_UARTwriteBufferB[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
-extern int DMA_UARTwritingBufferA;
+extern int DMA_UARTwritingBufferA; // to keep track of which buffer is being written to
 
 /**
  * @brief Initializes the DMA module 0
