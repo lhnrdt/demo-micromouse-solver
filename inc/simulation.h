@@ -65,6 +65,4 @@ void simulation_requestEnableAllSensors(int enable, void (*TXfunction)(int8_t));
  */
 void simulation_requestEnableTXSensors(int enable, void (*TXfunction)(int8_t));
 
-void simulation_parseByteArray(int8_t *data, size_t size, size_t *sensorId, int *reading);
-
 #endif /* SIMULATION_H */

@@ -31,7 +31,7 @@
 #define DMA_IRQSEL_ADC1 0b0001101    // ADC1 - ADC1 Convert Done
 
 /**
- * Generates a mask for the DMA control regsister.
+ * Generates a mask for the DMA control register.
  * @param CHEN Channel enable
  * @param SIZE Data transfer size (1=byte,0=word)
  * @param DIR Transfer direction (1=read RAM,write to Periph. 0= read from periph, write to RAM)
@@ -55,8 +55,8 @@
 // Sensor configuration
 #define N_SENSORS 5
 
-#define UART_DMA_BUFFER_SIZE 2 * N_SENSORS            // 2 bytes per sensor value + 1 byte SoT + 1 byte EoT
-#define DMA_UART_TRIGGER_CNT UART_DMA_BUFFER_SIZE - 1 // every trigger transfers 1 byte for UART Error flags + 1 byte of actual data - 1 (from datasheet)
+#define UART_DMA_BUFFER_SIZE 2 * N_SENSORS            // 2 bytes per sensor value
+#define DMA_UART_TRIGGER_CNT UART_DMA_BUFFER_SIZE - 1 // (every trigger transfers 1 byte for UART Error flags + 1 byte of actual data) - 1 (from datasheet)
 #define DMA_ADC1_TRIGGER_CNT N_SENSORS - 1
 
 // add some defines to make accessing data more readable

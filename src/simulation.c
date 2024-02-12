@@ -60,9 +60,3 @@ void simulation_requestEnableTXSensors(int enable, void (*TXfunction)(int8_t))
     TXfunction(ACTUATOR_ID);
     TXfunction(enable ? ENABLE_TX : DISABLE_TX);
 }
-
-void simulation_parseByteArray(int8_t *data, size_t size, size_t *sensorId, int *reading)
-{
-    *sensorId = data[0];
-    *reading = (data[1] << 8) | data[2];
-}
