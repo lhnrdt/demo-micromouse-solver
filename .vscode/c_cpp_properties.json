@@ -3,7 +3,7 @@
         {
             "name": "Linux",
             "includePath": [
-                "/opt/microchip/xc16/v2.10/include/**",
+                // "/opt/microchip/xc16/v2.10/include/**",
                 "/opt/microchip/xc16/v2.10/support/generic/h",
                 "/opt/microchip/xc16/v2.10/support/dsPIC33F/h",
                 "${workspaceFolder}/inc"

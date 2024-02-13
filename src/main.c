@@ -18,6 +18,7 @@
 #include "DMA.h"
 #include "IO.h"
 #include "PLL.h"
+#include "QEI.h"
 #include "UART.h"
 #include "motors.h"
 #include "sensors.h"
@@ -26,7 +27,10 @@
 #include "timers.h"
 #include <libpic30.h>
 
+
 volatile int waitForStart = 1;
+volatile int counter = 0;
+
 /**
  * @brief Clears the wait flag
  */
@@ -75,35 +79,39 @@ int timerCallback(void)
     return 0;
 }
 
+int printEncoderData(void)
+{
+    
+    int absoluteAngleDegrees = QEI_getAbsolteAngleDegrees1();
+    uint8_t *bytePointer = (uint8_t *)&absoluteAngleDegrees;
+    UART_TX1(0x03);
+    UART_TX1(bytePointer[0]);
+    UART_TX1(bytePointer[1]);
+    UART_TX1(0xFC);
+
+    return 0;
+}
+
+void QEIhandler(void)
+{
+    counter++;
+}
+
 int main()
 {
     boot_setup();
 
     // register the callback for the switch
     switches_registerSW1Callback(&clearWaitFlag);
+    QEI_registerQEI1Callback(&QEIhandler);
 
     // register the callback for the DMA channel 0 (just for debugging purposes)
     // DMA_registerChannel0Callback(&dmaCompleteCallback);
 
-    IO_LED4 = LEDON;
-    IO_LED5 = LEDON;
-    IO_LED6 = LEDON;
     // wait for the simulator to be ready
-    while (waitForStart) {}
+    // while (waitForStart) {}
 
-    // request sensor stream
-    simulation_requestEnableAllSensors(1, &UART_TX1);
-    simulation_requestEnableTXSensors(1, &UART_TX1);
-
-    // count down (LEDs will turn off one by one)
-    countDown(800);
-
-    // start driving forward
-    simulation_setMotorVoltage(0, 0.5, &UART_TX1);
-    simulation_setMotorVoltage(1, 0.5, &UART_TX1);
-
-    // start timer to check for wall in front
-    timers_initTimerInMS(1, 25, &stopInfrontOfWall);
+    timers_initTimerInMS(1, 10, &printEncoderData);
     timers_startTimer(1);
 
     while (1)

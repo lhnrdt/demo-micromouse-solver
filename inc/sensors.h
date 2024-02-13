@@ -19,6 +19,8 @@
 #define SENSORS_IO_1 adcData[0]        // AN0
 #define SENSORS_TEST_SENSOR adcData[1] // AN5
 
+#define SENSORS_ENCODER_PPR 16
+
 typedef struct
 {
     size_t type;
