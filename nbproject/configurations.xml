@@ -19,6 +19,7 @@
         <itemPath>inc/UART.h</itemPath>
         <itemPath>inc/motors.h</itemPath>
         <itemPath>inc/simulation.h</itemPath>
+        <itemPath>inc/QEI.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
@@ -43,6 +44,7 @@
         <itemPath>src/UART.c</itemPath>
         <itemPath>src/motors.c</itemPath>
         <itemPath>src/simulation.c</itemPath>
+        <itemPath>src/QEI.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
