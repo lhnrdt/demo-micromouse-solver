@@ -4,8 +4,8 @@
 
 // function pointers to timer callbacks
 
-timerCallback timer1Callback = NULL;
-timerCallback timer2Callback = NULL;
+TimerCallback timers_timer1Callback = NULL;
+TimerCallback timers_timer2Callback = NULL;
 
 int timer1StopFlag = 0;
 int timer2StopFlag = 0;
@@ -16,10 +16,10 @@ int timer2StopFlag = 0;
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback func)
+void timers_initTimer1(unsigned int period, int prescaleBits, TimerCallback func)
 {
 
-    timer1Callback = func;
+    timers_timer1Callback = func;
 
     T1CON = 0; // ensure Timer 1 is in reset state
     T1CONbits.TCKPS = prescaleBits;
@@ -42,9 +42,9 @@ void timers_initTimer1(unsigned int period, int prescaleBits, timerCallback func
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer2(unsigned int period, int prescaleBits, timerCallback func)
+void timers_initTimer2(unsigned int period, int prescaleBits, TimerCallback func)
 {
-    timer2Callback = func;
+    timers_timer2Callback = func;
     T2CON = 0; // ensure Timer 1 is in reset state
 
     TMR2 = 0;
@@ -93,8 +93,8 @@ void timers_stopTimer(size_t timerNumber)
 void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
 {
     IFS0bits.T1IF = 0; // reset Timer 1 interrupt flag
-    if (timer1Callback && !timer1StopFlag)
-        timer1StopFlag = timer1Callback();
+    if (timers_timer1Callback && !timer1StopFlag)
+        timer1StopFlag = timers_timer1Callback();
     else
         T1CONbits.TON = 0;
 }
@@ -102,8 +102,8 @@ void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
 void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
 {
     IFS0bits.T2IF = 0; // reset Timer 2 interrupt flag
-    if (timer2Callback && !timer2StopFlag)
-        timer1StopFlag = timer2Callback();
+    if (timers_timer2Callback && !timer2StopFlag)
+        timer1StopFlag = timers_timer2Callback();
     else
         T2CONbits.TON = 0;
 }
@@ -112,7 +112,7 @@ void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
  * Initializes Timer with a period in milliseconds
  * Sets the prescaler to the best possible value
  */
-void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, timerCallback func)
+void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, TimerCallback func)
 {
 
     if (timeInMS < 1 || timeInMS > 629) return;

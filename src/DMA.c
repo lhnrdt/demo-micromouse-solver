@@ -2,45 +2,52 @@
 #include "IO.h"
 #include "cBuffer.h"
 #include <stddef.h>
+#include <stdint.h>
 
+DMA_interruptCallback channel0Handler = NULL;
 DMA_interruptCallback channel4Handler = NULL;
+
 unsigned int DMA_adcData[32] __attribute__((space(dma)));
 
-/**
- * Generates a mask for the DMA control register.
- * @param CHEN Channel enable
- * @param SIZE Data transfer size (1=byte,0=word)
- * @param DIR Transfer direction (1=read RAM,write to Periph. 0= read from periph, write to RAM)
- * @param HALF Early block transfer complete interrupt (1=interrupt on half block transfer,0=int on full block transfer)
- * @param NULLW Null data write to peripheral mode (Null data write to peripheral as well as write ro RAM, 0=normal)
- * @param AMODE DMA channel operating mode (2,3=Peripheral Indirect Addressing mode, 1=Register Indirect without Post-Increment mode, 0=Register Indirect with Post-Increment mode)
- * @param MODE DMA channel operating mode select (0=Continuous, Ping-Pong modes disabled, 2=continuous, ping-pong)
- * @return The mask
+/*
+ * Size needs to be double the amount of sensor values (2*8bit) in one measurement packet + SoT and EoT Byte
+ * UART Mode needs to be configured to interrupt on every byte arriving
+ *
+ * While configuring UART reception, the DMA channel word size should be set to 16-bit. This
+ * configures the DMA channel to read 16-bit from the UART module when data is available to be
+ * read. The lower byte of the data represents the actual data byte received by the UART module.
  */
-int16_t __getDMACON_mask(int CHEN, int SIZE, int DIR, int HALF, int NULLW, int AMODE, int MODE)
+unsigned int DMA_UARTwriteBufferA[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
+unsigned int DMA_UARTwriteBufferB[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
+int DMA_UARTwritingBufferA = 1;
+
+void DMA_initUARTtoDMA(void)
 {
-    return (CHEN << 15) | (SIZE << 14) | (DIR << 13) | (HALF << 12) | (NULLW << 11) | (AMODE << 8) | (MODE << 0);
+    // continuous ping-pong mode to always have one buffer to read from savely
+    DMA0CON = DMA_DMACON_MASK(0, DMA_TRANSFER_SIZE_WORD, 0, 0, 1, DMA_AMODE_PERIPHERAL_INDIRECT, DMA_MODE_CONTINUOUS_PING_PONG);
+    DMA0REQ = DMA_DMAREQ_MASK(0, DMA_IRQSEL_UART1RX);
+
+    DMA0STA = (__builtin_dmaoffset(&(DMA_UARTwriteBufferA[0]))); // start address of DMA RAM A
+    DMA0STB = (__builtin_dmaoffset(&(DMA_UARTwriteBufferB[0]))); // start address of DMA RAM B
+    DMA0PAD = (volatile unsigned int)&U1RXREG;                   // address of peripheral sfr (0x0300)
+    DMA0CNT = DMA_UART_TRIGGER_CNT;                              // buffer size (id, 2 bytes of data)
+
+    // Interrupt settings
+    IFS0bits.DMA0IF = 0; // Clear DMA interrupt flag
+    IEC0bits.DMA0IE = 1; // enable interrupt to keep track of which buffer is being written to
+    IPC1bits.DMA0IP = 7; // set priority of interrupt
+
+    DMA0CONbits.CHEN = 1; // enable channel
 }
 
-/**
- * Generates a mask for the DMA request register.
- * @param FORCE Force DMA Transfer (1=single DMA transfer,0=automatic initiated by DMA request)
- * @param IRQSEL DMA Peripheral IRQ number select
- * @return The mask
- */
-int16_t __getDMAREQ_mask(int FORCE, int IRQSEL)
+void DMA_initADC1toDMA(void)
 {
-    return (FORCE << 15) | (IRQSEL << 0);
-}
-
-void DMA_initChannel4(void)
-{
-    DMA4CON = __getDMACON_mask(0, 0, 0, 0, 1, 0b10, 0);
-    DMA4REQ = __getDMAREQ_mask(0, 13);
+    DMA4CON = DMA_DMACON_MASK(0, DMA_TRANSFER_SIZE_WORD, 0, 0, 1, DMA_AMODE_PERIPHERAL_INDIRECT, DMA_MODE_CONTINUOUS);
+    DMA4REQ = DMA_DMAREQ_MASK(0, DMA_IRQSEL_ADC1);
 
     DMA4STA = (__builtin_dmaoffset(&(DMA_adcData[0]))); // start address of DMA RAM
     DMA4PAD = (volatile unsigned int)&ADC1BUF0;         // address of peripheral sfr (0x0300)
-    DMA4CNT = 1;                                        // we have 2 a2d  s/h channels for  measurement !!!CHANGE HERE!!!
+    DMA4CNT = DMA_ADC1_TRIGGER_CNT;
 
     // Interrupt settings
     IFS2bits.DMA4IF = 0;  // Clear DMA interrupt
@@ -50,17 +57,36 @@ void DMA_initChannel4(void)
     DMA4CONbits.CHEN = 1; // enable channel
 }
 
+void DMA_registerChannel0Callback(DMA_interruptCallback callback)
+{
+    channel0Handler = callback;
+    IEC0bits.DMA0IE = 1; // enable interrupt (if not already enabled)
+}
+
+void DMA_removeChannel0Callback(DMA_interruptCallback callback)
+{
+    channel0Handler = NULL;
+}
 void DMA_registerChannel4Callback(DMA_interruptCallback callback)
 {
     channel4Handler = callback;
-    IEC2bits.DMA4IE = 1; // enable interrupt
+    IEC2bits.DMA4IE = 1; // enable interrupt (if not already enabled)
 }
 
 void DMA_removeChannel4Callback(DMA_interruptCallback callback)
 {
     channel4Handler = NULL;
-    IEC2bits.DMA4IE = 0; // disable interrupt
 }
+
+/**
+ * DMA0 interrupt service routine
+ */
+void __attribute__((interrupt, auto_psv)) _DMA0Interrupt(void)
+{
+    IFS0bits.DMA0IF = 0;                              // Clear DMA interrupt
+    DMA_UARTwritingBufferA = !DMA_UARTwritingBufferA; // keep track of which buffer is being written to
+    if (channel0Handler != NULL) channel0Handler();   // call the callback
+};
 
 /**
  * DMA0 interrupt service routine
