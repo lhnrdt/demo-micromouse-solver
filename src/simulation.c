@@ -18,18 +18,20 @@ int simulation_getSensorReading(uint8_t sensorId)
     }
 }
 
-void simulation_sendStartMessage(void (*txFunction)(int8_t))
+void simulation_requestReset(void (*txFunction)(int8_t))
 {
-    txFunction(REQUEST_START_MESSAGE);
-}
-
-void simulation_sendStopMessage(void (*txFunction)(int8_t))
-{
-    txFunction(REQUEST_STOP_MESSAGE);
+    // 0x00 byte is send on UART activation, so we skip it here
+    txFunction(REQUEST_RESET);
 }
 
 void simulation_setMotorVoltage(uint8_t actuatorId, float voltage, void (*txFunction)(int8_t))
 {
+
+    // guard simulation actuator and sensor actuator
+    if (actuatorId == SIM_SIMULATION_ACTUATOR_ID || actuatorId == SIM_SENSOR_ACTUATOR_ID)
+    {
+        return;
+    }
     // Besides the actuator ID, the DC motors support 11-bit commands, which are transmitted over two bytes.
     // Therefore, sending a voltage command to a DC motor takes 3 bytes.
     // The first byte is the actuator ID
@@ -50,12 +52,12 @@ void simulation_setMotorVoltage(uint8_t actuatorId, float voltage, void (*txFunc
 
 void simulation_requestEnableAllSensors(int enable, void (*TXfunction)(int8_t))
 {
-    TXfunction(ACTUATOR_ID);
+    TXfunction(SIM_SENSOR_ACTUATOR_ID);
     TXfunction(enable ? ENABLE_ALL_SENSORS : DISABLE_ALL_SENSORS);
 }
 
 void simulation_requestEnableTXSensors(int enable, void (*TXfunction)(int8_t))
 {
-    TXfunction(ACTUATOR_ID);
+    TXfunction(SIM_SENSOR_ACTUATOR_ID);
     TXfunction(enable ? ENABLE_TX : DISABLE_TX);
 }

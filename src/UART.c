@@ -2,6 +2,8 @@
 #include "UART.h"
 #include "IO.h"
 #include "PLL.h"
+#include "simulation.h"
+#include <libpic30.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <xc.h>
@@ -22,7 +24,8 @@ RXCallback UART1TxCallback = NULL;
  */
 void UART_setup1(void)
 {
-    U1MODEbits.UARTEN = 0;              // switch the uart off during set-up
+    U1MODEbits.UARTEN = 0; // switch the uart off during set-up
+
     U1BRG = FCY / (16 * BAUD_RATE) - 1; // baud rate register
     U1MODEbits.LPBACK = 0;              // in loopback mode for test!
 
@@ -40,15 +43,14 @@ void UART_setup1(void)
     IPC3bits.U1TXIP = 5; // set the TX interrupt priority
 
     U1STAbits.URXISEL = 0b00; // generate a receive interrupt after one byte
-    U1STAbits.UTXEN = 1;      // enable the transmission of data
 
     IEC0bits.U1RXIE = 1; // enable the receive interrupt
     IEC0bits.U1TXIE = 0; // disable the transmit interrupt
 
-    // FINALLY,
-    U1MODEbits.UARTEN = 1; // switch the uart on
-    U1STAbits.UTXEN = 1;   // enable transmission
 
+    // FINALLY,
+    U1MODEbits.UARTEN = 1; // switch the uart on 
+    U1STAbits.UTXEN = 1;   // enable the transmission of data NOTE: this sends a <0x00> byte
     //  U1MODE = 0x8000; /* Reset UART to 8-n-1, alt pins, and enable */
     //	U1STA  = 0x0440; /* Reset status register and enable TX & RX*/
 }

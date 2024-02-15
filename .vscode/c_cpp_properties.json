@@ -3,7 +3,6 @@
         {
             "name": "Linux",
             "includePath": [
-                // "/opt/microchip/xc16/v2.10/include/**",
                 "/opt/microchip/xc16/v2.10/support/generic/h",
                 "/opt/microchip/xc16/v2.10/support/dsPIC33F/h",
                 "${workspaceFolder}/inc"
@@ -17,15 +16,20 @@
             "intelliSenseMode": "linux-gcc-x64"
         },
         {
-            "name": "xc16",
+            "name": "xc16-windows",
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}/inc",
+                "D:\\Program Files\\MPLAB\\Compiler\\XC16\\support\\generic\\h",
+                "D:\\Program Files\\MPLAB\\Compiler\\XC16\\support\\dsPIC33F\\h",
+                "D:\\Program Files\\MPLAB\\Compiler\\XC16\\include"
             ],
-            "defines": [],
-            "compilerPath": "/usr/bin/clang",
-            "cStandard": "c17",
+            "defines": [
+                "__dsPIC33FJ64MC802__"
+            ],
+            "compilerPath": "D:/Program Files/MPLAB/Compiler/XC16/bin/xc16-gcc.exe",
+            "cStandard": "c99",
             "cppStandard": "c++17",
-            "intelliSenseMode": "linux-clang-x64"
+            "intelliSenseMode": "windows-gcc-x64"
         }
     ],
     "version": 4

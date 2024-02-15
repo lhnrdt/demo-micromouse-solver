@@ -39,6 +39,7 @@ void clearWaitFlag()
 
 void countDown(int ms)
 {
+
     __delay_ms(ms / 4);
     IO_LED4 = LEDOFF;
     __delay_ms(ms / 4);
@@ -58,10 +59,10 @@ int timerCallback(void)
 int driveToWall(void)
 {
 
-    if (SIM_SENSOR_FRONT > 3000)
+    if (SIM_SENSOR_FRONT > 4000)
     {
-        simulation_setMotorVoltage(0, 0, &UART_TX1);
-        simulation_setMotorVoltage(1, 0, &UART_TX1);
+        simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, 0, &UART_TX1);
+        simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, 0, &UART_TX1);
         return 1;
     }
     return 0;
@@ -74,6 +75,11 @@ int main()
     // register the callback for the switch
     switches_registerSW1Callback(&clearWaitFlag);
 
+    // turn on all the LEDs
+    IO_LED4 = LEDON;
+    IO_LED5 = LEDON;
+    IO_LED6 = LEDON;
+
     // wait for the simulator to be ready
     while (waitForStart) {}
 
@@ -82,13 +88,13 @@ int main()
 
     countDown(800);
 
-    simulation_setMotorVoltage(0, .4, &UART_TX1);
-    simulation_setMotorVoltage(1, .4, &UART_TX1);
+    simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, .1, &UART_TX1);
+    simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, .1, &UART_TX1);
 
-    timers_initTimerInMS(1, 10, &driveToWall);
-    timers_startTimer(1);
+    // timers_initTimerInMS(1, 10, &driveToWall);
+    // timers_startTimer(1);
 
     while (1) {}
-    
+
     return 0;
 }
