@@ -11,14 +11,18 @@
 #include <stdint.h>
 
 #define ENABLE_ACK_SENSOR_READING 0
-#define ACTUATOR_ID 2
+#define SIM_SIMULATION_ACTUATOR_ID 0
+#define SIM_SENSOR_ACTUATOR_ID 3
 
-#define REQUEST_START_MESSAGE 0x01
-#define REQUEST_STOP_MESSAGE 0x00
+#define SIM_MOTORLEFT_ACTUATOR_ID 1
+#define SIM_MOTORRIGHT_ACTUATOR_ID 2
+
 #define ENABLE_ALL_SENSORS 0x02
 #define DISABLE_ALL_SENSORS 0x03
 #define ENABLE_TX 0x01
 #define DISABLE_TX 0x00
+
+#define REQUEST_RESET 0xab
 
 #define SIM_SENSOR_LEFT simulation_getSensorReading(0)
 #define SIM_SENSOR_DIAG_LEFT simulation_getSensorReading(1)
@@ -34,16 +38,10 @@
 int simulation_getSensorReading(uint8_t sensorId);
 
 /**
- * @brief Sends a start message to the simulation
+ * @brief Resets the simulation
  * @param txFunction The function to transmit the start message
  */
-void simulation_sendStartMessage(void (*txFunction)(int8_t));
-
-/**
- * @brief Sends a stop message to the simulation
- * @param txFunction The function to transmit the stop message
- */
-void simulation_sendStopMessage(void (*txFunction)(int8_t));
+void simulation_requestReset(void (*txFunction)(int8_t));
 
 /**
  * @brief Sets the voltage of a motor in the simulation
