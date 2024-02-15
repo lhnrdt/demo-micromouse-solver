@@ -27,9 +27,7 @@
 #include "timers.h"
 #include <libpic30.h>
 
-
 volatile int waitForStart = 1;
-volatile int counter = 0;
 
 /**
  * @brief Clears the wait flag
@@ -37,28 +35,6 @@ volatile int counter = 0;
 void clearWaitFlag()
 {
     waitForStart = 0;
-}
-
-void dmaCompleteCallback(void)
-{
-    // indicate if buffer A or B is being written to
-    IO_LED4 = DMA_UARTwritingBufferA;
-}
-
-int stopInfrontOfWall(void)
-{
-    IO_LED4 = SIM_SENSOR_DIAG_LEFT < 2000 ? LEDON : LEDOFF;
-    IO_LED5 = SIM_SENSOR_RIGHT < 2000 ? LEDON : LEDOFF;
-    IO_LED6 = SIM_SENSOR_FRONT < 2000 ? LEDON : LEDOFF;
-    IO_LED7 = SIM_SENSOR_LEFT < 2000 ? LEDON : LEDOFF;
-
-    if (SIM_SENSOR_FRONT < 2000 && SIM_SENSOR_FRONT > 0)
-    {
-        simulation_setMotorVoltage(0, 0, &UART_TX1);
-        simulation_setMotorVoltage(1, 0, &UART_TX1);
-        return 1;
-    }
-    return 0;
 }
 
 void countDown(int ms)
@@ -79,22 +55,16 @@ int timerCallback(void)
     return 0;
 }
 
-int printEncoderData(void)
+int driveToWall(void)
 {
-    
-    int absoluteAngleDegrees = QEI_getAbsolteAngleDegrees1();
-    uint8_t *bytePointer = (uint8_t *)&absoluteAngleDegrees;
-    UART_TX1(0x03);
-    UART_TX1(bytePointer[0]);
-    UART_TX1(bytePointer[1]);
-    UART_TX1(0xFC);
 
+    if (SIM_SENSOR_FRONT > 3000)
+    {
+        simulation_setMotorVoltage(0, 0, &UART_TX1);
+        simulation_setMotorVoltage(1, 0, &UART_TX1);
+        return 1;
+    }
     return 0;
-}
-
-void QEIhandler(void)
-{
-    counter++;
 }
 
 int main()
@@ -103,20 +73,22 @@ int main()
 
     // register the callback for the switch
     switches_registerSW1Callback(&clearWaitFlag);
-    QEI_registerQEI1Callback(&QEIhandler);
-
-    // register the callback for the DMA channel 0 (just for debugging purposes)
-    // DMA_registerChannel0Callback(&dmaCompleteCallback);
 
     // wait for the simulator to be ready
-    // while (waitForStart) {}
+    while (waitForStart) {}
 
-    timers_initTimerInMS(1, 10, &printEncoderData);
+    simulation_requestEnableAllSensors(1, &UART_TX1);
+    simulation_requestEnableTXSensors(1, &UART_TX1);
+
+    countDown(800);
+
+    simulation_setMotorVoltage(0, .4, &UART_TX1);
+    simulation_setMotorVoltage(1, .4, &UART_TX1);
+
+    timers_initTimerInMS(1, 10, &driveToWall);
     timers_startTimer(1);
 
-    while (1)
-    {
-    }
-
+    while (1) {}
+    
     return 0;
 }
