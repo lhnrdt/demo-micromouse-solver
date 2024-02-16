@@ -74,4 +74,9 @@ void timers_stopTimer(size_t timerNumber);
  */
 void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, TimerCallback func);
 
+/**
+ * Returns the time in microseconds since the program started
+ **/
+long timers_getTimeInMicroseconds();
+
 #endif /* XC_HEADER_TEMPLATE_H */
