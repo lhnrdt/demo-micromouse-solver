@@ -194,7 +194,7 @@ int QEI_updateRPM1(void)
     lastMeasuredPosition1 = currentPosition;
     lastMeasuredTime1 = currentTime;
 
-    lastMeasuredRPM1 = (float)positionChange / timeChange * 1000000 * 60 / 360;
+    lastMeasuredRPM1 = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
 
     return 0;
 }
@@ -215,7 +215,7 @@ int QEI_updateRPM2(void)
     lastMeasuredPosition2 = currentPosition;
     lastMeasuredTime2 = currentTime;
 
-    lastMeasuredRPM2 = (float)positionChange / timeChange * 1000000 * 60 / 360;
+    lastMeasuredRPM2 = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
 
     return 0;
 }
