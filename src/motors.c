@@ -4,9 +4,6 @@
 #include "hBridge.h"
 #include "timers.h"
 
-// Need absolute value
-#include <stdlib.h>
-
 PIDController motor1PID;
 PIDController motor2PID;
 
@@ -27,14 +24,14 @@ float RPMToVoltage(float rpm) {
 
 void motors_driveMotor1(float desiredRPM) {
     float currentRPM =  QEI_getRPMMotor1();
-    long timeStamp = timers_getTimeInMicroseconds();
+    unsigned long timeStamp = timers_getTimeInMicroseconds();
     float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motor1PID, desiredRPM, currentRPM, timeStamp);
     hBridge_setPWM1(controlVoltage);
 }
 
 void motors_driveMotor2(float desiredRPM) { 
     float currentRPM =  QEI_getRPMMotor2();
-    long timeStamp = timers_getTimeInMicroseconds();
+    unsigned long timeStamp = timers_getTimeInMicroseconds();
     float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motor2PID, desiredRPM, currentRPM, timeStamp);
     hBridge_setPWM2(controlVoltage);
 }

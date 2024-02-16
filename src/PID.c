@@ -14,7 +14,7 @@ void PID_setup(PIDController *pid, float Kp, float Ki, float Kd, float maxOutput
     pid->minOutput = minOutput;
 }
 
-float PID_update(PIDController *pid, float setPoint, float currentValue, long timeStampInMicroseconds){
+float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStampInMicroseconds){
     float error = setPoint - currentValue;
 
     float deltaTime = (timeStampInMicroseconds - pid->lastTimeInMicroseconds) / 1000000.0;

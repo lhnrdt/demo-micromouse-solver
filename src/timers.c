@@ -156,7 +156,7 @@ void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, TimerCallba
 }
 
 // TODO: Implement a function that returns the time in microseconds since the program started
-long timers_getTimeInMicroseconds()
+unsigned long timers_getTimeInMicroseconds()
 {
     return TMR2 * 37.5;
 }

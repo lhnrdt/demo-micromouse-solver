@@ -12,13 +12,12 @@ QEICallback QEI2Callback = NULL;
 int fullRotations1 = 0;         // Full rotations of motor 1
 int fullRotations2 = 0;         // Full rotations of motor 2
 
-
 int lastMeasuredPosition1 = 0;  // Last measured position of motor 1 - used to calculate RPM
-long lastMeasuredTime1 = 0;     // Last measured time of motor 1 - used to calculate RPM
+unsigned long lastMeasuredTime1 = 0;     // Last measured time of motor 1 - used to calculate RPM
 float lastMeasuredRPM1 = 0;     // Last calculated RPM of motor 1
 
 int lastMeasuredPosition2 = 0;  // Last measured position of motor 2 - used to calculate RPM
-long lastMeasuredTime2 = 0;     // Last measured time of motor 2 - used to calculate RPM
+unsigned long lastMeasuredTime2 = 0;     // Last measured time of motor 2 - used to calculate RPM
 float lastMeasuredRPM2 = 0;     // Last calculated RPM of motor 2
 
 

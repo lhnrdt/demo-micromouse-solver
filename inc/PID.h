@@ -10,7 +10,7 @@ typedef struct
     float errorSum;
 
     float lastError;
-    long lastTimeInMicroseconds;
+    unsigned long lastTimeInMicroseconds;
 
     float maxOutput;
     float minOutput;
@@ -19,7 +19,7 @@ typedef struct
 
 void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float maxOutput, float minOutput);
 
-float PID_update(PIDController *pid, float setPoint, float currentValue, long timeStampInMicroseconds);
+float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStampInMicroseconds);
 
 void PID_resetIntegrator(PIDController *pid);
 
