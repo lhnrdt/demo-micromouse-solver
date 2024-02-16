@@ -49,7 +49,7 @@ void motors_driveMotor1(float desiredRPM) {
     float currentRPM =  QEI_getRPMMotor1();
     unsigned long timeStamp = timers_getTimeInMicroseconds();
     float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motor1PID, desiredRPM, currentRPM, timeStamp);
-    hBridge_setPWM1(controlVoltage);
+    hbridge_setMotor1(controlVoltage);
 }
 
 /**
@@ -63,5 +63,5 @@ void motors_driveMotor2(float desiredRPM) {
     float currentRPM =  QEI_getRPMMotor2();
     unsigned long timeStamp = timers_getTimeInMicroseconds();
     float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motor2PID, desiredRPM, currentRPM, timeStamp);
-    hBridge_setPWM2(controlVoltage);
+    hbridge_setMotor2(controlVoltage);
 }
