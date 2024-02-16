@@ -20,6 +20,9 @@
         <itemPath>inc/motors.h</itemPath>
         <itemPath>inc/simulation.h</itemPath>
         <itemPath>inc/QEI.h</itemPath>
+        <itemPath>inc/hBridge.h</itemPath>
+        <itemPath>inc/PID.h</itemPath>
+
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -50,6 +53,8 @@
         <itemPath>src/motors.c</itemPath>
         <itemPath>src/simulation.c</itemPath>
         <itemPath>src/QEI.c</itemPath>
+        <itemPath>inc/hBridge.c</itemPath>
+        <itemPath>inc/PID.c</itemPath>
       </logicalFolder>
     </logicalFolder>
   </logicalFolder>
