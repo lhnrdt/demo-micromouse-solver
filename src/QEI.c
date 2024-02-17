@@ -4,6 +4,7 @@
 #include "sensors.h"
 #include <stddef.h>
 #include <xc.h>
+#include "timers.h"
 
 QEICallback QEI1Callback = NULL;
 QEICallback QEI2Callback = NULL;
