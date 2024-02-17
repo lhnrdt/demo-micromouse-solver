@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <xc.h>
 
-#include "CallbackList.h"
+#include "callbackList.h"
 #include "IO.h"
 #include "timers.h"
 
@@ -13,35 +13,35 @@ int timer1StopFlag = 0;
 int timer2StopFlag = 0;
 
 // Timer callback lists
-TimerCallbackList timer1Callbacks = {0};
-TimerCallbackList timer2Callbacks = {0};
+CallbackList timer1Callbacks = {0};
+CallbackList timer2Callbacks = {0};
 
 void timers_registerTimer1Callback(TimerCallback callback)
 {
     if (timer1Callbacks.callbacks == NULL)
     {
-        CallbackList_init(&timer1Callbacks);
+        callbackList_init(&timer1Callbacks);
     }
-    Callbacklist_append(&timer1Callbacks, callback);
+    callbackList_append(&timer1Callbacks, callback);
 }
 
 void timers_registerTimer2Callback(TimerCallback callback)
 {
     if (timer2Callbacks.callbacks == NULL)
     {
-        CallbackList_init(&timer2Callbacks);
+        callbackList_init(&timer2Callbacks);
     }
-    Callbacklist_append(&timer2Callbacks, callback);
+    callbackList_append(&timer2Callbacks, callback);
 }
 
 void timers_clearTimer1Callbacks()
 {
-    Callbacklist_free(&timer1Callbacks);
+    callbackList_free(&timer1Callbacks);
 }
 
 void timers_clearTimer2Callbacks()
 {
-    Callbacklist_free(&timer2Callbacks);
+    callbackList_free(&timer2Callbacks);
 }
 
 /**
@@ -52,7 +52,7 @@ void timers_clearTimer2Callbacks()
  */
 void timers_initTimer1(unsigned int period, int prescaleBits)
 {
-    CallbackList_init(&timer1Callbacks);
+    callbackList_init(&timer1Callbacks);
     T1CON = 0; // ensure Timer 1 is in reset state
     T1CONbits.TCKPS = prescaleBits;
     T1CONbits.TCS = 0;   // select internal FCY clock source
@@ -76,7 +76,7 @@ void timers_initTimer1(unsigned int period, int prescaleBits)
  */
 void timers_initTimer2(unsigned int period, int prescaleBits)
 {
-    CallbackList_init(&timer2Callbacks);
+    callbackList_init(&timer2Callbacks);
     T2CON = 0; // ensure Timer 1 is in reset state
 
     TMR2 = 0;
@@ -179,7 +179,7 @@ void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
     IFS0bits.T1IF = 0; // reset Timer 1 interrupt flag
 
     if (!timer1StopFlag)
-        timer1StopFlag = Callbacklist_executeAll(&timer1Callbacks);
+        timer1StopFlag = callbackList_executeAll(&timer1Callbacks);
     else
         T1CONbits.TON = 0;
 }
@@ -189,7 +189,7 @@ void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
     IFS0bits.T2IF = 0; // reset Timer 2 interrupt flag
 
     if (!timer2StopFlag)
-        timer2StopFlag = Callbacklist_executeAll(&timer2Callbacks);
+        timer2StopFlag = callbackList_executeAll(&timer2Callbacks);
     else
         T2CONbits.TON = 0;
 }

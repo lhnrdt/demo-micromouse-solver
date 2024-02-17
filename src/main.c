@@ -86,7 +86,7 @@ int main()
 
     timers_initTimerInMS(1, 100);
     timers_registerTimer1Callback(&driveToWall);
-    timers_startTimer1();
+    timers_startTimer(1);
 
     while (1) {}
 

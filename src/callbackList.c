@@ -1,10 +1,10 @@
-#include "CallbackList.h"
+#include "callbackList.h"
 #include <stdlib.h> // for malloc, free
 
 /**
- * Initializes a TimerCallbackList
+ * Initializes a CallbackList
  */
-void CallbackList_init(TimerCallbackList *list)
+void callbackList_init(CallbackList *list)
 {
     // Free the memory if it was already allocated
     if (list->callbacks != NULL)
@@ -26,7 +26,7 @@ void CallbackList_init(TimerCallbackList *list)
 /**
  * Ensures that the capacity of the list is sufficient, reallocates the array if necessary
  */
-void Callbacklist_ensureCapacity(TimerCallbackList *list)
+void callbackList_ensureCapacity(CallbackList *list)
 {
     if (list->size == list->capacity)
     {
@@ -38,9 +38,9 @@ void Callbacklist_ensureCapacity(TimerCallbackList *list)
 /**
  * Appends a callback to the list
  */
-void Callbacklist_append(TimerCallbackList *list, TimerCallback callback)
+void callbackList_append(CallbackList *list, TimerCallback callback)
 {
-    Callbacklist_ensureCapacity(list);
+    callbackList_ensureCapacity(list);
     list->callbacks[list->size] = callback;
     list->size++;
 }
@@ -49,7 +49,7 @@ void Callbacklist_append(TimerCallbackList *list, TimerCallback callback)
  * Executes all callbacks in the list
  * @return 1 if the stop flag was set by any callback, 0 otherwise
  */
-int Callbacklist_executeAll(TimerCallbackList *list)
+int callbackList_executeAll(CallbackList *list)
 {
     int stopFlag = 0;
     for (size_t i = 0; i < list->size; i++)
@@ -63,7 +63,7 @@ int Callbacklist_executeAll(TimerCallbackList *list)
 /**
  * Frees the memory of the list
  */
-void Callbacklist_free(TimerCallbackList *list)
+void callbackList_free(CallbackList *list)
 {
     free(list->callbacks);
     list->callbacks = NULL;
