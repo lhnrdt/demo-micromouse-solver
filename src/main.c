@@ -91,8 +91,9 @@ int main()
     simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, .1, &UART_TX1);
     simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, .1, &UART_TX1);
 
-    // timers_initTimerInMS(1, 10, &driveToWall);
-    // timers_startTimer(1);
+    timers_initTimerInMS(1, 10);
+    timers_registerTimer1Callback(&timerCallback);
+    timers_startTimer(1);
 
     while (1) {}
 

@@ -3,15 +3,102 @@
 #include <stddef.h>
 #include <xc.h>
 
-// function pointers to timer callbacks
-
-TimerCallback timers_timer1Callback = NULL;
-TimerCallback timers_timer2Callback = NULL;
+volatile int minutesSinceStart = 0;
 
 int timer1StopFlag = 0;
 int timer2StopFlag = 0;
 
-volatile int minutesSinceStart = 0;
+// Timer callback lists
+TimerCallbackList timer1Callbacks = {0};
+TimerCallbackList timer2Callbacks = {0};
+
+/**
+ * Initializes a TimerCallbackList
+ */
+void initTimerCallbackList(TimerCallbackList *list)
+{
+    // Free the memory if it was already allocated
+    if (list->callbacks != NULL)
+    {
+        free(list->callbacks);
+    }
+    list->size = 0;
+    list->capacity = 1; // Start with some initial capacity
+    list->callbacks = malloc(list->capacity * sizeof(TimerCallback));
+}
+
+/**
+ * Ensures that the capacity of the list is sufficient, reallocates the array if necessary
+ */
+void ensureCapacity(TimerCallbackList *list)
+{
+    if (list->size == list->capacity)
+    {
+        list->capacity *= 2; // Double the capacity
+        list->callbacks = realloc(list->callbacks, list->capacity * sizeof(TimerCallback));
+    }
+}
+
+/**
+ * Appends a callback to the list
+ */
+void appendTimerCallback(TimerCallbackList *list, TimerCallback callback)
+{
+    ensureCapacity(list);
+    list->callbacks[list->size++] = callback;
+}
+
+/**
+ * Executes all callbacks in the list
+ * @return 1 if the stop flag was set by any callback, 0 otherwise
+ */
+int executeAllCallbacks(TimerCallbackList *list)
+{
+    int stopFlag = 0;
+    for (size_t i = 0; i < list->size; i++)
+    {
+        if (list->callbacks[i]()) stopFlag = 1; // If any callback returns 1, the stop flag is set
+    }
+}
+
+/**
+ * Frees the memory of the list
+ */
+void freeTimerCallbackList(TimerCallbackList *list)
+{
+    free(list->callbacks);
+    list->callbacks = NULL;
+    list->size = 0;
+    list->capacity = 0;
+}
+
+void timers_registerTimer1Callback(TimerCallback callback)
+{
+    if (timer1Callbacks.callbacks == NULL)
+    {
+        initTimerCallbackList(&timer1Callbacks);
+    }
+    appendTimerCallback(&timer1Callbacks, callback);
+}
+
+void timers_registerTimer2Callback(TimerCallback callback)
+{
+    if (timer2Callbacks.callbacks == NULL)
+    {
+        initTimerCallbackList(&timer2Callbacks);
+    }
+    appendTimerCallback(&timer2Callbacks, callback);
+}
+
+void timers_clearTimer1Callbacks()
+{
+    freeTimerCallbackList(&timer1Callbacks);
+}
+
+void timers_clearTimer2Callbacks()
+{
+    freeTimerCallbackList(&timer2Callbacks);
+}
 
 /**
  * Initializes Timer 1
@@ -19,11 +106,9 @@ volatile int minutesSinceStart = 0;
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer1(unsigned int period, int prescaleBits, TimerCallback func)
+void timers_initTimer1(unsigned int period, int prescaleBits)
 {
-
-    timers_timer1Callback = func;
-
+    initTimerCallbackList(&timer1Callbacks);
     T1CON = 0; // ensure Timer 1 is in reset state
     T1CONbits.TCKPS = prescaleBits;
     T1CONbits.TCS = 0;   // select internal FCY clock source
@@ -45,9 +130,9 @@ void timers_initTimer1(unsigned int period, int prescaleBits, TimerCallback func
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer2(unsigned int period, int prescaleBits, TimerCallback func)
+void timers_initTimer2(unsigned int period, int prescaleBits)
 {
-    timers_timer2Callback = func;
+    initTimerCallbackList(&timer2Callbacks);
     T2CON = 0; // ensure Timer 1 is in reset state
 
     TMR2 = 0;
@@ -146,8 +231,9 @@ void timers_stopTimer(size_t timerNumber)
 void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
 {
     IFS0bits.T1IF = 0; // reset Timer 1 interrupt flag
-    if (timers_timer1Callback && !timer1StopFlag)
-        timer1StopFlag = timers_timer1Callback();
+
+    if (!timer1StopFlag)
+        timer1StopFlag = executeAllCallbacks(&timer1Callbacks);
     else
         T1CONbits.TON = 0;
 }
@@ -155,8 +241,9 @@ void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
 void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
 {
     IFS0bits.T2IF = 0; // reset Timer 2 interrupt flag
-    if (timers_timer2Callback && !timer2StopFlag)
-        timer1StopFlag = timers_timer2Callback();
+
+    if (!timer2StopFlag)
+        timer1StopFlag = executeAllCallbacks(&timer2Callbacks);
     else
         T2CONbits.TON = 0;
 }
@@ -165,7 +252,7 @@ void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
  * Initializes Timer with a period in milliseconds
  * Sets the prescaler to the best possible value
  */
-void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, TimerCallback func)
+void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS)
 {
 
     if (timeInMS < 1 || timeInMS > 629) return;
@@ -197,19 +284,13 @@ void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, TimerCallba
     switch (timerNumber)
     {
     case 1:
-        timers_initTimer1(period, prescaleBits, func);
+        timers_initTimer1(period, prescaleBits);
         break;
     case 2:
-        timers_initTimer2(period, prescaleBits, func);
+        timers_initTimer2(period, prescaleBits);
         break;
 
     default:
         break;
     }
-}
-
-// TODO: Implement a function that returns the time in microseconds since the program started
-unsigned long timers_getTimeInUS()
-{
-    return TMR2 * 37.5;
 }
