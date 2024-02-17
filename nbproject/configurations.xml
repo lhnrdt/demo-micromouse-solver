@@ -22,6 +22,8 @@
         <itemPath>inc/QEI.h</itemPath>
         <itemPath>inc/hBridge.h</itemPath>
         <itemPath>inc/PID.h</itemPath>
+        <itemPath>inc/CallbackList.h</itemPath>
+        <itemPath>src/CallbackList.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -69,7 +71,7 @@
         <targetDevice>dsPIC33FJ128MC802</targetDevice>
         <targetHeader></targetHeader>
         <targetPluginBoard></targetPluginBoard>
-        <platformTool>pk4hybrid</platformTool>
+        <platformTool>Simulator</platformTool>
         <languageToolchain>XC16</languageToolchain>
         <languageToolchainVersion>2.10</languageToolchainVersion>
         <platform>2</platform>

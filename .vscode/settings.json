@@ -26,6 +26,8 @@
         "pll.h": "c",
         "stddef.h": "c",
         "simulation.h": "c",
-        "qei.h": "c"
+        "qei.h": "c",
+        "callbacklist.h": "c",
+        "stdlib.h": "c"
     },
 }

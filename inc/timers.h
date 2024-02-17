@@ -40,13 +40,6 @@
  */
 typedef int (*TimerCallback)(void);
 
-typedef struct TimerCallbackList
-{
-    TimerCallback *callbacks; // Dynamic array of callbacks
-    size_t size;              // Number of registered callbacks
-    size_t capacity;          // Current capacity of the array
-} TimerCallbackList;
-
 /**
  * Registers a callback function for Timer 1
  */
