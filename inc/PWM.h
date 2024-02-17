@@ -36,7 +36,7 @@
 #include <xc.h> // include processor files - each processor file is guarded.
 
 #define FPWM 1000                  // 1kHz PWM
-#define PWM_MAX (2 * (FCY / FPWM)) // 2 * (FCY / FPWM) = 2 * (26.666.666 / 1000) = 53333
+#define PWM_MAX (2 * (FCY / FPWM)) // 2 * (FCY / FPWM) = 2 * (40,000,000 / 1000) = 80,000
 
 /**
  * Initializes the PWM module
