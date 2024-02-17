@@ -21,7 +21,7 @@ void boot_setup(void)
     DMA_initUARTtoDMA();
     ADC_setup1();
     PWM_setup();
-    QEI_setup1();
+    QEI_setup();
     UART_setup1();
     switches_setup();
     simulation_requestReset(&UART_TX1);

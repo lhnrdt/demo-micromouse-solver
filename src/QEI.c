@@ -56,8 +56,8 @@ void QEI_setup(void)
     DFLT2CONbits.QECK = 0b000; // 1:1 clock divide
     DFLT2CONbits.QEOUT = 0;    // Digital filter output is disabled
 
-    IEC3bits.QEI2IE = 0; // Disable QEI2 interrupt
-    IFS3bits.QEI2IF = 0; // Clear QEI2 interrupt flag
+    IEC4bits.QEI2IE = 0; // Disable QEI2 interrupt
+    IFS4bits.QEI2IF = 0; // Clear QEI2 interrupt flag
 
     MAX2CNT = SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
 }
@@ -80,7 +80,7 @@ void QEI_registerQEI1Callback(QEICallback callback)
  */
 void QEI_registerQEI2Callback(QEICallback callback)
 {
-    IEC3bits.QEI2IE = 1; // Enable QEI2 interrupt
+    IEC4bits.QEI2IE = 1; // Enable QEI2 interrupt
     QEI2Callback = callback;
 }
 
@@ -106,7 +106,7 @@ void QEI_removeQEI1Callback(QEICallback callback)
  */
 void QEI_removeQEI2Callback(QEICallback callback)
 {
-    IEC3bits.QEI2IE = 0; // Disable QEI2 interrupt
+    IEC4bits.QEI2IE = 0; // Disable QEI2 interrupt
     QEI2Callback = NULL;
 }
 
@@ -170,7 +170,7 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
     else
         fullRotations2--;
 
-    IFS3bits.QEI2IF = 0; // Clear QEI2 interrupt flag
+    IFS4bits.QEI2IF = 0; // Clear QEI2 interrupt flag
 
     if (QEI2Callback != NULL)
     {
