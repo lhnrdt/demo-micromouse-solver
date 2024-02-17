@@ -10,22 +10,18 @@
 #ifndef SENSORS_H
 #define SENSORS_H
 #include "DMA.h"
+#include "config.h"
 #include <stddef.h>
 #include <stdint.h>
-
-#define DISTANCE_SENSOR 0
-#define ENCODER_SENSOR 1
-
-#define SENSORS_IO_1 adcData[0]        // AN0
-#define SENSORS_TEST_SENSOR adcData[1] // AN5
-
-#define SENSORS_ENCODER_PPR 16
 
 typedef struct
 {
     size_t type;
     int data;
 } Sensor;
+
+#define SENSORS_IO1 adcData[0]         // SENSOR IO1 DMA Location
+#define SENSORS_TEST_SENSOR adcData[1] // SENSOR TEST_SENSOR DMA Location
 
 /**
  * @brief Pushes a reading to the sensor buffer

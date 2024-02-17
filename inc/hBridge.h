@@ -7,24 +7,8 @@
 
 #ifndef HBRIGDE_H
 #define HBRIGDE_H
+#include "config.h"
 #include <xc.h>
-
-#define HBRIDGE_VOLTAGE 9
-
-/*
- * THESE ONLY EXIST ON the dsPIC33FJxxxMCx04 family
- * for now use different latches to make the code compile
- */
-#define HB_A_IN_1 LATAbits.LATA4 // 804: LATAbits.LATA10
-#define HB_A_IN_2 LATAbits.LATA3 // 804: LATAbits.LATA7
-#define HP_A_PWM 1               // PWM1H1
-
-
-
-#define HB_B_IN_1 LATBbits.LATB12
-#define HB_B_IN_2 LATBbits.LATB11
-#define HP_B_PWM 3 // PWM1H3
-#define HB_STB LATBbits.LATB13
 
 /**
  * @brief Sets up the h-bridge for controlling the motor.

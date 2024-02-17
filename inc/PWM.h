@@ -28,15 +28,15 @@
 
 // This is a guard condition so that contents of this file are not included
 // more than once.
-#ifndef __PWM_H__
-#define __PWM_H__
+#ifndef PWM_H
+#define PWM_H
 
 #include "PLL.h"
+#include "config.h"
 #include <stddef.h>
 #include <xc.h> // include processor files - each processor file is guarded.
 
-#define FPWM 1000                  // 1kHz PWM
-#define PWM_MAX (2 * (FCY / FPWM)) // 2 * (FCY / FPWM) = 2 * (40,000,000 / 1000) = 80,000
+#define PWM_MAX (2 * (FCY / PWM_FREQUENCY)) // 2 * (FCY / PWM_FREQUENCY) = 2 * (40,000,000 / 1000) = 80,000
 
 /**
  * Initializes the PWM module
@@ -59,4 +59,4 @@ void PWM_disable(size_t channel);
  */
 void PWM_disableAll();
 
-#endif /* __PWM_H__ */
+#endif /* PWM_H */

@@ -11,6 +11,8 @@
 #include <stdint.h> // for uint16_t
 #include <xc.h>
 
+#include "config.h"
+
 // Peripheral IRQ number selectors
 #define DMA_TRANSFER_SIZE_WORD 0
 #define DMA_TRANSFER_SIZE_BYTE 1
@@ -53,11 +55,10 @@
     ((FORCE << 15) | (IRQSEL << 0))
 
 // Sensor configuration
-#define N_SENSORS 7
 
-#define UART_DMA_BUFFER_SIZE 2 * N_SENSORS            // 2 bytes per sensor value
+#define UART_DMA_BUFFER_SIZE 2 * SENSORS_N            // 2 bytes per sensor value
 #define DMA_UART_TRIGGER_CNT UART_DMA_BUFFER_SIZE - 1 // (every trigger transfers 1 byte for UART Error flags + 1 byte of actual data) - 1 (from datasheet)
-#define DMA_ADC1_TRIGGER_CNT N_SENSORS - 1
+#define DMA_ADC1_TRIGGER_CNT SENSORS_N - 1
 
 // add some defines to make accessing data more readable
 

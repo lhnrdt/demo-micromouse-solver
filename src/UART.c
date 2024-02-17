@@ -26,7 +26,7 @@ void UART_setup1(void)
 {
     U1MODEbits.UARTEN = 0; // switch the uart off during set-up
 
-    U1BRG = FCY / (16 * BAUD_RATE) - 1; // baud rate register
+    U1BRG = FCY / (16 * UART_BAUD_RATE) - 1; // baud rate register
     U1MODEbits.LPBACK = 0;              // in loopback mode for test!
 
     U1MODEbits.WAKE = 0; // do not wake up on serial port activity

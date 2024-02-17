@@ -5,8 +5,8 @@
  * Created on February 17, 2024, 3:30 PM
  */
 
-#ifndef DYNAMICcallbackList_H
-#define DYNAMICcallbackList_H
+#ifndef CALLBACKLIST_H
+#define CALLBACKLIST_H
 
 #include <stddef.h>
 
@@ -40,4 +40,4 @@ int callbackList_executeAll(CallbackList *list);
  */
 void callbackList_free(CallbackList *list);
 
-#endif /* DYNAMICcallbackList_H */
+#endif /* CALLBACKLIST_H */

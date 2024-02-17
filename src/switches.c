@@ -7,6 +7,8 @@
 
 #include "switches.h"
 #include "IO.h"
+#include "config.h"
+
 #include <stddef.h>
 #include <xc.h>
 

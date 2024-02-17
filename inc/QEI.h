@@ -8,7 +8,9 @@
 #ifndef QEI_H
 #define QEI_H
 
-#define QEI_XMODE 4                // Quadrature Encoder Interface (QEI) module configuration - 4 counts per pulse
+#include "config.h"
+
+
 typedef void (*QEICallback)(void); // Typedef for a callback function used in Quadrature Encoder Interface (QEI) module.
 
 /**
