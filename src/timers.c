@@ -1,6 +1,7 @@
 #include "timers.h"
 #include "IO.h"
 #include <stddef.h>
+#include <xc.h>
 
 // function pointers to timer callbacks
 
@@ -58,6 +59,26 @@ void timers_initTimer2(unsigned int period, int prescaleBits, TimerCallback func
     T2CONbits.TON = 0;              // leave timer disabled initially
 
     timer2StopFlag = 0;
+}
+
+void timers_init32bitTimer()
+{
+    T5CONbits.TON = 0;      // Ensure Timer 5 is in reset state
+    T4CONbits.TON = 0;      // Ensure Timer 4 is in reset state
+    T4CONbits.T32 = 1;      // Enable 32-bit mode
+    T4CONbits.TCS = 0;      // Select internal FCY clock source
+    T4CONbits.TGATE = 0;    // Gated time accumulation disabled
+    T4CONbits.TCKPS = 0b00; // 1:1 prescaler
+    TMR5 = 0x00;            // Clear timer register (msw)
+    TMR4 = 0x00;            // Clear timer register (lsw)
+    PR5 = 0x00002;          //  Load 32-bit period value (msw)
+    PR4 = 0x0000;           //  Load 32-bit period value (lsw)
+
+    IPC7bits.T5IP = 0x01; // Set Timer5 interrupt priority level to 1
+    IFS1bits.T5IF = 0;    // Reset Timer5 interrupt flag
+    IEC1bits.T5IE = 1;    // Enable Timer5 interrupt
+
+    T4CONbits.TON = 1; // Start 32-bit Timer
 }
 
 void timers_startTimer(size_t timerNumber)
@@ -156,7 +177,7 @@ void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, TimerCallba
 }
 
 // TODO: Implement a function that returns the time in microseconds since the program started
-unsigned long timers_getTimeInMicroseconds()
+unsigned long timers_getTimeInUS()
 {
     return TMR2 * 37.5;
 }
