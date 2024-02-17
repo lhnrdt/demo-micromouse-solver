@@ -8,6 +8,7 @@
 #include "UART.h"
 #include "simulation.h"
 #include "switches.h"
+#include "timers.h"
 #include <xc.h>
 
 /**
@@ -16,6 +17,7 @@
 void boot_setup(void)
 {
     PLL_setup();
+    timers_startGlobalTimekeeping();
     IO_setup();
     // DMA_initADC1toDMA();
     DMA_initUARTtoDMA();
