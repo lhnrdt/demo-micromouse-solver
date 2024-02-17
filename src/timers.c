@@ -1,6 +1,7 @@
 #include "timers.h"
 #include "IO.h"
 #include <stddef.h>
+#include <stdlib.h>
 #include <xc.h>
 
 volatile int minutesSinceStart = 0;
@@ -59,6 +60,7 @@ int executeAllCallbacks(TimerCallbackList *list)
     {
         if (list->callbacks[i]()) stopFlag = 1; // If any callback returns 1, the stop flag is set
     }
+    return stopFlag;
 }
 
 /**
@@ -169,7 +171,7 @@ void timers_startGlobalTimekeeping()
     T4CONbits.TCKPS = 0b01;   // 1:8 prescaler (timer increments every 8 instruction cycles = every 0.2us)
     TMR5 = 0x00;              // Clear timer register (msw)
     TMR4 = 0x00;              // Clear timer register (lsw)
-    PR5 = 0x0001000111100001; //  Load 32-bit period value (msw)
+    PR5 = 0b0001000111100001; //  Load 32-bit period value (msw)
     PR4 = 0b1010001100000000; //  Load 32-bit period value (lsw)
 
     IPC7bits.T5IP = 0x01; // Set Timer5 interrupt priority level to 1
@@ -192,7 +194,9 @@ void __attribute__((__interrupt__, auto_psv)) _T5Interrupt(void)
 unsigned long timers_getTimeInUS()
 {
     // the value of the 32-bit timer is incremented every 200ns
-    unsigned long usSinceFullMinute = ((TMR5HLD << 16) | TMR4) / 5;
+    unsigned long msw = TMR5HLD; // store in 32bit variable to make room for shifting
+    unsigned long lsw = TMR4;    // store in 32bit variable to make room for shifting
+    unsigned long usSinceFullMinute = (msw << 16 | lsw) / 5;
 
     // 60e6us per minute
     return minutesSinceStart * 60e6 + usSinceFullMinute;
