@@ -49,10 +49,15 @@ void countDown(int ms)
     __delay_ms(ms / 4);
 }
 
-int timerCallback(void)
+int timerABCallback(void)
 {
-    IO_LED7 = !IO_LED7;
-    UART_printSensorData();
+    UART_TX1String("AB\n");
+    return 0;
+}
+
+int timerCDCallback(void)
+{
+    UART_TX1String("CD\n");
     return 0;
 }
 
@@ -81,18 +86,19 @@ int main()
     IO_LED6 = LEDON;
 
     // wait for the simulator to be ready
-    while (waitForStart) {}
+    // while (waitForStart) {}
 
     simulation_requestEnableAllSensors(1, &UART_TX1);
     simulation_requestEnableTXSensors(1, &UART_TX1);
 
-    countDown(800);
+    // countDown(800);
 
     simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, .1, &UART_TX1);
     simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, .1, &UART_TX1);
 
     timers_initTimerInMS(1, 10);
-    timers_registerTimer1Callback(&timerCallback);
+    timers_registerTimer1Callback(&timerABCallback);
+    timers_registerTimer1Callback(&timerCDCallback);
     timers_startTimer(1);
 
     while (1) {}

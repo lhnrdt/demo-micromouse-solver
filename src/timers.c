@@ -18,14 +18,21 @@ TimerCallbackList timer2Callbacks = {0};
  */
 void initTimerCallbackList(TimerCallbackList *list)
 {
-    // Free the memory if it was already allocated
+        // Free the memory if it was already allocated
     if (list->callbacks != NULL)
     {
         free(list->callbacks);
     }
     list->size = 0;
     list->capacity = 1; // Start with some initial capacity
+
     list->callbacks = malloc(list->capacity * sizeof(TimerCallback));
+
+    if (list->callbacks == NULL)
+    {
+        // Memory allocation failed (not enough space on heap)
+        while (1) {}
+    }
 }
 
 /**
@@ -46,7 +53,8 @@ void ensureCapacity(TimerCallbackList *list)
 void appendTimerCallback(TimerCallbackList *list, TimerCallback callback)
 {
     ensureCapacity(list);
-    list->callbacks[list->size++] = callback;
+    list->callbacks[list->size] = callback;
+    list->size++;
 }
 
 /**
@@ -58,7 +66,8 @@ int executeAllCallbacks(TimerCallbackList *list)
     int stopFlag = 0;
     for (size_t i = 0; i < list->size; i++)
     {
-        if (list->callbacks[i]()) stopFlag = 1; // If any callback returns 1, the stop flag is set
+        TimerCallback callback = list->callbacks[i];
+        stopFlag |= callback();
     }
     return stopFlag;
 }
@@ -247,7 +256,7 @@ void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
     IFS0bits.T2IF = 0; // reset Timer 2 interrupt flag
 
     if (!timer2StopFlag)
-        timer1StopFlag = executeAllCallbacks(&timer2Callbacks);
+        timer2StopFlag = executeAllCallbacks(&timer2Callbacks);
     else
         T2CONbits.TON = 0;
 }
