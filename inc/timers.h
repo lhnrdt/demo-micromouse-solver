@@ -41,6 +41,11 @@
 typedef int (*TimerCallback)(void);
 
 /**
+ * Starts the global timekeeping in us
+ */
+void timers_startGlobalTimekeeping();
+
+/**
  * Initializes Timer 1
  * @param period in ticks
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
