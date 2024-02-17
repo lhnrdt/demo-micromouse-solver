@@ -26,7 +26,7 @@ void CallbackList_init(TimerCallbackList *list)
 /**
  * Ensures that the capacity of the list is sufficient, reallocates the array if necessary
  */
-void dynamicCallbacklist_ensureCapacity(TimerCallbackList *list)
+void Callbacklist_ensureCapacity(TimerCallbackList *list)
 {
     if (list->size == list->capacity)
     {
@@ -38,9 +38,9 @@ void dynamicCallbacklist_ensureCapacity(TimerCallbackList *list)
 /**
  * Appends a callback to the list
  */
-void dynamicCallbacklist_append(TimerCallbackList *list, TimerCallback callback)
+void Callbacklist_append(TimerCallbackList *list, TimerCallback callback)
 {
-    dynamicCallbacklist_ensureCapacity(list);
+    Callbacklist_ensureCapacity(list);
     list->callbacks[list->size] = callback;
     list->size++;
 }
@@ -49,7 +49,7 @@ void dynamicCallbacklist_append(TimerCallbackList *list, TimerCallback callback)
  * Executes all callbacks in the list
  * @return 1 if the stop flag was set by any callback, 0 otherwise
  */
-int dynamicCallbacklist_executeAll(TimerCallbackList *list)
+int Callbacklist_executeAll(TimerCallbackList *list)
 {
     int stopFlag = 0;
     for (size_t i = 0; i < list->size; i++)
@@ -63,7 +63,7 @@ int dynamicCallbacklist_executeAll(TimerCallbackList *list)
 /**
  * Frees the memory of the list
  */
-void dynamicCallbacklist_free(TimerCallbackList *list)
+void Callbacklist_free(TimerCallbackList *list)
 {
     free(list->callbacks);
     list->callbacks = NULL;

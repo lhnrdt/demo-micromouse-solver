@@ -22,7 +22,7 @@ void timers_registerTimer1Callback(TimerCallback callback)
     {
         CallbackList_init(&timer1Callbacks);
     }
-    dynamicCallbacklist_append(&timer1Callbacks, callback);
+    Callbacklist_append(&timer1Callbacks, callback);
 }
 
 void timers_registerTimer2Callback(TimerCallback callback)
@@ -31,17 +31,17 @@ void timers_registerTimer2Callback(TimerCallback callback)
     {
         CallbackList_init(&timer2Callbacks);
     }
-    dynamicCallbacklist_append(&timer2Callbacks, callback);
+    Callbacklist_append(&timer2Callbacks, callback);
 }
 
 void timers_clearTimer1Callbacks()
 {
-    dynamicCallbacklist_free(&timer1Callbacks);
+    Callbacklist_free(&timer1Callbacks);
 }
 
 void timers_clearTimer2Callbacks()
 {
-    dynamicCallbacklist_free(&timer2Callbacks);
+    Callbacklist_free(&timer2Callbacks);
 }
 
 /**
@@ -179,7 +179,7 @@ void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
     IFS0bits.T1IF = 0; // reset Timer 1 interrupt flag
 
     if (!timer1StopFlag)
-        timer1StopFlag = dynamicCallbacklist_executeAll(&timer1Callbacks);
+        timer1StopFlag = Callbacklist_executeAll(&timer1Callbacks);
     else
         T1CONbits.TON = 0;
 }
@@ -189,7 +189,7 @@ void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
     IFS0bits.T2IF = 0; // reset Timer 2 interrupt flag
 
     if (!timer2StopFlag)
-        timer2StopFlag = dynamicCallbacklist_executeAll(&timer2Callbacks);
+        timer2StopFlag = Callbacklist_executeAll(&timer2Callbacks);
     else
         T2CONbits.TON = 0;
 }
