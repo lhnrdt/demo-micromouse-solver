@@ -23,7 +23,6 @@
         <itemPath>inc/hBridge.h</itemPath>
         <itemPath>inc/PID.h</itemPath>
         <itemPath>inc/CallbackList.h</itemPath>
-        <itemPath>src/CallbackList.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -56,6 +55,7 @@
         <itemPath>src/QEI.c</itemPath>
         <itemPath>src/hBridge.c</itemPath>
         <itemPath>src/PID.c</itemPath>
+        <itemPath>src/CallbackList.c</itemPath>
       </logicalFolder>
     </logicalFolder>
   </logicalFolder>
