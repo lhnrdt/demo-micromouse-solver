@@ -8,8 +8,15 @@ PIDController motor1PID; // PID controller for motor 1
 PIDController motor2PID; // PID controller for motor 2
 
 // Initialize the PID controllers
-PID_setup(&motor1PID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
-PID_setup(&motor2PID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
+void motors_init1()
+{
+    PID_init(&motor1PID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
+}
+
+void motors_init2()
+{
+    PID_init(&motor2PID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
+}
 
 /**
  * @brief Resets the integral term for motor 1.

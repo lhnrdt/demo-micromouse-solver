@@ -1,6 +1,7 @@
 #include "PID.h"
 
-void PID_setup(PIDController *pid, float Kp, float Ki, float Kd, float maxOutput, float minOutput){
+void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float maxOutput, float minOutput)
+{
     pid->Kp = Kp;
     pid->Ki = Ki;
     pid->Kd = Kd;
@@ -14,13 +15,15 @@ void PID_setup(PIDController *pid, float Kp, float Ki, float Kd, float maxOutput
     pid->minOutput = minOutput;
 }
 
-float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStampInMicroseconds){
+float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStampInMicroseconds)
+{
     float error = setPoint - currentValue;
 
     float deltaTime = (timeStampInMicroseconds - pid->lastTimeInMicroseconds) / 1000000.0;
     pid->lastTimeInMicroseconds = timeStampInMicroseconds;
 
-    if (deltaTime <= 0){
+    if (deltaTime <= 0)
+    {
         return 0;
     }
 
@@ -29,16 +32,22 @@ float PID_update(PIDController *pid, float setPoint, float currentValue, unsigne
 
     float output = pid->Kp * error + pid->Ki * pid->errorSum + pid->Kd * dError;
 
-    if(output > pid->maxOutput){
+    if (output > pid->maxOutput)
+    {
         output = pid->maxOutput;
-    } else if(output < pid->minOutput){
+    }
+    else if (output < pid->minOutput)
+    {
         output = pid->minOutput;
-    } else {
+    }
+    else
+    {
         pid->errorSum += error * deltaTime;
     }
     return output;
 }
 
-void PID_resetIntegrator(PIDController *pid){
+void PID_resetIntegrator(PIDController *pid)
+{
     pid->errorSum = 0;
 }

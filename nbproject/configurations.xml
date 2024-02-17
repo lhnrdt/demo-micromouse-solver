@@ -22,7 +22,6 @@
         <itemPath>inc/QEI.h</itemPath>
         <itemPath>inc/hBridge.h</itemPath>
         <itemPath>inc/PID.h</itemPath>
-
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -53,8 +52,8 @@
         <itemPath>src/motors.c</itemPath>
         <itemPath>src/simulation.c</itemPath>
         <itemPath>src/QEI.c</itemPath>
-        <itemPath>inc/hBridge.c</itemPath>
-        <itemPath>inc/PID.c</itemPath>
+        <itemPath>src/hBridge.c</itemPath>
+        <itemPath>src/PID.c</itemPath>
       </logicalFolder>
     </logicalFolder>
   </logicalFolder>
@@ -1335,7 +1334,7 @@
         <property key="memories.programmemory.ranges" value="0-157ff"/>
         <property key="poweroptions.powerenable" value="false"/>
         <property key="programmerToGoFilePath"
-                  value="D:/Dokumente/dev/micromouse/debug/default/micromouse-test-enviroment_ptg"/>
+                  value="/home/proto/dev/mplabx-projects/code/micromouse-test-enviroment.X/debug/default/micromouse-test-enviroment_ptg"/>
         <property key="programmerToGoImageName" value="micromouse-test-enviroment_ptg"/>
         <property key="programoptions.donoteraseauxmem" value="false"/>
         <property key="programoptions.eraseb4program" value="true"/>
