@@ -49,18 +49,6 @@ void countDown(int ms)
     __delay_ms(ms / 4);
 }
 
-int timerABCallback(void)
-{
-    UART_TX1String("AB\n");
-    return 0;
-}
-
-int timerCDCallback(void)
-{
-    UART_TX1String("CD\n");
-    return 0;
-}
-
 int driveToWall(void)
 {
 
@@ -96,10 +84,9 @@ int main()
     simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, .1, &UART_TX1);
     simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, .1, &UART_TX1);
 
-    timers_initTimerInMS(1, 10);
-    timers_registerTimer1Callback(&timerABCallback);
-    timers_registerTimer1Callback(&timerCDCallback);
-    timers_startTimer(1);
+    timers_initTimerInMS(1, 100);
+    timers_registerTimer1Callback(&driveToWall);
+    timers_startTimer1();
 
     while (1) {}
 
