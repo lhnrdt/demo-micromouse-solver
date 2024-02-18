@@ -38,7 +38,7 @@ void simulation_setMotorVoltage(uint8_t actuatorId, float voltage, void (*txFunc
     // voltage = maxVoltage * (commandvalue / (2^bitsOfResolution - 1))
     // commandvalue = voltage / maxVoltage * (2^bitsOfResolution - 1))
 
-    int commandValue = voltage / MOTOR1_MAX_V * ((1 << MOTOR1_BITS_OF_RESOLUTION) - 1);
+    int commandValue = voltage / MOTORS_MAX_V * ((1 << MOTORS_BITS_OF_RESOLUTION) - 1);
 
     // split the commandValue into two bytes
     uint8_t commandValueMSB = commandValue & 0xFF;

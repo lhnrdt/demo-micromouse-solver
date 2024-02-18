@@ -28,8 +28,8 @@
 
 // This is a guard condition so that contents of this file are not included
 // more than once.
-#ifndef __TIMERS_H__
-#define __TIMERS_H__
+#ifndef TIMERS_H
+#define TIMERS_H
 
 #include <stddef.h>
 #include <xc.h> // include processor files - each processor file is guarded.
@@ -41,12 +41,37 @@
 typedef int (*TimerCallback)(void);
 
 /**
+ * Registers a callback function for Timer 1
+ */
+void timers_registerTimer1Callback(TimerCallback callback);
+
+/**
+ * Registers a callback function for Timer 2
+ */
+void timers_registerTimer2Callback(TimerCallback callback);
+
+/**
+ * Clears all registered callbacks for Timer 1
+ */
+void timers_clearTimer1Callbacks();
+
+/**
+ * Clears all registered callbacks for Timer 2
+ */
+void timers_clearTimer2Callbacks();
+
+/**
+ * Starts the global timekeeping in us
+ */
+void timers_startGlobalTimekeeping();
+
+/**
  * Initializes Timer 1
  * @param period in ticks
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer1(unsigned int period, int prescaleBits, TimerCallback func);
+void timers_initTimer1(unsigned int period, int prescaleBits);
 
 /**
  * Initializes Timer 2
@@ -54,7 +79,7 @@ void timers_initTimer1(unsigned int period, int prescaleBits, TimerCallback func
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer2(unsigned int period, int prescaleBits, TimerCallback func);
+void timers_initTimer2(unsigned int period, int prescaleBits);
 
 /**
  * Starts Timer
@@ -72,6 +97,11 @@ void timers_stopTimer(size_t timerNumber);
  * @param timeInMS    time in milliseconds
  * @param func        callback function
  */
-void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS, TimerCallback func);
+void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS);
+
+/**
+ * Returns the time in microseconds since the program started
+ **/
+unsigned long timers_getTimeInUS();
 
 #endif /* XC_HEADER_TEMPLATE_H */

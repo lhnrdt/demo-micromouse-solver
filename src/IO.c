@@ -1,5 +1,6 @@
 #include "IO.h"
 #include "PLL.h"
+#include "config.h"
 #include "xc.h"
 #include <libpic30.h>
 

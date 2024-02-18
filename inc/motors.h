@@ -7,12 +7,41 @@
 
 #ifndef MOTORS_H
 #define MOTORS_H
+#include "config.h"
 #include <xc.h>
 
-#define MOTORS_GEAR_RATIO 33
-#define MOTORS_WHEEL_DIAMETER 70
+/**
+ * @brief Initializes the motors.
+ */
+void motors_init1();
+void motors_init2();
 
-#define MOTOR1_BITS_OF_RESOLUTION 10
-#define MOTOR1_MAX_V 6
+/**
+ * @brief Resets the integral term for motor 1.
+ */
+void motors_resetIntegral1();
+
+/**
+ * @brief Resets the integral term for motor 2.
+ */
+void motors_resetIntegral2();
+
+/**
+ * @brief Drives motor 1.
+ *
+ * This function drives motor 1 to the desired RPM. It uses a feed forward control strategy together with a PID controller.
+ *
+ * @param desiredRPM The desired RPM.
+ */
+void motors_driveMotor1(float desiredRPM);
+
+/**
+ * @brief Drives motor 2.
+ *
+ * This function drives motor 2 to the desired RPM. It uses a feed forward control strategy together with a PID controller.
+ *
+ * @param desiredRPM The desired RPM.
+ */
+void motors_driveMotor2(float desiredRPM);
 
 #endif /* MOTORS_H */

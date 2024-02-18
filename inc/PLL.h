@@ -8,15 +8,10 @@
 #ifndef PLL_H
 #define PLL_H
 
-#define SEVEN_MEG_OSC 1 // 1 := 7.3728 Mhz Crystal, 0 := 16Mhz Crystal
-
-// Needs to be defined for __delay_xx(), defined by libpic30.h to work
-#define FCY 26666666UL // FCY in Hz
-
-#if SEVEN_MEG_OSC
-#define PLL_FREQUENCY 7372800UL // 7.3728Mhz
+#if (PLL_FREQUENCY == 7372800UL)
+#define FCY 39099744UL // FCY in Hz (39.99744 MIPS)
 #else
-#define PLL_FREQUENCY 16000000UL // 16Mhz
+#define FCY 40000000UL // FCY in Hz (40 MIPS)
 #endif
 
 void PLL_setup(void);

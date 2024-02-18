@@ -28,14 +28,14 @@
 
 // This is a guard condition so that contents of this file are not included
 // more than once.
-#ifndef __UART_H__
-#define __UART_H__
+#ifndef UART_H
+#define UART_H
 
 #include <stddef.h>
 #include <stdint.h>
 #include <xc.h> // include processor files - each processor file is guarded.
 
-#define BAUD_RATE 57600 // Baud rate for UART1 in bits per second
+#include "config.h"
 
 typedef void (*RXCallback)(unsigned int registerContent);
 extern int UART_completeIntReceived;
@@ -95,4 +95,4 @@ int UART_printDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_UARTwriteB
  */
 void UART_printSensorData(void);
 
-#endif /* __UART_H__ */
+#endif /* UART_H */

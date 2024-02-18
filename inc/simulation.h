@@ -8,29 +8,16 @@
 #ifndef SIMULATION_H
 #define SIMULATION_H
 #include "DMA.h"
+#include "config.h"
 #include <stdint.h>
 
-#define ENABLE_ACK_SENSOR_READING 0
-#define SIM_SIMULATION_ACTUATOR_ID 0
-#define SIM_SENSOR_ACTUATOR_ID 3
-
-#define SIM_MOTORLEFT_ACTUATOR_ID 1
-#define SIM_MOTORRIGHT_ACTUATOR_ID 2
-
-#define ENABLE_ALL_SENSORS 0x02
-#define DISABLE_ALL_SENSORS 0x03
-#define ENABLE_TX 0x01
-#define DISABLE_TX 0x00
-
-#define REQUEST_RESET 0xab
-
-#define SIM_SENSOR_LEFT simulation_getSensorReading(0)
-#define SIM_SENSOR_DIAG_LEFT simulation_getSensorReading(1)
-#define SIM_SENSOR_FRONT simulation_getSensorReading(2)
-#define SIM_SENSOR_DIAG_RIGHT simulation_getSensorReading(3)
-#define SIM_SENSOR_RIGHT simulation_getSensorReading(4)
-#define SIM_ENCODER_LEFT simulation_getSensorReading(5)
-#define SIM_ENCODER_RIGHT simulation_getSensorReading(6)
+#define SIM_SENSOR_LEFT simulation_getSensorReading(0)       // left sensor reading
+#define SIM_SENSOR_DIAG_LEFT simulation_getSensorReading(1)  // left diagonal sensor reading
+#define SIM_SENSOR_FRONT simulation_getSensorReading(2)      // front sensor reading
+#define SIM_SENSOR_DIAG_RIGHT simulation_getSensorReading(3) // right diagonal sensor reading
+#define SIM_SENSOR_RIGHT simulation_getSensorReading(4)      // right sensor reading
+#define SIM_ENCODER_LEFT simulation_getSensorReading(5)      // left encoder reading
+#define SIM_ENCODER_RIGHT simulation_getSensorReading(6)     // right encoder reading
 
 /**
  *
