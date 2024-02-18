@@ -9,7 +9,7 @@
 #define PLL_H
 
 #if (PLL_FREQUENCY == 7372800UL)
-#define FCY 39099744UL // FCY in Hz (39.99744 MIPS)
+#define FCY 39940000UL // FCY in Hz (39.99744 MIPS)
 #else
 #define FCY 40000000UL // FCY in Hz (40 MIPS)
 #endif

@@ -61,6 +61,14 @@ int driveToWall(void)
     return 0;
 }
 
+int toggleLED(void)
+{
+    IO_LED4 = !IO_LED4;
+    IO_LED5 = !IO_LED5;
+    IO_LED6 = !IO_LED6;
+    return 0;
+}
+
 int main()
 {
     boot_setup();
@@ -74,21 +82,22 @@ int main()
     IO_LED6 = LEDON;
 
     // wait for the simulator to be ready
-    // while (waitForStart) {}
+    while (waitForStart) {}
 
     simulation_requestEnableAllSensors(1, &UART_TX1);
     simulation_requestEnableTXSensors(1, &UART_TX1);
 
-    // countDown(800);
+    countDown(1000);
 
     simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, .1, &UART_TX1);
     simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, .1, &UART_TX1);
 
     timers_initTimerInMS(1, 100);
-    timers_registerTimer1Callback(&driveToWall);
+    timers_registerTimer1Callback(&toggleLED);
     timers_startTimer(1);
 
     while (1) {}
 
+    timers_clearTimer1Callbacks();
     return 0;
 }
