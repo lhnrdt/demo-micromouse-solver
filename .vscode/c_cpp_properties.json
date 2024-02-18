@@ -19,14 +19,14 @@
             "name": "xc16-windows",
             "includePath": [
                 "${workspaceFolder}/inc",
-                "D:\\Program Files\\MPLAB\\Compiler\\XC16\\support\\generic\\h",
-                "D:\\Program Files\\MPLAB\\Compiler\\XC16\\support\\dsPIC33F\\h",
-                "D:\\Program Files\\MPLAB\\Compiler\\XC16\\include"
+                "G:/Program Files/Microchip/xc16/v2.10/support/generic/h",
+                "G:/Program Files/Microchip/xc16/v2.10/support/dsPIC33F/h",
+                "G:/Program Files/Microchip/xc16/v2.10/include"
             ],
             "defines": [
                 "__dsPIC33FJ64MC802__"
             ],
-            "compilerPath": "D:/Program Files/MPLAB/Compiler/XC16/bin/xc16-gcc.exe",
+            "compilerPath": "G:/Program Files/Microchip/xc16/v2.10/bin/xc16-gcc.exe",
             "cStandard": "c99",
             "cppStandard": "c++17",
             "intelliSenseMode": "windows-gcc-x64"
