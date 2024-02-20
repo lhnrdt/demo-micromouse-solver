@@ -65,3 +65,7 @@ uint8_t sensors_to_distance_mm_log(unsigned short value12Bit)
 
     return (uint8_t)distance_in_mm;
 }
+
+uint8_t sensors_to_distance_mm(unsigned short value12Bit){
+    return sensors_to_distance_mm_poly5(value12Bit);
+}
