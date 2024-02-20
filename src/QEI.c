@@ -186,7 +186,7 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
  */
 int QEI_updateRPM1(void)
 {
-    long currentPosition = QEI_getAbsolteAngleDegrees1();
+    long currentPosition = ENCODER_LEFT;
     long currentTime = timers_getTimeInUS();
 
     int deltaPosition = currentPosition - lastMeasuredPosition1;
@@ -207,7 +207,7 @@ int QEI_updateRPM1(void)
  **/
 int QEI_updateRPM2(void)
 {
-    long currentPosition = QEI_getAbsolteAngleDegrees2();
+    long currentPosition = ENCODER_RIGHT;
     long currentTime = timers_getTimeInUS();
 
     int deltaPosition = currentPosition - lastMeasuredPosition2;

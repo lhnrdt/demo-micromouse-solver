@@ -10,6 +10,15 @@
 
 #include "config.h"
 
+#if SIM_SIMULATION_MODE == 1
+#define ENCODER_LEFT simulation_getSensorReading(5)      // left encoder reading
+#define ENCODER_RIGHT simulation_getSensorReading(6)     // right encoder readingxs
+#else
+#define ENCODER_LEFT QEI_getAbsolteAngleDegrees1()
+#define ENCODER_RIGHT QEI_getAbsolteAngleDegrees2()
+#endif
+
+
 
 typedef void (*QEICallback)(void); // Typedef for a callback function used in Quadrature Encoder Interface (QEI) module.
 

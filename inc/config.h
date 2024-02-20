@@ -59,6 +59,7 @@
 #define MOTORS_PID_KD 0.0            // PID controller Derivative constant
 
 /*  Simulation defines */
+#define SIM_SIMULATION_MODE 1        // Simulation mode enabled
 #define SIM_SIMULATION_ACTUATOR_ID 0 // The actuator ID for the simulation controller
 #define SIM_MOTORLEFT_ACTUATOR_ID 1  // The actuator ID for the left motor
 #define SIM_MOTORRIGHT_ACTUATOR_ID 2 // The actuator ID for the right motor

@@ -14,14 +14,28 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#if SIM_SIMULATION_MODE
+#define SENSOR_LEFT simulation_getSensorReading(0)       // left sensor reading
+#define SENSOR_DIAG_LEFT simulation_getSensorReading(1)  // left diagonal sensor reading
+#define SENSOR_FRONT simulation_getSensorReading(2)      // front sensor reading
+#define SENSOR_DIAG_RIGHT simulation_getSensorReading(3) // right diagonal sensor reading
+#define SENSOR_RIGHT simulation_getSensorReading(4)      // right sensor reading
+#else
+#define SENSOR_LEFT adcData[0]       // left sensor reading
+#define SENSOR_DIAG_LEFT adcData[1]  // left diagonal sensor reading
+#define SENSOR_FRONT adcData[2]      // front sensor reading
+#define SENSOR_DIAG_RIGHT adcData[3] // right diagonal sensor reading
+#define SENSOR_RIGHT adcData[4]      // right sensor reading
+#endif
+
 typedef struct
 {
     size_t type;
     int data;
 } Sensor;
 
-#define SENSORS_IO1 adcData[0]         // SENSOR IO1 DMA Location
-#define SENSORS_TEST_SENSOR adcData[1] // SENSOR TEST_SENSOR DMA Location
+#
+
 
 /**
  * @brief Pushes a reading to the sensor buffer
