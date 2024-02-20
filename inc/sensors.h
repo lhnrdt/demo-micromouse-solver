@@ -14,28 +14,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#if SIM_SIMULATION_MODE
-#define SENSOR_LEFT simulation_getSensorReading(0)       // left sensor reading
-#define SENSOR_DIAG_LEFT simulation_getSensorReading(1)  // left diagonal sensor reading
-#define SENSOR_FRONT simulation_getSensorReading(2)      // front sensor reading
-#define SENSOR_DIAG_RIGHT simulation_getSensorReading(3) // right diagonal sensor reading
-#define SENSOR_RIGHT simulation_getSensorReading(4)      // right sensor reading
-#else
-#define SENSOR_LEFT adcData[0]       // left sensor reading
-#define SENSOR_DIAG_LEFT adcData[1]  // left diagonal sensor reading
-#define SENSOR_FRONT adcData[2]      // front sensor reading
-#define SENSOR_DIAG_RIGHT adcData[3] // right diagonal sensor reading
-#define SENSOR_RIGHT adcData[4]      // right sensor reading
-#endif
-
 typedef struct
 {
     size_t type;
     int data;
 } Sensor;
-
-#
-
 
 /**
  * @brief Pushes a reading to the sensor buffer
@@ -72,5 +55,27 @@ uint8_t sensors_to_distance_mm_poly5(unsigned short value12Bit);
  * @return The distance in mm
  */
 uint8_t sensors_to_distance_mm_log(unsigned short value12Bit);
+
+/**
+ * @brief Converts the sensor reading to distance in mm
+ * @param value12Bit The sensor reading
+ * @return The distance in mm
+ */
+uint8_t sensors_to_distance_mm(unsigned short value12Bit);
+
+
+#if SIM_SIMULATION_MODE
+#define SENSOR_LEFT sensors_to_distance_mm(simulation_getSensorReading(0))       // left sensor reading
+#define SENSOR_DIAG_LEFT sensors_to_distance_mm(simulation_getSensorReading(1)) // left diagonal sensor reading
+#define SENSOR_FRONT sensors_to_distance_mm(simulation_getSensorReading(2))      // front sensor reading
+#define SENSOR_DIAG_RIGHT sensors_to_distance_mm(simulation_getSensorReading(3)) // right diagonal sensor reading
+#define SENSOR_RIGHT sensors_to_distance_mm(simulation_getSensorReading(4))      // right sensor reading
+#else
+#define SENSOR_LEFT sensors_to_distance_mm(adcData[0])       // left sensor reading
+#define SENSOR_DIAG_LEFT sensors_to_distance_mm(adcData[1])  // left diagonal sensor reading
+#define SENSOR_FRONT sensors_to_distance_mm(adcData[2])      // front sensor reading
+#define SENSOR_DIAG_RIGHT sensors_to_distance_mm(adcData[3]) // right diagonal sensor reading
+#define SENSOR_RIGHT sensors_to_distance_mm(adcData[4])      // right sensor reading
+#endif
 
 #endif /* SENSORS_H */

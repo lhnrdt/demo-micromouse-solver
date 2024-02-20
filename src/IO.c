@@ -4,9 +4,6 @@
 #include "xc.h"
 #include <libpic30.h>
 
-/**
- * Configures the inputs and outputs of the system.
- */
 void IO_setup()
 {
 

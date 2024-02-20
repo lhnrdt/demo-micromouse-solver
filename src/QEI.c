@@ -20,12 +20,6 @@ int lastMeasuredPosition2 = 0;       // Last measured position of motor 2 - used
 unsigned long lastMeasuredTime2 = 0; // Last measured time of motor 2 - used to calculate RPM
 float lastMeasuredRPM2 = 0;          // Last calculated RPM of motor 2
 
-/**
- * @brief Sets up the Quadrature Encoder Interface (QEI).
- *
- * This function initializes the QEI module and configures its settings.
- * It should be called before using any QEI-related functionality.
- */
 void QEI_setup(void)
 {
     // QEI1 Control bits
@@ -63,84 +57,42 @@ void QEI_setup(void)
     MAX2CNT = SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
 }
 
-/**
- * Registers a callback function for QEI1.
- *
- * @param callback The callback function to be registered.
- */
 void QEI_registerQEI1Callback(QEICallback callback)
 {
     IEC3bits.QEI1IE = 1; // Enable QEI1 interrupt
     QEI1Callback = callback;
 }
 
-/**
- * Registers a callback function for QEI2.
- *
- * @param callback The callback function to be registered.
- */
 void QEI_registerQEI2Callback(QEICallback callback)
 {
     IEC4bits.QEI2IE = 1; // Enable QEI2 interrupt
     QEI2Callback = callback;
 }
 
-/**
- * @brief Removes the specified callback function from the QEI1 module.
- *
- * This function removes the specified callback function from the QEI1 module.
- *
- * @param callback The callback function to be removed.
- */
 void QEI_removeQEI1Callback(QEICallback callback)
 {
     IEC3bits.QEI1IE = 0; // Disable QEI1 interrupt
     QEI1Callback = NULL;
 }
 
-/**
- * @brief Removes the specified callback function from the QEI2 module.
- *
- * This function removes the specified callback function from the QEI2 module.
- *
- * @param callback The callback function to be removed.
- */
 void QEI_removeQEI2Callback(QEICallback callback)
 {
     IEC4bits.QEI2IE = 0; // Disable QEI2 interrupt
     QEI2Callback = NULL;
 }
 
-/**
- * @brief Get the absolute angle in degrees for QEI1.
- *
- * @return The absolute angle in degrees.
- */
 long QEI_getAbsolteAngleDegrees1(void)
 {
     float fracRotation = (float)POS1CNT / MAX1CNT;
     return fullRotations1 * 360 + fracRotation * 360;
 }
 
-/**
- * @brief Get the absolute angle in degrees.
- *
- * This function returns the absolute angle in degrees.
- *
- * @return The absolute angle in degrees.
- */
 long QEI_getAbsolteAngleDegrees2(void)
 {
     float fracRotation = (float)POS2CNT / MAX2CNT;
     return fullRotations2 * 360 + fracRotation * 360;
 }
 
-/**
- * @brief Interrupt service routine for QEI1 interrupt.
- *
- * This function is called when the QEI1 interrupt occurs. It is an interrupt service routine (ISR)
- * that handles the interrupt and performs the necessary actions.
- */
 void __attribute__((interrupt, no_auto_psv)) _QEI1Interrupt(void)
 {
 
@@ -157,12 +109,6 @@ void __attribute__((interrupt, no_auto_psv)) _QEI1Interrupt(void)
     }
 }
 
-/**
- * @brief Interrupt service routine for QEI2 interrupt.
- *
- * This function is called when the QEI2 interrupt occurs. It is an interrupt service routine (ISR)
- * that handles the interrupt and performs the necessary actions.
- */
 void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
 {
 
@@ -179,11 +125,6 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
     }
 }
 
-/**
- * @brief Updates the RPM (Rotations Per Minute) for QEI1. This function should be called periodically to update the RPM value.
- *
- * @return 0 for timer repeat
- */
 int QEI_updateRPM1(void)
 {
     long currentPosition = ENCODER_LEFT;
@@ -200,11 +141,6 @@ int QEI_updateRPM1(void)
     return 0;
 }
 
-/**
- * @brief Updates the RPM (Rotations Per Minute) for QEI2. This function should be called periodically to update the RPM value.
- *
- * @return 0 for timer repeat
- **/
 int QEI_updateRPM2(void)
 {
     long currentPosition = ENCODER_RIGHT;
@@ -221,21 +157,11 @@ int QEI_updateRPM2(void)
     return 0;
 }
 
-/**
- * @brief Get the RPM (Rotations Per Minute) for QEI1.
- *
- * @return The RPM value.
- */
 float QEI_getRPMMotor1(void)
 {
     return lastMeasuredRPM1;
 }
 
-/**
- * @brief Get the RPM (Rotations Per Minute) for QEI2.
- *
- * @return The RPM value.
- */
 float QEI_getRPMMotor2(void)
 {
     return lastMeasuredRPM2;
