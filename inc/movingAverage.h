@@ -1,16 +1,19 @@
 #ifndef MOVING_AVERAGE_H
 #define MOVING_AVERAGE_H
+#include <stdint.h>
 
 typedef struct {
-    int *data;
+    uint8_t *data;
     int windowSize;
     int index;
-    int sum;
+    uint16_t sum;
+    float average;
+
 } MovingAverage;
 
 void movingAverage_init(MovingAverage *ma, int windowSize);
 
-int movingAverage_next(MovingAverage *ma, int value);
+void movingAverage_update(MovingAverage *ma, uint8_t value);
 
 
 #endif // MOVING_AVERAGE_H
