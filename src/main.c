@@ -52,7 +52,7 @@ void countDown(int ms)
 int driveToWall(void)
 {
 
-    if (SIM_SENSOR_FRONT > 4000)
+    if (SENSOR_FRONT > 4000)
     {
         simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, 0, &UART_TX1);
         simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, 0, &UART_TX1);
