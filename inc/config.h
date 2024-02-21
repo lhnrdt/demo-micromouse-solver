@@ -27,6 +27,7 @@
 /* Sensor defines */
 #define SENSORS_N 7            // Number of sensors on the micromouse
 #define SENSORS_ENCODER_PPR 16 // Motor Encoder pulses per revolution (not accounting for gear ratio) [pulses/rev]
+#define SENSORS_FILTER_WINDOW_SIZE 5  // Window size for the moving average filter
 
 /* H-Bridge defines */
 #define HB_MOTOR_VOLTAGE 9        // Supply voltage for the Motors going through the H-Bridge [V]
@@ -57,6 +58,14 @@
 #define MOTORS_PID_KP 0.5            // PID controller Gain constant
 #define MOTORS_PID_KI 0.0            // PID controller Integral constant
 #define MOTORS_PID_KD 0.0            // PID controller Derivative constant
+
+/* Design Parameters*/
+#define ROBOT_SENSOR_CENTER_OFFSET_SIDE = 45 // Distance from the side sensors to the center of the robot [mm]
+#define ROBOT_SENSOR_TRIANGLE_OFFSET_SIDE = 34.5 // Distane from the side sensors to the intersection of the diagonal sensors [mm]
+#define ROBOT_SENSOR_TRIANGLE_OFFSET_DIAG = 35.95 // Distane from the diagonal sensors to the intersection of the side sensors [mm]
+#define ROBOT_SENSOR_TRIANGLE_ANGLE = 45 * M_PI / 180 // Angle between the side sensors and the diagonal sensors [rad]
+#define ROBOT_WHEEL_DIAMETER = 35 // Diameter of the wheels [mm]
+#define ROBOT_WHEEL_SPACING = 94 // Distance between the wheels [mm]
 
 /*  Simulation defines */
 #define SIM_SIMULATION_MODE 1        // Simulation mode enabled
