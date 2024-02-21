@@ -12,11 +12,11 @@ QEICallback QEI2Callback = NULL;
 int fullRotations1 = 0; // Full rotations of motor 1
 int fullRotations2 = 0; // Full rotations of motor 2
 
-int lastMeasuredPosition1 = 0;       // Last measured position of motor 1 - used to calculate RPM
+long lastMeasuredPosition1 = 0;       // Last measured position of motor 1 - used to calculate RPM
 unsigned long lastMeasuredTime1 = 0; // Last measured time of motor 1 - used to calculate RPM
 float lastMeasuredRPM1 = 0;          // Last calculated RPM of motor 1
 
-int lastMeasuredPosition2 = 0;       // Last measured position of motor 2 - used to calculate RPM
+long lastMeasuredPosition2 = 0;       // Last measured position of motor 2 - used to calculate RPM
 unsigned long lastMeasuredTime2 = 0; // Last measured time of motor 2 - used to calculate RPM
 float lastMeasuredRPM2 = 0;          // Last calculated RPM of motor 2
 
@@ -128,10 +128,10 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
 int QEI_updateRPM1(void)
 {
     long currentPosition = ENCODER_LEFT;
-    long currentTime = timers_getTimeInUS();
+    unsigned long currentTime = timers_getTimeInUS();
 
     int deltaPosition = currentPosition - lastMeasuredPosition1;
-    int deltaTime = currentTime - lastMeasuredTime1;
+    unsigned int deltaTime = currentTime - lastMeasuredTime1;
 
     lastMeasuredPosition1 = currentPosition;
     lastMeasuredTime1 = currentTime;
@@ -144,10 +144,10 @@ int QEI_updateRPM1(void)
 int QEI_updateRPM2(void)
 {
     long currentPosition = ENCODER_RIGHT;
-    long currentTime = timers_getTimeInUS();
+    unsigned long currentTime = timers_getTimeInUS();
 
     int deltaPosition = currentPosition - lastMeasuredPosition2;
-    int deltaTime = currentTime - lastMeasuredTime2;
+    unsigned int deltaTime = currentTime - lastMeasuredTime2;
 
     lastMeasuredPosition2 = currentPosition;
     lastMeasuredTime2 = currentTime;
