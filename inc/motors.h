@@ -7,8 +7,6 @@
 
 #ifndef MOTORS_H
 #define MOTORS_H
-#include "config.h"
-#include <xc.h>
 
 /**
  * @brief Initializes the motors.
@@ -25,6 +23,11 @@ void motors_resetIntegralLeft();
  * @brief Resets the integral term for the right motor.
  */
 void motors_resetIntegralRight();
+
+/**
+ * @brief Stops the motors.
+ */
+void motors_stop();
 
 /**
  * @brief Drives the left motor.

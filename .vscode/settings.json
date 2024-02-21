@@ -29,6 +29,7 @@
         "qei.h": "c",
         "callbackList.h": "c",
         "stdlib.h": "c",
-        "config.h": "c"
+        "config.h": "c",
+        "pid.h": "c"
     },
 }

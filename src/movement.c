@@ -6,13 +6,19 @@
 #include "math.h"
 #include "config.h"
 #include "motors.h"
+#include "QEI.h"
 
 float COSINE_ANGLE = cos(ROBOT_SENSOR_TRIANGLE_ANGLE); // Cosine of Angle between the side sensors and the diagonal sensors
 float SINE_ANLGE = sin(ROBOT_SENSOR_TRIANGLE_ANGLE); // Sine of Angle between the side sensors and the diagonal sensors
 float SPEED_TO_RPM_FACTOR = 60 * 1000 / (M_PI * ROBOT_WHEEL_DIAMETER); // Conversion factor from speed in meter per second to RPM
 
+float DELTA_ANGLE_90_DEGREE_TURN = ((ROBOT_WHEEL_SPACING * M_PI / 4) / ROBOT_WHEEL_DIAMETER) * 360; // Wheel turn angle required for a 90 degree turn (in degrees)
+
 PIDController angleController;
 PIDController offsetController;
+
+PIDController rotationControllerLeft;
+PIDController rotationControllerRight;
 
 /**
  * @brief Calculates the angle of the robot using the side and diagonal sensors
@@ -69,8 +75,11 @@ float clampCorrection(float correctionRPM, float desiredRPM)
 
 void movement_init()
 {
-    angleController = pid_init(AngleController, 0.1, 0.0, 0.1, 0.1, 0.1);
-    offsetController = pid_init(OffsetController, 0.1, 0.0, 0.1, 0.1, 0.1);
+    angleController = PID_init(AngleController, 0.1, 0.0, 0.1, 0.1, 0.1);
+    offsetController = PID_init(OffsetController, 0.1, 0.0, 0.1, 0.1, 0.1);
+
+    rotationControllerLeft = PID_init(RotationController, 0.1, 0.0, 0.1, 0.1, 0.1);
+    rotationControllerRight = PID_init(RotationController, 0.1, 0.0, 0.1, 0.1, 0.1);
 }
 
 void movement_forward(float desiredSpeed)
@@ -117,8 +126,34 @@ void movement_forward(float desiredSpeed)
     motors_driveMotorRight(desiredRPM - clampedCorrectionRPM);
 }
 
-bool movement_left()
+bool movement_leftTurn()
 {
+    static bool goalReached = true;
+    static long goalAngleLeft = 0;
+    static long goalAngleRight = 0;
+
+    if (goalReached)
+    {
+        goalReached = false;
+        goalAngleLeft = ENCODER_LEFT - DELTA_ANGLE_90_DEGREE_TURN;
+        goalAngleRight = ENCODER_RIGHT + DELTA_ANGLE_90_DEGREE_TURN;
+    }
+
+    if (ENCODER_LEFT <= goalAngleLeft && ENCODER_RIGHT >= goalAngleRight)
+    {
+        goalReached = true;
+        motors_stop();
+    }
+    else
+    {
+        float desiredRPMLeft = PID_update(rotationControllerLeft, goalAngleLeft, ENCODER_LEFT, timers_getTimeInUS());
+        float desiredRPMRight = PID_update(rotationControllerRight, goalAngleRight, ENCODER_RIGHT, timers_getTimeInUS());
+
+        motors_driveMotorLeft(desiredRPMLeft);
+        motors_driveMotorRight(desiredRPMRight);
+    }
+
+    return goalReached;
 
 }
 
@@ -126,12 +161,62 @@ bool movement_left()
  * Performs a 90 degree right turn
  * TODO: implement
  */
-bool movement_right()
+bool movement_rightTurn()
 {
+    static bool goalReached = true;
+    static long goalAngleLeft = 0;
+    static long goalAngleRight = 0;
 
+    if (goalReached)
+    {
+        goalReached = false;
+        goalAngleLeft = ENCODER_LEFT + DELTA_ANGLE_90_DEGREE_TURN;
+        goalAngleRight = ENCODER_RIGHT - DELTA_ANGLE_90_DEGREE_TURN;
+    }
+
+    if (ENCODER_LEFT >= goalAngleLeft && ENCODER_RIGHT <= goalAngleRight)
+    {
+        goalReached = true;
+        motors_stop();
+    }
+    else
+    {
+        float desiredRPMLeft = PID_update(rotationControllerLeft, goalAngleLeft, ENCODER_LEFT, timers_getTimeInUS());
+        float desiredRPMRight = PID_update(rotationControllerRight, goalAngleRight, ENCODER_RIGHT, timers_getTimeInUS());
+
+        motors_driveMotorLeft(desiredRPMLeft);
+        motors_driveMotorRight(desiredRPMRight);
+    }
+
+    return goalReached;
 }
 
-bool movement_180()
+bool movement_backTurn()
 {
+    static bool goalReached = true;
+    static long goalAngleLeft = 0;
+    static long goalAngleRight = 0;
 
+    if (goalReached)
+    {
+        goalReached = false;
+        goalAngleLeft = ENCODER_LEFT - 2 * DELTA_ANGLE_90_DEGREE_TURN;
+        goalAngleRight = ENCODER_RIGHT + 2 * DELTA_ANGLE_90_DEGREE_TURN;
+    }
+
+    if (ENCODER_LEFT <= goalAngleLeft && ENCODER_RIGHT >= goalAngleRight)
+    {
+        goalReached = true;
+        motors_stop();
+    }
+    else
+    {
+        float desiredRPMLeft = PID_update(rotationControllerLeft, goalAngleLeft, ENCODER_LEFT, timers_getTimeInUS());
+        float desiredRPMRight = PID_update(rotationControllerRight, goalAngleRight, ENCODER_RIGHT, timers_getTimeInUS());
+
+        motors_driveMotorLeft(desiredRPMLeft);
+        motors_driveMotorRight(desiredRPMRight);
+    }
+
+    return goalReached;
 }

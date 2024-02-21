@@ -8,9 +8,6 @@
 #ifndef MOVEMENT_H
 #define MOVEMENT_H
 
-#include "motors.h"
-#include "sensors.h"
-
 /**
  * Moves Robot Forward
  * @param speed in m/s
@@ -19,28 +16,21 @@
 void movement_forward(float speed);
 
 /**
- * Moves Robot Backwards
- * @param speed in m/s
- * TODO: implement
- */
-void movement_backward(float speed);
-
-/**
  * Performs a 90 degree left turn
  * TODO: implement
  */
-void movement_left();
+void movement_leftTurn();
 
 /**
  * Performs a 90 degree right turn
  * TODO: implement
  */
-void movement_right();
+void movement_rightTurn();
 
 /**
  * Performs a 180 degree turn
  * TODO: implement
  */
-void movement_180();
+void movement_backTurn();
 
 #endif /* MOVEMENT_H */

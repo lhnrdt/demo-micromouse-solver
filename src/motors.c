@@ -1,7 +1,9 @@
+#include "xc.h"
 #include "motors.h"
 #include "PID.h"
 #include "QEI.h"
 #include "timers.h"
+
 
 #if SIM_SIMULATION_MODE
 #include "simulation.h"
@@ -40,6 +42,12 @@ void motors_resetIntegralRight()
 float RPMToVoltage(float rpm)
 {
     return rpm / MOTORS_MAX_RPM * MOTORS_MAX_V;
+}
+
+void motors_stop()
+{
+    SET_MOTOR_LEFT(0);
+    SET_MOTOR_RIGHT(0);
 }
 
 void motors_driveMotorLeft(float desiredRPM)
