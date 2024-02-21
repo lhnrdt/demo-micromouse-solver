@@ -27,12 +27,12 @@ void motors_init()
 
 void motors_resetIntegralLeft()
 {
-    PID_resetIntegrator(&motor1PID);
+    PID_resetIntegrator(&motorLeftPID);
 }
 
 void motors_resetIntegralRight()
 {
-    PID_resetIntegrator(&motor2PID);
+    PID_resetIntegrator(&motorRightPID);
 }
 
 float RPMToVoltage(float rpm)

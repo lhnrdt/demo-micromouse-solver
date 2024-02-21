@@ -130,8 +130,8 @@ int QEI_updateRPMLeft(void)
     long currentPosition = ENCODER_LEFT;
     unsigned long currentTime = timers_getTimeInUS();
 
-    int deltaPosition = currentPosition - lastMeasuredPosition1;
-    unsigned int deltaTime = currentTime - lastMeasuredTime1;
+    int deltaPosition = currentPosition - lastMeasuredPositionLeft;
+    unsigned int deltaTime = currentTime - lastMeasuredTimeLeft;
 
     lastMeasuredPositionLeft = currentPosition;
     lastMeasuredTimeLeft = currentTime;
@@ -146,8 +146,8 @@ int QEI_updateRPMRight(void)
     long currentPosition = ENCODER_RIGHT;
     unsigned long currentTime = timers_getTimeInUS();
 
-    int deltaPosition = currentPosition - lastMeasuredPosition2;
-    unsigned int deltaTime = currentTime - lastMeasuredTime2;
+    int deltaPosition = currentPosition - lastMeasuredPositionRight;
+    unsigned int deltaTime = currentTime - lastMeasuredTimeRight;
 
     lastMeasuredPositionRight = currentPosition;
     lastMeasuredTimeRight = currentTime;
