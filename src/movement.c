@@ -9,7 +9,7 @@
 
 float COSINE_ANGLE = cos(ROBOT_SENSOR_TRIANGLE_ANGLE); // Cosine of Angle between the side sensors and the diagonal sensors
 float SINE_ANLGE = sin(ROBOT_SENSOR_TRIANGLE_ANGLE); // Sine of Angle between the side sensors and the diagonal sensors
-float SPEED_TO_RPM_FACTOR = 60 / (M_PI * ROBOT_WHEEL_DIAMETER * 1000); // Conversion factor from speed to RPM
+float SPEED_TO_RPM_FACTOR = 60 * 1000 / (M_PI * ROBOT_WHEEL_DIAMETER); // Conversion factor from speed in meter per second to RPM
 
 PIDController angleController;
 PIDController offsetController;
