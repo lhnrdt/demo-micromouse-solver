@@ -13,7 +13,7 @@ typedef struct
     float errorSum; // Sum of errors
 
     float lastError;                      // Last error
-    unsigned long lastTimeInMicroseconds; // Last time in microseconds
+    unsigned long lastTime;               // Last time in microseconds
 
     float maxOutput; // Max output
     float minOutput; // Min output
@@ -36,10 +36,10 @@ void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float maxOutput,
  * @param pid PID controller
  * @param setPoint Set point
  * @param currentValue Current value
- * @param timeStampInMicroseconds Time stamp in microseconds
+ * @param timeStamp Time stamp in microseconds
  * @return The output
  */
-float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStampInMicroseconds);
+float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStamp);
 
 /**
  * Resets the integrator
