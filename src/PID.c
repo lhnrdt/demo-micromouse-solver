@@ -20,7 +20,7 @@ float PID_update(PIDController *pid, float setPoint, float currentValue, unsigne
     float error = setPoint - currentValue;
 
     float deltaTime = (timeStamp - pid->lastTime) / 1000000.0;
-    pid->lastTimeInMicroseconds = timeStamp;
+    pid->lastTime = timeStamp;
 
     if (deltaTime <= 0)
     {
