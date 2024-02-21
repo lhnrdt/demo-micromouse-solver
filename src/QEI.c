@@ -9,16 +9,16 @@
 QEICallback QEI1Callback = NULL;
 QEICallback QEI2Callback = NULL;
 
-int fullRotations1 = 0; // Full rotations of motor 1
-int fullRotations2 = 0; // Full rotations of motor 2
+int fullRotationsLeft = 0; // Full rotations of motor 1
+int fullRotationsRight = 0; // Full rotations of motor 2
 
-long lastMeasuredPosition1 = 0;       // Last measured position of motor 1 - used to calculate RPM
-unsigned long lastMeasuredTime1 = 0; // Last measured time of motor 1 - used to calculate RPM
-float lastMeasuredRPM1 = 0;          // Last calculated RPM of motor 1
+long lastMeasuredPositionLeft = 0;       // Last measured position of motor 1 - used to calculate RPM
+unsigned long lastMeasuredTimeLeft = 0; // Last measured time of motor 1 - used to calculate RPM
+float lastMeasuredRPMLeft = 0;          // Last calculated RPM of motor 1
 
-long lastMeasuredPosition2 = 0;       // Last measured position of motor 2 - used to calculate RPM
-unsigned long lastMeasuredTime2 = 0; // Last measured time of motor 2 - used to calculate RPM
-float lastMeasuredRPM2 = 0;          // Last calculated RPM of motor 2
+long lastMeasuredPositionRight = 0;       // Last measured position of motor 2 - used to calculate RPM
+unsigned long lastMeasuredTimeRight = 0; // Last measured time of motor 2 - used to calculate RPM
+float lastMeasuredRPMRight = 0;          // Last calculated RPM of motor 2
 
 void QEI_setup(void)
 {
@@ -81,25 +81,25 @@ void QEI_removeQEI2Callback(QEICallback callback)
     QEI2Callback = NULL;
 }
 
-long QEI_getAbsolteAngleDegrees1(void)
+long QEI_getAbsolteAngleDegreesLeft(void)
 {
     float fracRotation = (float)POS1CNT / MAX1CNT;
-    return fullRotations1 * 360 + fracRotation * 360;
+    return fullRotationsLeft * 360 + fracRotation * 360;
 }
 
-long QEI_getAbsolteAngleDegrees2(void)
+long QEI_getAbsolteAngleDegreesRight(void)
 {
     float fracRotation = (float)POS2CNT / MAX2CNT;
-    return fullRotations2 * 360 + fracRotation * 360;
+    return fullRotationsRight * 360 + fracRotation * 360;
 }
 
 void __attribute__((interrupt, no_auto_psv)) _QEI1Interrupt(void)
 {
 
     if (POS1CNT < MAX1CNT / 2)
-        fullRotations1++;
+        fullRotationsLeft++;
     else
-        fullRotations1--;
+        fullRotationsLeft--;
 
     IFS3bits.QEI1IF = 0; // Clear QEI1 interrupt flag
 
@@ -113,9 +113,9 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
 {
 
     if (POS2CNT < MAX2CNT / 2)
-        fullRotations2++;
+        fullRotationsRight++;
     else
-        fullRotations2--;
+        fullRotationsRight--;
 
     IFS4bits.QEI2IF = 0; // Clear QEI2 interrupt flag
 
@@ -125,7 +125,7 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
     }
 }
 
-int QEI_updateRPM1(void)
+int QEI_updateRPMLeft(void)
 {
     long currentPosition = ENCODER_LEFT;
     unsigned long currentTime = timers_getTimeInUS();
@@ -133,15 +133,15 @@ int QEI_updateRPM1(void)
     int deltaPosition = currentPosition - lastMeasuredPosition1;
     unsigned int deltaTime = currentTime - lastMeasuredTime1;
 
-    lastMeasuredPosition1 = currentPosition;
-    lastMeasuredTime1 = currentTime;
+    lastMeasuredPositionLeft = currentPosition;
+    lastMeasuredTimeLeft = currentTime;
 
-    lastMeasuredRPM1 = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
+    lastMeasuredRPMLeft = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
 
     return 0;
 }
 
-int QEI_updateRPM2(void)
+int QEI_updateRPMRight(void)
 {
     long currentPosition = ENCODER_RIGHT;
     unsigned long currentTime = timers_getTimeInUS();
@@ -149,20 +149,20 @@ int QEI_updateRPM2(void)
     int deltaPosition = currentPosition - lastMeasuredPosition2;
     unsigned int deltaTime = currentTime - lastMeasuredTime2;
 
-    lastMeasuredPosition2 = currentPosition;
-    lastMeasuredTime2 = currentTime;
+    lastMeasuredPositionRight = currentPosition;
+    lastMeasuredTimeRight = currentTime;
 
-    lastMeasuredRPM2 = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
+    lastMeasuredRPMRight = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
 
     return 0;
 }
 
-float QEI_getRPMMotor1(void)
+float QEI_getRPMLeft(void)
 {
-    return lastMeasuredRPM1;
+    return lastMeasuredRPMLeft;
 }
 
-float QEI_getRPMMotor2(void)
+float QEI_getRPMRight(void)
 {
-    return lastMeasuredRPM2;
+    return lastMeasuredRPMRight;
 }

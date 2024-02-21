@@ -16,17 +16,13 @@
 #define SET_MOTOR_RIGHT(voltage) hBridge_setMotor2(voltage);
 #endif
 
-PIDController motor1PID; // PID controller for motor 1
-PIDController motor2PID; // PID controller for motor 2
+PIDController motorLeftPID; // PID controller for motor 1
+PIDController motorRightPID; // PID controller for motor 2
 
-void motors_initLeft()
+void motors_init()
 {
-    PID_init(&motor1PID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
-}
-
-void motors_initRight()
-{
-    PID_init(&motor2PID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
+    PID_init(&motorLeftPID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
+    PID_init(&motorRightPID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
 }
 
 void motors_resetIntegralLeft()
@@ -50,18 +46,18 @@ void motors_stop()
     SET_MOTOR_RIGHT(0);
 }
 
-void motors_driveMotorLeft(float desiredRPM)
+void motors_driveLeft(float desiredRPM)
 {
-    float currentRPM = QEI_getRPMMotor1();
+    float currentRPM = QEI_getRPMLeft();
     unsigned long timeStamp = timers_getTimeInUS();
-    float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motor1PID, desiredRPM, currentRPM, timeStamp);
+    float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motorLeftPID, desiredRPM, currentRPM, timeStamp);
     SET_MOTOR_LEFT(controlVoltage);
 }
 
-void motors_driveMotorRight(float desiredRPM)
+void motors_driveRight(float desiredRPM)
 {
-    float currentRPM = QEI_getRPMMotor2();
+    float currentRPM = QEI_getRPMRight();
     unsigned long timeStamp = timers_getTimeInUS();
-    float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motor2PID, desiredRPM, currentRPM, timeStamp);
+    float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motorRightPID, desiredRPM, currentRPM, timeStamp);
     SET_MOTOR_RIGHT(controlVoltage);
 }

@@ -8,8 +8,6 @@
 #include "motors.h"
 #include "QEI.h"
 
-float COSINE_ANGLE = cos(ROBOT_SENSOR_TRIANGLE_ANGLE); // Cosine of Angle between the side sensors and the diagonal sensors
-float SINE_ANLGE = sin(ROBOT_SENSOR_TRIANGLE_ANGLE); // Sine of Angle between the side sensors and the diagonal sensors
 float SPEED_TO_RPM_FACTOR = 60 * 1000 / (M_PI * ROBOT_WHEEL_DIAMETER); // Conversion factor from speed in meter per second to RPM
 
 float DELTA_ANGLE_90_DEGREE_TURN = ((ROBOT_WHEEL_SPACING * M_PI / 4) / ROBOT_WHEEL_DIAMETER) * 360; // Wheel turn angle required for a 90 degree turn (in degrees)
@@ -26,20 +24,25 @@ PIDController rotationControllerRight;
  * @param diagonalSensor The reading of the diagonal sensor
  * @return The angle of the robot
  */
-float calculateAngle(int16_t sideSensor, int16_t diagonalSensor)
+float calculateAngleError(int16_t sideSensor, int16_t diagonalSensor)
 {
+    // Sine of Angle between the side sensors and the diagonal sensors
+    static float COSINE_ANGLE = cos(ROBOT_SENSOR_TRIANGLE_ANGLE); 
+    // Sine of Angle between the side sensors and the diagonal sensors
+    static float SINE_ANGLE = sin(ROBOT_SENSOR_TRIANGLE_ANGLE); 
+
     // Calculate the sides of the triangle using the offsets
     float a = sideSensor + ROBOT_SENSOR_TRIANGLE_OFFSET_SIDE;
     float b = diagonalSensor + ROBOT_SENSOR_TRIANGLE_OFFSET_DIAG;
-    
+
     // Calculate the opposite side of the triangle using the law of cosines
     float c = sqrt(pow(a, 2) + pow(b, 2) - 2 * a * b * COSINE_ANGLE);
 
     // Calculate the angle using the law of sines
-    float angle = asin(a * SINE_ANLGE / c);
+    float angleError = asin(a * SINE_ANGLE / c);
     // Calculate the angle error
-    angle -= M_PI / 4;
-    return angle;
+    angleError -= M_PI / 4;
+    return angleError;
 }
 
 /**
@@ -92,13 +95,13 @@ void movement_forward(float desiredSpeed)
     }
     
     // Calculate the angle error unsing the left sensors
-    float angleErrorLeft = calculateAngle(SENSOR_LEFT, SENSOR_DIAG_LEFT);
+    float angleErrorLeft = calculateAngleError(SENSOR_LEFT, SENSOR_DIAG_LEFT);
 
     // Calculate the offset using the left sensors
     float offsetLeft = calculateOffset(SENSOR_LEFT, angleErrorLeft);
 
     // Calculate the angle error unsing the right sensors
-    float angleErrorRight = calculateAngle(SENSOR_RIGHT, SENSOR_DIAG_RIGHT);
+    float angleErrorRight = calculateAngleError(SENSOR_RIGHT, SENSOR_DIAG_RIGHT);
 
     // Calculate the offset using the right sensors
     float offsetRight = calculateOffset(SENSOR_RIGHT, angleErrorRight);
@@ -122,8 +125,8 @@ void movement_forward(float desiredSpeed)
     float clampedCorrectionRPM = clampCorrection(correctionRPM, desiredRPM);
 
     // Drive the motors
-    motors_driveMotorLeft(desiredRPM + clampedCorrectionRPM);
-    motors_driveMotorRight(desiredRPM - clampedCorrectionRPM);
+    motors_driveLeft(desiredRPM + clampedCorrectionRPM);
+    motors_driveRight(desiredRPM - clampedCorrectionRPM);
 }
 
 bool movement_leftTurn()
@@ -149,18 +152,14 @@ bool movement_leftTurn()
         float desiredRPMLeft = PID_update(rotationControllerLeft, goalAngleLeft, ENCODER_LEFT, timers_getTimeInUS());
         float desiredRPMRight = PID_update(rotationControllerRight, goalAngleRight, ENCODER_RIGHT, timers_getTimeInUS());
 
-        motors_driveMotorLeft(desiredRPMLeft);
-        motors_driveMotorRight(desiredRPMRight);
+        motors_driveLeft(desiredRPMLeft);
+        motors_driveRight(desiredRPMRight);
     }
 
     return goalReached;
 
 }
 
-/**
- * Performs a 90 degree right turn
- * TODO: implement
- */
 bool movement_rightTurn()
 {
     static bool goalReached = true;
@@ -184,8 +183,8 @@ bool movement_rightTurn()
         float desiredRPMLeft = PID_update(rotationControllerLeft, goalAngleLeft, ENCODER_LEFT, timers_getTimeInUS());
         float desiredRPMRight = PID_update(rotationControllerRight, goalAngleRight, ENCODER_RIGHT, timers_getTimeInUS());
 
-        motors_driveMotorLeft(desiredRPMLeft);
-        motors_driveMotorRight(desiredRPMRight);
+        motors_driveLeft(desiredRPMLeft);
+        motors_driveRight(desiredRPMRight);
     }
 
     return goalReached;
@@ -214,8 +213,8 @@ bool movement_backTurn()
         float desiredRPMLeft = PID_update(rotationControllerLeft, goalAngleLeft, ENCODER_LEFT, timers_getTimeInUS());
         float desiredRPMRight = PID_update(rotationControllerRight, goalAngleRight, ENCODER_RIGHT, timers_getTimeInUS());
 
-        motors_driveMotorLeft(desiredRPMLeft);
-        motors_driveMotorRight(desiredRPMRight);
+        motors_driveLeft(desiredRPMLeft);
+        motors_driveRight(desiredRPMRight);
     }
 
     return goalReached;

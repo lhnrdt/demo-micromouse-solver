@@ -11,26 +11,22 @@
 /**
  * Moves Robot Forward
  * @param speed in m/s
- * TODO: implement
  */
 void movement_forward(float speed);
 
 /**
  * Performs a 90 degree left turn
- * TODO: implement
  */
-void movement_leftTurn();
+bool movement_leftTurn();
 
 /**
  * Performs a 90 degree right turn
- * TODO: implement
  */
-void movement_rightTurn();
+bool movement_rightTurn();
 
 /**
  * Performs a 180 degree turn
- * TODO: implement
  */
-void movement_backTurn();
+bool movement_backTurn();
 
 #endif /* MOVEMENT_H */

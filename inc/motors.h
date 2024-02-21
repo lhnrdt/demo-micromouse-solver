@@ -11,8 +11,7 @@
 /**
  * @brief Initializes the motors.
  */
-void motors_initLeft();
-void motors_initRight();
+void motors_init();
 
 /**
  * @brief Resets the integral term for the left motor.
@@ -36,7 +35,7 @@ void motors_stop();
  *
  * @param desiredRPM The desired RPM.
  */
-void motors_driveMotorLeft(float desiredRPM);
+void motors_driveLeft(float desiredRPM);
 
 /**
  * @brief Drives the right motor.
@@ -45,6 +44,6 @@ void motors_driveMotorLeft(float desiredRPM);
  *
  * @param desiredRPM The desired RPM.
  */
-void motors_driveMotorRight(float desiredRPM);
+void motors_driveRight(float desiredRPM);
 
 #endif /* MOTORS_H */
