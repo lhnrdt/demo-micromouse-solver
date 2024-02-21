@@ -14,25 +14,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef struct
-{
-    size_t type;
-    int data;
-} Sensor;
-
-/**
- * @brief Pushes a reading to the sensor buffer
- * @param sensor The sensor
- * @param value The reading
- */
-void sensors_updateReading(Sensor *sensor, int value);
-
-/**
- * @brief Peeks the reading from the sensor buffer
- * @param sensor The sensor
- * @return The reading
- */
-int sensors_getReading(Sensor *sensor);
 
 /**
  * @brief Converts the sensor reading to distance in mm using a 4th degree polynomial
@@ -63,6 +44,16 @@ uint8_t sensors_to_distance_mm_log(unsigned short value12Bit);
  */
 uint8_t sensors_to_distance_mm(unsigned short value12Bit);
 
+void sensors_init();
+
+void sensors_filterUpdate();
+
+MovingAverage MA_sensorLeft;
+MovingAverage MA_sensorDiagonalLeft;
+MovingAverage MA_sensorFront;
+MovingAverage MA_sensorDiagonalRight;
+MovingAverage MA_sensorRight;
+
 
 #if SIM_SIMULATION_MODE
 #define SENSOR_LEFT sensors_to_distance_mm(simulation_getSensorReading(0))       // left sensor reading
@@ -77,5 +68,11 @@ uint8_t sensors_to_distance_mm(unsigned short value12Bit);
 #define SENSOR_DIAG_RIGHT sensors_to_distance_mm(adcData[3]) // right diagonal sensor reading
 #define SENSOR_RIGHT sensors_to_distance_mm(adcData[4])      // right sensor reading
 #endif
+
+#define SENSOR_FILTERED_LEFT MA_sensorLeft.average // left sensor reading
+#define SENSOR_FILTERED_DIAG_LEFT MA_sensorDiagonalLeft.average // left diagonal sensor reading
+#define SENSOR_FILTERED_FRONT MA_sensorFront.average // front sensor reading
+#define SENSOR_FILTERED_DIAG_RIGHT MA_sensorDiagonalRight.average // right diagonal sensor reading
+#define SENSOR_FILTERED_RIGHT MA_sensorRight.average // right sensor reading
 
 #endif /* SENSORS_H */

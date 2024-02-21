@@ -69,3 +69,23 @@ uint8_t sensors_to_distance_mm_log(unsigned short value12Bit)
 uint8_t sensors_to_distance_mm(unsigned short value12Bit){
     return sensors_to_distance_mm_poly5(value12Bit);
 }
+
+void sensors_init()
+{
+    // Initialize the moving average filters
+    movingAverage_init(&MA_sensorLeft, SENSORS_FILTER_WINDOW_SIZE);
+    movingAverage_init(&MA_sensorDiagonalLeft, SENSORS_FILTER_WINDOW_SIZE);
+    movingAverage_init(&MA_sensorFront, SENSORS_FILTER_WINDOW_SIZE);
+    movingAverage_init(&MA_sensorDiagonalRight, SENSORS_FILTER_WINDOW_SIZE);
+    movingAverage_init(&MA_sensorRight, SENSORS_FILTER_WINDOW_SIZE);
+}
+
+void sensors_filterUpdate()
+{
+    // Update the moving average filters
+    movingAverage_update(&MA_sensorLeft, SENSOR_LEFT);
+    movingAverage_update(&MA_sensorDiagonalLeft, SENSOR_DIAG_LEFT);
+    movingAverage_update(&MA_sensorFront, SENSOR_FRONT);
+    movingAverage_update(&MA_sensorDiagonalRight, SENSOR_DIAG_RIGHT);
+    movingAverage_update(&MA_sensorRight, SENSOR_RIGHT);
+}
