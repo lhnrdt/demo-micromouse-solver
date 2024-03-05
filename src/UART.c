@@ -258,11 +258,19 @@ void UART_sendVisualizerPacket(uint8_t *bytes, size_t length)
     UART_TX1(~frameMarker);
 }
 
-void UART_TX1Long(unsigned long value)
+void UART_TX1Long(long value)
 {
-    // send each byte of the long in reverse order
-    for (int i = sizeof(long) - 1; i >= 0; i--)
+    // send each byte of the long
+    for (size_t i = 0; i < sizeof(long); i++)
     {
-        UART_TX1((value >> (i * 8)) & 0xff);
+        UART_TX1(value >> (i * 8));
+    }
+}
+void UART_TX1ULong(unsigned long value)
+{
+    // send each byte of the long
+    for (size_t i = 0; i < sizeof(unsigned long); i++)
+    {
+        UART_TX1(value >> (i * 8));
     }
 }

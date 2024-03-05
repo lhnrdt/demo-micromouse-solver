@@ -30,7 +30,7 @@ int rpmTest()
     static float delta = 0.1;
     static int counter = 0;
 
-    if (counter++ > 500)
+    if (counter++ > 100)
     {
         counter = 0;
         voltage += delta;
@@ -48,7 +48,7 @@ int rpmTest()
     int8_t rpm_int = (int8_t)rpm;
     int8_t voltage_int = (int8_t)(voltage * 10);
     UART_TX1(0x33);
-    UART_TX1(rpm_int);
+    UART_TX1Long(QEI_getAbsolteAngleDegreesRight());
     UART_TX1(voltage_int);
     UART_TX1(~0x33);
     return 0;
@@ -68,9 +68,9 @@ int main()
 {
     boot_setup();
 
-    // timers_initTimerInMS(1, 10);
-    // timers_registerTimer1Callback(&rpmTest);
-    // timers_startTimer(1);
+    timers_initTimerInMS(1, 10);
+    timers_registerTimer1Callback(&rpmTest);
+    timers_startTimer(1);
 
     // SET_MOTOR_LEFT(2);
     // SET_MOTOR_RIGHT(2);

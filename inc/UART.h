@@ -108,6 +108,8 @@ void UART_sendVisualizerPacket(uint8_t *bytes, size_t length);
 /**
  * @brief Sends a long value through UART1
  */
-void UART_TX1Long(unsigned long value);
+void UART_TX1ULong(unsigned long value);
+
+void UART_TX1Long(long value);
 
 #endif /* UART_H */
