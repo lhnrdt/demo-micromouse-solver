@@ -13,7 +13,7 @@
 #include <xc.h>
 
 /* Oscillator defines */
-#define PLL_FREQUENCY 7372800UL // Crystal frequency (currently supports 7.3728Mhz, 16MHz and 20MHz) [Hz]
+#define PLL_FREQUENCY 20000000UL // Crystal frequency (currently supports 7.3728Mhz, 16MHz and 20MHz) [Hz]
 
 /* Pulse width modulation defines */
 #define PWM_FREQUENCY 1000 // PWM frequency in [Hz]
@@ -23,6 +23,15 @@
 
 /* UART defines */
 #define UART_BAUD_RATE 57600 // Baud rate for UART1 [bytes/s]
+
+/* Remappable pins */
+#define RP_U1_RX 9              // UART1 RX pin
+#define RP_U1_TX RPOR3bits.RP7R // UART1 TX pin
+#define RP_QEI_A 3              // QEI1 A input pin
+#define RP_QEI_B 2              // QEI1 B input pin
+
+/* Distance Sensor defines */
+
 
 /* Sensor defines */
 #define SENSORS_N 7            // Number of sensors on the micromouse
@@ -39,15 +48,21 @@
 #define HB_STB LATBbits.LATB13    // H-Bridge Standby pin
 
 /* LED defines */
-#define IO_LED4 LATBbits.LATB15 // LED4 pin
-#define IO_LED5 LATBbits.LATB14 // LED5 pin
-#define IO_LED6 LATBbits.LATB13 // LED6 pin
-#define IO_LED7 LATBbits.LATB12 // LED7 pin
-#define LEDON 0                 // LED is on when the pin is low
-#define LEDOFF 1                // LED is off when the pin is high
+#define IO_LED_FRONT LATAbits.LATA4 // Front LED pin
+#define IO_LED_BACK LATBbits.LATB9  // Back LED pin
+#define IO_LED1 LATAbits.LATA9      // LED1 pin
+#define IO_LED2 LATCbits.LATC3      // LED2 pin
+#define IO_LED3 LATCbits.LATC4      // LED3 pin
+#define IO_LED4 LATCbits.LATC5      // LED4 pin
+#define LEDON 1                     // LED is on when the pin is low
+#define LEDOFF 0                    // LED is off when the pin is high
+
+/* Bluetooth defines */
+#define IO_BT_ST_1 PORTBbits.RB5 // Bluetooth status pin 1
+#define IO_BT_ST_2 PORTBbits.RB6 // Bluetooth status pin 2
 
 /* Switch defines */
-#define IO_SW1 !PORTBbits.RB5 // SW1 pin
+#define IO_SW1 !PORTAbits.RA1 // SW1 pin
 
 /* Motors config */
 #define MOTORS_GEAR_RATIO 33         // Gear ratio of the motors  [gear ratio:1]

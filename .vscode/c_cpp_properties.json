@@ -8,7 +8,8 @@
                 "${workspaceFolder}/inc"
             ],
             "defines": [
-                "__dsPIC33FJ64MC802__"
+                "__dsPIC33FJ64MC804__",
+                "__dsPIC33F__"
             ],
             "compilerPath": "/opt/microchip/xc16/v2.10/bin/xc16-gcc",
             "cStandard": "c99",
