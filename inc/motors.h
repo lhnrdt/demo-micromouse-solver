@@ -7,41 +7,43 @@
 
 #ifndef MOTORS_H
 #define MOTORS_H
-#include "config.h"
-#include <xc.h>
 
 /**
  * @brief Initializes the motors.
  */
-void motors_init1();
-void motors_init2();
+void motors_init();
 
 /**
- * @brief Resets the integral term for motor 1.
+ * @brief Resets the integral term for the left motor.
  */
-void motors_resetIntegral1();
+void motors_resetIntegralLeft();
 
 /**
- * @brief Resets the integral term for motor 2.
+ * @brief Resets the integral term for the right motor.
  */
-void motors_resetIntegral2();
+void motors_resetIntegralRight();
 
 /**
- * @brief Drives motor 1.
- *
- * This function drives motor 1 to the desired RPM. It uses a feed forward control strategy together with a PID controller.
- *
- * @param desiredRPM The desired RPM.
+ * @brief Stops the motors.
  */
-void motors_driveMotor1(float desiredRPM);
+void motors_stop();
 
 /**
- * @brief Drives motor 2.
+ * @brief Drives the left motor.
  *
- * This function drives motor 2 to the desired RPM. It uses a feed forward control strategy together with a PID controller.
+ * This function drives left motor to the desired RPM. It uses a feed forward control strategy together with a PID controller.
  *
  * @param desiredRPM The desired RPM.
  */
-void motors_driveMotor2(float desiredRPM);
+void motors_driveLeft(float desiredRPM);
+
+/**
+ * @brief Drives the right motor.
+ *
+ * This function drives right motor to the desired RPM. It uses a feed forward control strategy together with a PID controller.
+ *
+ * @param desiredRPM The desired RPM.
+ */
+void motors_driveRight(float desiredRPM);
 
 #endif /* MOTORS_H */

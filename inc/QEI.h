@@ -10,6 +10,15 @@
 
 #include "config.h"
 
+#if SIM_SIMULATION_MODE == 1
+#define ENCODER_LEFT simulation_getSensorReading(5)      // left encoder reading
+#define ENCODER_RIGHT simulation_getSensorReading(6)     // right encoder readingxs
+#else
+#define ENCODER_LEFT QEI_getAbsolteAngleDegreesLeft()
+#define ENCODER_RIGHT QEI_getAbsolteAngleDegreesRight()
+#endif
+
+
 
 typedef void (*QEICallback)(void); // Typedef for a callback function used in Quadrature Encoder Interface (QEI) module.
 
@@ -58,7 +67,7 @@ void QEI_removeQEI2Callback(QEICallback callback);
  *
  * @return The absolute angle in degrees.
  */
-long QEI_getAbsolteAngleDegrees1(void);
+long QEI_getAbsolteAngleDegreesLeft(void);
 
 /**
  * @brief Get the absolute angle in degrees.
@@ -67,7 +76,7 @@ long QEI_getAbsolteAngleDegrees1(void);
  *
  * @return The absolute angle in degrees.
  */
-long QEI_getAbsolteAngleDegrees2(void);
+long QEI_getAbsolteAngleDegreesRight(void);
 
 /**
  * @brief Interrupt service routine for QEI1 interrupt.
@@ -90,27 +99,27 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void);
  *
  * @return 0 for timer repeat
  */
-int QEI_updateRPM1(void);
+int QEI_updateRPMLeft(void);
 
 /**
  * @brief Updates the RPM (Rotations Per Minute) for QEI2. This function should be called periodically to update the RPM value.
  *
  * @return 0 for timer repeat
  **/
-int QEI_updateRPM2(void);
+int QEI_updateRPMRight(void);
 
 /**
  * @brief Get the RPM (Rotations Per Minute) for QEI1.
  *
  * @return The RPM value.
  */
-float QEI_getRPMMotor1(void);
+float QEI_getRPMLeft(void);
 
 /**
  * @brief Get the RPM (Rotations Per Minute) for QEI2.
  *
  * @return The RPM value.
  */
-float QEI_getRPMMotor2(void);
+float QEI_getRPMRight(void);
 
 #endif /* QEI_H */

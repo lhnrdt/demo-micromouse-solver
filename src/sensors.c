@@ -3,17 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
-void sensors_updateReading(Sensor *sensor, int value)
-{
-    sensor->data = value;
-}
-
-int sensors_getReading(Sensor *sensor)
-{
-    return sensor->data;
-}
-
 uint8_t sensors_to_distance_mm_poly4(unsigned short value12Bit)
 {
 
@@ -64,4 +53,8 @@ uint8_t sensors_to_distance_mm_log(unsigned short value12Bit)
     double distance_in_mm = a * log(value12Bit) + b;
 
     return (uint8_t)distance_in_mm;
+}
+
+uint8_t sensors_to_distance_mm(unsigned short value12Bit){
+    return sensors_to_distance_mm_poly5(value12Bit);
 }

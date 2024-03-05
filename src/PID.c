@@ -9,18 +9,18 @@ void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float maxOutput,
     pid->errorSum = 0;
 
     pid->lastError = 0;
-    pid->lastTimeInMicroseconds = 0;
+    pid->lastTime = 0;
 
     pid->maxOutput = maxOutput;
     pid->minOutput = minOutput;
 }
 
-float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStampInMicroseconds)
+float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStamp)
 {
     float error = setPoint - currentValue;
 
-    float deltaTime = (timeStampInMicroseconds - pid->lastTimeInMicroseconds) / 1000000.0;
-    pid->lastTimeInMicroseconds = timeStampInMicroseconds;
+    float deltaTime = (timeStamp - pid->lastTime) / 1000000.0;
+    pid->lastTime = timeStamp;
 
     if (deltaTime <= 0)
     {
