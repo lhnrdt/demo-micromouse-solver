@@ -10,6 +10,18 @@
 #include "config.h"
 #include <xc.h>
 
+#define HBRIDGE_VOLTAGE 9
+
+#define HB_A_IN_1 LATAbits.LATA10 
+#define HB_A_IN_2 LATAbits.LATA7 
+#define HP_A_PWM 1 //PWM1H1
+
+#define HB_B_IN_1 LATBbits.LATB12 
+#define HB_B_IN_2 LATBbits.LATB11 
+#define HP_B_PWM 3 //PWM1H3
+
+#define HB_STB LATBbits.LATB13 
+
 /**
  * @brief Sets up the h-bridge for controlling the motor.
  *
