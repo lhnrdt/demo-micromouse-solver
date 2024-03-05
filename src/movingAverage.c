@@ -3,13 +3,13 @@
 void movingAverage_init(MovingAverage *ma, int windowSize)
 {
     ma->windowSize = windowSize;
-    ma->data = (uint8_t *)malloc(windowSize * sizeof(uint8_t));
-    ma->index = 0;
-    ma->sum = 0;
-    ma->average = 0;
+    ma->data = (float*)malloc(windowSize * sizeof(float));
+    ma->index = 0.0;
+    ma->sum = 0.0;
+    ma->average = 0.0;
 }
 
-void movingAverage_update(MovingAverage *ma, uint8_t value)
+void movingAverage_update(MovingAverage *ma, float value)
 {
     ma->sum -= ma->data[ma->index];
     ma->data[ma->index] = value;

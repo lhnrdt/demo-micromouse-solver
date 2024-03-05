@@ -23,14 +23,18 @@
 #include <libpic30.h>
 #include <stdint.h>
 #include <stdio.h>
+#include "movingAverage.h"
+
+MovingAverage ma_rpm;
 
 int rpmTest()
 {
     static float voltage = 0.0;
     static float delta = 0.1;
     static int counter = 0;
+    static float average = 0.0;
 
-    if (counter++ > 100)
+    if (counter++ > 10)
     {
         counter = 0;
         voltage += delta;
@@ -39,18 +43,15 @@ int rpmTest()
             delta = -delta;
         }
         SET_MOTOR_RIGHT(voltage);
-        // float rpm = QEI_getRPMLeft();
 
         IO_LED1 = !IO_LED1;
+        UART_TX1(0x33);
+        UART_TX1Float(ma_rpm.average);
+        UART_TX1Float(voltage);
+        UART_TX1(~0x33);
     }
     QEI_updateRPMRight();
-    float rpm = QEI_getRPMRight();
-    int8_t rpm_int = (int8_t)rpm;
-    int8_t voltage_int = (int8_t)(voltage * 10);
-    UART_TX1(0x33);
-    UART_TX1Long(QEI_getAbsolteAngleDegreesRight());
-    UART_TX1(voltage_int);
-    UART_TX1(~0x33);
+    movingAverage_update(&ma_rpm, QEI_getRPMRight());
     return 0;
 }
 
@@ -67,6 +68,16 @@ int testUART()
 int main()
 {
     boot_setup();
+
+    IO_LED1 = LEDOFF;
+    IO_LED2 = LEDOFF;
+    IO_LED3 = LEDOFF;
+    IO_LED4 = LEDOFF;
+
+    __delay_ms(500);
+
+    
+    movingAverage_init(&ma_rpm, 20);
 
     timers_initTimerInMS(1, 10);
     timers_registerTimer1Callback(&rpmTest);

@@ -96,11 +96,6 @@ int UART_printDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_UARTwriteB
 void UART_printSensorData(void);
 
 /**
- * @brief Converts a float to a byte array
- */
-void UART_convertFloatToByteArray(float value, uint8_t *bytes);
-
-/**
  * @brief Sends a packet to the visualizer
  */
 void UART_sendVisualizerPacket(uint8_t *bytes, size_t length);
@@ -112,4 +107,5 @@ void UART_TX1ULong(unsigned long value);
 
 void UART_TX1Long(long value);
 
+void UART_TX1Float(float value);
 #endif /* UART_H */

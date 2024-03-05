@@ -3,17 +3,17 @@
 #include <stdint.h>
 
 typedef struct {
-    uint8_t *data;
+    float *data;
     int windowSize;
     int index;
-    uint16_t sum;
+    float sum;
     float average;
 
 } MovingAverage;
 
 void movingAverage_init(MovingAverage *ma, int windowSize);
 
-void movingAverage_update(MovingAverage *ma, uint8_t value);
+void movingAverage_update(MovingAverage *ma, float value);
 
 
 #endif // MOVING_AVERAGE_H

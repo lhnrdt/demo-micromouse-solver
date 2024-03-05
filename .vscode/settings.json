@@ -30,6 +30,12 @@
         "callbackList.h": "c",
         "stdlib.h": "c",
         "config.h": "c",
-        "pid.h": "c"
+        "pid.h": "c",
+        "optional": "c",
+        "system_error": "c",
+        "functional": "c",
+        "tuple": "c",
+        "type_traits": "c",
+        "utility": "c"
     },
 }

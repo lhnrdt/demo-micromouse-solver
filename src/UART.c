@@ -238,15 +238,6 @@ void UART_printSensorData(void)
     UART_TX1String("\n");
 }
 
-void UART_convertFloatToByteArray(float value, uint8_t *bytes)
-{
-    uint8_t *bytePointer = (uint8_t *)&value;
-    for (size_t i = sizeof(float) - 1; i >= 0; i--)
-    {
-        bytes[i] = bytePointer[i];
-    }
-}
-
 void UART_sendVisualizerPacket(uint8_t *bytes, size_t length)
 {
     uint8_t frameMarker = 0x33;
@@ -272,5 +263,12 @@ void UART_TX1ULong(unsigned long value)
     for (size_t i = 0; i < sizeof(unsigned long); i++)
     {
         UART_TX1(value >> (i * 8));
-    }
+    }   
+}
+
+void UART_TX1Float(float value)
+{
+
+    unsigned long *p = (unsigned long *)&value;
+    UART_TX1ULong(*p);
 }
