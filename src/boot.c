@@ -18,14 +18,14 @@
 void boot_setup(void)
 {
     PLL_setup();
-    // timers_startGlobalTimekeeping();
+    timers_startGlobalTimekeeping();
     IO_setup();
     // DMA_initADC1toDMA();
     // DMA_initUARTtoDMA();
     // ADC_setup1();
     hBridge_setup();
-    // QEI_setup();
-    // UART_setup1();
+    QEI_setup();
+    UART_setup1();
     switches_setup();
     // simulation_requestReset(&UART_TX1);
 }

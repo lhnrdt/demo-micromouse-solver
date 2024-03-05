@@ -136,7 +136,7 @@ int QEI_updateRPMLeft(void)
     lastMeasuredPositionLeft = currentPosition;
     lastMeasuredTimeLeft = currentTime;
 
-    lastMeasuredRPMLeft = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
+    lastMeasuredRPMLeft = ((float)deltaPosition / deltaTime) * 1000000 * 60 / 360;
 
     return 0;
 }

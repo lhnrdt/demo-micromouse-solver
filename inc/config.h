@@ -25,10 +25,12 @@
 #define UART_BAUD_RATE 57600 // Baud rate for UART1 [bytes/s]
 
 /* Remappable pins */
-#define RP_U1_RX 9              // UART1 RX pin
-#define RP_U1_TX RPOR3bits.RP7R // UART1 TX pin
-#define RP_QEI_A 3              // QEI1 A input pin
-#define RP_QEI_B 2              // QEI1 B input pin
+#define RP_U1_RX 8              // UART1 RX pin
+#define RP_QEI1_A 23              // QEI1 A input pin
+#define RP_QEI1_B 22              // QEI1 B input pin
+#define RP_QEI2_A 25              // QEI2 A input pin
+#define RP_QEI2_B 24              // QEI2 B input pin
+
 
 /* Distance Sensor defines */
 

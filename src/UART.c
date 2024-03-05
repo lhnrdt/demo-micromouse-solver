@@ -27,7 +27,7 @@ void UART_setup1(void)
     U1MODEbits.UARTEN = 0; // switch the uart off during set-up
 
     U1BRG = FCY / (16 * UART_BAUD_RATE) - 1; // baud rate register
-    U1MODEbits.LPBACK = 0;              // in loopback mode for test!
+    U1MODEbits.LPBACK = 0;                   // in loopback mode for test!
 
     U1MODEbits.WAKE = 0; // do not wake up on serial port activity
 
@@ -47,9 +47,8 @@ void UART_setup1(void)
     IEC0bits.U1RXIE = 1; // enable the receive interrupt
     IEC0bits.U1TXIE = 0; // disable the transmit interrupt
 
-
     // FINALLY,
-    U1MODEbits.UARTEN = 1; // switch the uart on 
+    U1MODEbits.UARTEN = 1; // switch the uart on
     U1STAbits.UTXEN = 1;   // enable the transmission of data NOTE: this sends a <0x00> byte
     //  U1MODE = 0x8000; /* Reset UART to 8-n-1, alt pins, and enable */
     //	U1STA  = 0x0440; /* Reset status register and enable TX & RX*/
@@ -237,4 +236,33 @@ void UART_printSensorData(void)
     sprintf(buffer, "%d", simulation_getSensorReading(4));
     UART_TX1String(buffer);
     UART_TX1String("\n");
+}
+
+void UART_convertFloatToByteArray(float value, uint8_t *bytes)
+{
+    uint8_t *bytePointer = (uint8_t *)&value;
+    for (size_t i = sizeof(float) - 1; i >= 0; i--)
+    {
+        bytes[i] = bytePointer[i];
+    }
+}
+
+void UART_sendVisualizerPacket(uint8_t *bytes, size_t length)
+{
+    uint8_t frameMarker = 0x33;
+    UART_TX1(frameMarker);
+    for (size_t i = 0; i < length; i++)
+    {
+        UART_TX1(bytes[i]);
+    }
+    UART_TX1(~frameMarker);
+}
+
+void UART_TX1Long(long value)
+{
+    // send each byte of the long in reverse order
+    for (int i = sizeof(long) - 1; i >= 0; i--)
+    {
+        UART_TX1((value >> (i * 8)) & 0xff);
+    }
 }

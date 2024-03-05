@@ -7,7 +7,7 @@
 void IO_setup()
 {
 
-    // AD1PCFGL = 0b111111111111111; // set pin configuration, by default they are analogue
+    AD1PCFGL = 0b111111111111111; // set pin configuration, by default they are analogue
 
     // Configure analogue input pins (datasheet 11.3) for ADC1
     // TRISAbits.TRISA0 = 1;   // for ADC to sample voltage from AN0, set it to input
@@ -27,7 +27,7 @@ void IO_setup()
     TRISBbits.TRISB11 = 0;
     TRISBbits.TRISB13 = 0;
 
-    TRISBbits.TRISB8 = 0; // UART1 TX
+    TRISBbits.TRISB7 = 0; // UART1 TX
 
     // PIN MAPPING
 
@@ -35,11 +35,14 @@ void IO_setup()
     __builtin_write_OSCCONL(OSCCON & 0xbf); // clear bit 6 (unlock, they are usually write protected)
 
     // PERIPHERAL receives data from which INPUT
-    // RPINR18bits.U1RXR = RP_U1_RX; // mapped to RP9 is U1 RX, CHANGE THIS
-    // RPINR14bits.QEA1R = RP_QEI_A; // mapped to RP3 is QEI Channel A
-    // RPINR14bits.QEB1R = RP_QEI_B; // mapped to RP2 is QEI Channel B
-
-    // RP_U1_TX = 0b00011; // output bin RP8 gets data from peripheral U1 TX
+    RPINR18bits.U1RXR = RP_U1_RX; // mapped to RP9 is U1 RX, CHANGE THIS
+    
+    RPINR14bits.QEA1R = RP_QEI1_A; // mapped to RP3 is QEI Channel A
+    RPINR14bits.QEB1R = RP_QEI1_B; // mapped to RP2 is QEI Channel B
+    RPINR16bits.QEA2R = RP_QEI2_A; // mapped to RP7 is QEI Channel A
+    RPINR16bits.QEB2R = RP_QEI2_B; // mapped to RP6 is QEI Channel B
+    
+    RPOR3bits.RP7R = 0b00011; // output bin RP8 gets data from peripheral U1 TX
 
     // OUTPUT PIN receives data from which PERIPHERAL,
     // see table 11-2 in datasheet to check peripheral codes
