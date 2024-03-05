@@ -83,13 +83,6 @@ int main()
     IO_LED_FRONT = LEDON;
     IO_LED_BACK = LEDON;
 
-    unsigned long timeStart = timers_getTimeInUS();
-    __delay_us(100);
-    unsigned long timeEnd = timers_getTimeInUS();
-    unsigned long timeElapsed = timeEnd - timeStart - 23;
-
-    UART_TX1Long((long)timeElapsed);
-
     while (1) {}
     return 0;
 }
