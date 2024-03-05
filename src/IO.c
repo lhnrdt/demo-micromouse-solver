@@ -21,6 +21,12 @@ void IO_setup()
     TRISAbits.TRISA4 = 0; // Front LED
     TRISBbits.TRISB9 = 0; // Back LED
 
+    TRISAbits.TRISA10 = 0;
+    TRISAbits.TRISA7 = 0;
+    TRISBbits.TRISB12 = 0;
+    TRISBbits.TRISB11 = 0;
+    TRISBbits.TRISB13 = 0;
+
     TRISBbits.TRISB8 = 0; // UART1 TX
 
     // PIN MAPPING

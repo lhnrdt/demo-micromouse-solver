@@ -39,9 +39,9 @@
 #define SENSORS_FILTER_WINDOW_SIZE 5  // Window size for the moving average filter
 
 /* H-Bridge defines */
-#define HB_MOTOR_VOLTAGE 9        // Supply voltage for the Motors going through the H-Bridge [V]
-#define HB_A_IN_1 LATAbits.LATA4  // H-Bridge output pin1 Channel A (TODO: LATAbits.LATA10 only exist for x804 family)
-#define HB_A_IN_2 LATAbits.LATA3  // H-Bridge output pin2 Channel A (TODO: LATAbits.LATA7 only exist for x804 family)
+#define HB_MOTOR_VOLTAGE 9.0        // Supply voltage for the Motors going through the H-Bridge [V]
+#define HB_A_IN_1 LATAbits.LATA10  // H-Bridge output pin1 Channel A 
+#define HB_A_IN_2 LATAbits.LATA7  // H-Bridge output pin2 Channel A 
 #define HB_B_IN_1 LATBbits.LATB12 // H-Bridge output pin1 Channel B
 #define HB_B_IN_2 LATBbits.LATB11 // H-Bridge output pin2 Channel B
 #define HB_A_PWM 1                // H-Bridge PWM output (PWM1H1)
@@ -68,7 +68,7 @@
 /* Motors config */
 #define MOTORS_GEAR_RATIO 33         // Gear ratio of the motors  [gear ratio:1]
 #define MOTORS_BITS_OF_RESOLUTION 10 // Bits of resolution of the encoder [nbits]
-#define MOTORS_MAX_V 6               // Max voltage of Motor [V]
+#define MOTORS_MAX_V 6.0               // Max voltage of Motor [V]
 #define MOTORS_MAX_RPM 1             // Max RPM of Motor [RPM]
 #define MOTORS_PID_KP 0.5            // PID controller Gain constant
 #define MOTORS_PID_KI 0.0            // PID controller Integral constant
@@ -83,7 +83,7 @@
 #define ROBOT_WHEEL_SPACING = 94 // Distance between the wheels [mm]
 
 /*  Simulation defines */
-#define SIM_SIMULATION_MODE 1        // Simulation mode enabled
+#define SIM_SIMULATION_MODE 0        // Simulation mode enabled
 #define SIM_SIMULATION_ACTUATOR_ID 0 // The actuator ID for the simulation controller
 #define SIM_MOTORLEFT_ACTUATOR_ID 1  // The actuator ID for the left motor
 #define SIM_MOTORRIGHT_ACTUATOR_ID 2 // The actuator ID for the right motor

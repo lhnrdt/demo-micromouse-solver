@@ -10,6 +10,7 @@
 #include "switches.h"
 #include "timers.h"
 #include <xc.h>
+#include "hBridge.h"
 
 /**
  * Calls all the setup functions for the system.
@@ -22,7 +23,7 @@ void boot_setup(void)
     // DMA_initADC1toDMA();
     // DMA_initUARTtoDMA();
     // ADC_setup1();
-    // PWM_setup();
+    hBridge_setup();
     // QEI_setup();
     // UART_setup1();
     switches_setup();

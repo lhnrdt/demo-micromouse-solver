@@ -8,6 +8,17 @@
 #ifndef MOTORS_H
 #define MOTORS_H
 
+#if SIM_SIMULATION_MODE
+#include "simulation.h"
+#include "UART.h"
+#define SET_MOTOR_LEFT(voltage) simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, voltage, &UART_TX1);
+#define SET_MOTOR_RIGHT(voltage) simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, voltage, &UART_TX1);
+#else
+#include "hBridge.h"
+#define SET_MOTOR_LEFT(voltage) hBridge_setMotor1(voltage);
+#define SET_MOTOR_RIGHT(voltage) hBridge_setMotor2(voltage);
+#endif
+
 /**
  * @brief Initializes the motors.
  */

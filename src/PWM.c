@@ -10,7 +10,7 @@ void PWM_setup()
      * of course, we could use a pre-scaler and end up somewhere else
      */
     P1TCONbits.PTEN = 0;      // Switch off PWM generator
-    P1TCONbits.PTCKPS = 0b00; // Sets prescaler, available are 1(00),4(01),16(10) or 64(11)
+    P1TCONbits.PTCKPS = 0b01; // Sets prescaler, available are 1(00),4(01),16(10) or 64(11)
     P1TPER = PWM_MAX / 2;     // 15 bit register
     PWM1CON1bits.PMOD1 = 1;   // set PWM unit 1 to independent mode
 
@@ -40,6 +40,8 @@ void PWM_setDC(size_t channel, float dutyCycle)
     if (dutyCycle > 1.0) dutyCycle = 1.0;
     if (dutyCycle < 0.0) dutyCycle = 0.0;
     P1TCONbits.PTEN = 1; // Switch on PWM generator
+
+    dutyCycle = 1 - dutyCycle; // invert duty cycle, because we are using high side PWM
 
     switch (channel)
     {
