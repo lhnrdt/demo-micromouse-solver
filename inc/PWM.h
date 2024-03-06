@@ -36,7 +36,7 @@
 #include <stddef.h>
 #include <xc.h> // include processor files - each processor file is guarded.
 
-#define PWM_MAX (2 * (FCY / (4 * PWM_FREQUENCY)))
+#define PWM_MAX (2 * (FCY / (PWM_FREQUENCY)))
 
 /**
  * Initializes the PWM module
