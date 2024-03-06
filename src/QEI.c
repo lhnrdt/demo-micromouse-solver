@@ -133,13 +133,14 @@ int QEI_updateRPMLeft(void)
     long currentPosition = ENCODER_LEFT;
     unsigned long currentTime = timers_getTimeInUS();
 
-    int deltaPosition = currentPosition - lastMeasuredPositionLeft;
-    unsigned int deltaTime = currentTime - lastMeasuredTimeLeft;
+    long deltaPosition = currentPosition - lastMeasuredPositionLeft;
+    unsigned long deltaTime = currentTime - lastMeasuredTimeLeft;
 
     lastMeasuredPositionLeft = currentPosition;
     lastMeasuredTimeLeft = currentTime;
 
-    lastMeasuredRPMLeft = ((float)deltaPosition / deltaTime) * 1000000 * 60 / 360;
+    float newMeasurement = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
+    lastMeasuredRPMLeft = QEI_RPM_SMOOTHING_FACTOR * newMeasurement + (1 - QEI_RPM_SMOOTHING_FACTOR) * lastMeasuredRPMLeft;
 
     return 0;
 }
@@ -149,13 +150,14 @@ int QEI_updateRPMRight(void)
     long currentPosition = ENCODER_RIGHT;
     unsigned long currentTime = timers_getTimeInUS();
 
-    int deltaPosition = currentPosition - lastMeasuredPositionRight;
-    unsigned int deltaTime = currentTime - lastMeasuredTimeRight;
+    long deltaPosition = currentPosition - lastMeasuredPositionRight;
+    unsigned long deltaTime = currentTime - lastMeasuredTimeRight;
 
     lastMeasuredPositionRight = currentPosition;
     lastMeasuredTimeRight = currentTime;
 
-    lastMeasuredRPMRight = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
+    float newMeasurement = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
+    lastMeasuredRPMRight = QEI_RPM_SMOOTHING_FACTOR * newMeasurement + (1 - QEI_RPM_SMOOTHING_FACTOR) * lastMeasuredRPMRight;
 
     return 0;
 }
