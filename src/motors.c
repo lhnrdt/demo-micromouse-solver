@@ -26,7 +26,7 @@ void motors_resetIntegralRight()
 
 float RPMToVoltage(float rpm)
 {
-    return rpm / MOTORS_MAX_RPM * MOTORS_MAX_V;
+    return rpm * MOTORS_RPM_TO_VOLTAGE_CONSTANT;
 }
 
 void motors_stop()
