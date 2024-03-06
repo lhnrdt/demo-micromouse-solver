@@ -7,11 +7,24 @@
 void IO_setup()
 {
 
-    AD1PCFGL = 0b111111000001111; // set pin configuration, by default they are analogue
+    AD1PCFGL = 0b111111111111111; // set pin configuration, by default they are analogue
 
     // Configure analogue input pins (datasheet 11.3) for ADC1
-    // TRISAbits.TRISA0 = 1;   // for ADC to sample voltage from AN0, set it to input
-    // AD1PCFGLbits.PCFG0 = 0; // Then set it to analogue mode
+    TRISBbits.TRISB2 = 1;
+    AD1PCFGLbits.PCFG4 = 0; 
+   
+    TRISBbits.TRISB3 = 1;
+    AD1PCFGLbits.PCFG5 = 0; 
+
+    TRISCbits.TRISC0 = 1;
+    AD1PCFGLbits.PCFG6 = 0;
+
+    TRISCbits.TRISC1 = 1;
+    AD1PCFGLbits.PCFG7 = 0;
+
+    TRISCbits.TRISC2 = 1;
+    AD1PCFGLbits.PCFG8 = 0;
+
 
     // set LEDs as output
     TRISAbits.TRISA9 = 0; // LED1
