@@ -7,7 +7,7 @@
 void IO_setup()
 {
 
-    AD1PCFGL = 0b111111111111111; // set pin configuration, by default they are analogue
+    AD1PCFGL = 0b111111000001111; // set pin configuration, by default they are analogue
 
     // Configure analogue input pins (datasheet 11.3) for ADC1
     // TRISAbits.TRISA0 = 1;   // for ADC to sample voltage from AN0, set it to input
@@ -21,11 +21,14 @@ void IO_setup()
     TRISAbits.TRISA4 = 0; // Front LED
     TRISBbits.TRISB9 = 0; // Back LED
 
-    TRISAbits.TRISA10 = 0;
-    TRISAbits.TRISA7 = 0;
-    TRISBbits.TRISB12 = 0;
-    TRISBbits.TRISB11 = 0;
-    TRISBbits.TRISB13 = 0;
+    TRISAbits.TRISA8 = 0; // Orthogonal sensor activation pin
+    TRISBbits.TRISB4 = 0; // Diagonal sensor activation pin
+
+    TRISAbits.TRISA10 = 0; // H-Bridge output pin1 Channel A
+    TRISAbits.TRISA7 = 0; // H-Bridge output pin2 Channel A
+    TRISBbits.TRISB12 = 0; // H-Bridge output pin1 Channel B
+    TRISBbits.TRISB11 = 0; // H-Bridge output pin2 Channel B
+    TRISBbits.TRISB13 = 0; // H-Bridge Standby pin
 
     TRISBbits.TRISB7 = 0; // UART1 TX
 
