@@ -7,7 +7,7 @@
 DMA_interruptCallback channel0Handler = NULL;
 DMA_interruptCallback channel4Handler = NULL;
 
-unsigned int DMA_adcData[32] __attribute__((space(dma)));
+unsigned int DMA_adcData[SENSORS_N] __attribute__((space(dma)));
 
 /*
  * Size needs to be double the amount of sensor values (2*8bit) in one measurement packet + SoT and EoT Byte
