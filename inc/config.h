@@ -16,15 +16,16 @@
 #define PLL_FREQUENCY 20000000UL // Crystal frequency (currently supports 7.3728Mhz, 16MHz and 20MHz) [Hz]
 
 /* Pulse width modulation defines */
-#define PWM_FREQUENCY 1000 // PWM frequency in [Hz]
+#define PWM_FREQUENCY 25000 // PWM frequency in [Hz]
 
-/* Quadratre encoder defines */
+/* Quadrature encoder defines */
 #define QEI_XMODE 4 // [counts per pulse]
+#define QEI_RPM_SMOOTHING_FACTOR 0.7 // Smoothing factor for the RPM calculation
 
 /* UART defines */
 #define UART_BAUD_RATE 57600 // Baud rate for UART1 [bytes/s]
 
-/* Remappable pins */
+/* Remapable pins */
 #define RP_U1_RX 8              // UART1 RX pin
 #define RP_QEI1_A 23              // QEI1 A input pin
 #define RP_QEI1_B 22              // QEI1 B input pin
@@ -34,11 +35,14 @@
 
 /* Distance Sensor defines */
 
-
 /* Sensor defines */
-#define SENSORS_N 7            // Number of sensors on the micromouse
+#define SENSORS_N 5            // Number of sensors on the micromouse
 #define SENSORS_ENCODER_PPR 16 // Motor Encoder pulses per revolution (not accounting for gear ratio) [pulses/rev]
 #define SENSORS_FILTER_WINDOW_SIZE 5  // Window size for the moving average filter
+#define SENSORS_ACTIVATE_ORTHOGONAL LATAbits.LATA8 // Orthogonal sensor activation pin
+#define SENSORS_ACTIVATE_DIAGONAL LATBbits.LATB4 // Diag sensor activation pin
+#define SENSORON 1              // Sensor is on when the pin is high
+#define SENSOROFF 0             // Sensor is off when the pin is low
 
 /* H-Bridge defines */
 #define HB_MOTOR_VOLTAGE 9.0        // Supply voltage for the Motors going through the H-Bridge [V]
@@ -70,11 +74,12 @@
 /* Motors config */
 #define MOTORS_GEAR_RATIO 33         // Gear ratio of the motors  [gear ratio:1]
 #define MOTORS_BITS_OF_RESOLUTION 10 // Bits of resolution of the encoder [nbits]
+#define MOTORS_RPM_TO_VOLTAGE_CONSTANT 0.03125 // Constant to convert RPM to voltage [V/RPM]
 #define MOTORS_MAX_V 6.0               // Max voltage of Motor [V]
 #define MOTORS_MAX_RPM 1             // Max RPM of Motor [RPM]
-#define MOTORS_PID_KP 0.5            // PID controller Gain constant
-#define MOTORS_PID_KI 0.0            // PID controller Integral constant
-#define MOTORS_PID_KD 0.0            // PID controller Derivative constant
+#define MOTORS_PID_KP 0.02            // PID controller Gain constant
+#define MOTORS_PID_KI 0.01            // PID controller Integral constant
+#define MOTORS_PID_KD 0.0001            // PID controller Derivative constant
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE = 45 // Distance from the side sensors to the center of the robot [mm]
