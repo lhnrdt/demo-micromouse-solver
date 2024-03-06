@@ -272,3 +272,12 @@ void UART_TX1Float(float value)
     unsigned long *p = (unsigned long *)&value;
     UART_TX1ULong(*p);
 }
+
+void UART_TX1Int(int value)
+{
+    // send each byte of the int
+    for (size_t i = 0; i < sizeof(int); i++)
+    {
+        UART_TX1(value >> (i * 8));
+    }
+}
