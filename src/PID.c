@@ -28,7 +28,7 @@ float PID_update(PIDController *pid, float setPoint, float currentValue, unsigne
     // Avoid division by zero
     if (deltaTime <= 0)
     {
-        return 0;<
+        return 0;
     }
 
     // Calculate derivative error with smoothing
