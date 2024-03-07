@@ -23,7 +23,6 @@
         <itemPath>inc/hBridge.h</itemPath>
         <itemPath>inc/PID.h</itemPath>
         <itemPath>inc/callbackList.h</itemPath>
-        <itemPath>inc/movingAverage.h</itemPath>
         <itemPath>inc/config.h</itemPath>
       </logicalFolder>
     </logicalFolder>
@@ -58,7 +57,6 @@
         <itemPath>src/hBridge.c</itemPath>
         <itemPath>src/PID.c</itemPath>
         <itemPath>src/callbackList.c</itemPath>
-        <itemPath>src/movingAverage.c</itemPath>
       </logicalFolder>
     </logicalFolder>
   </logicalFolder>

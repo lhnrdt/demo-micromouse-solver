@@ -2,7 +2,6 @@
 #include "sensors.h"
 #include "stdint.h"
 #include "PID.h"
-#include "movingAverage.h"
 #include "math.h"
 #include "config.h"
 #include "motors.h"
