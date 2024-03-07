@@ -22,6 +22,7 @@ void boot_setup(void)
     IO_setup();
     DMA_initADC1toDMA();
     // DMA_initUARTtoDMA();
+    motors_init();
     ADC_setup1();
     hBridge_setup();
     QEI_setup();
