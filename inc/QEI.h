@@ -67,7 +67,7 @@ void QEI_removeQEI2Callback(QEICallback callback);
  *
  * @return The absolute angle in degrees.
  */
-long QEI_getAbsolteAngleDegreesLeft(void);
+long long QEI_getAbsolteAngleDegreesLeft(void);
 
 /**
  * @brief Get the absolute angle in degrees.
@@ -76,7 +76,7 @@ long QEI_getAbsolteAngleDegreesLeft(void);
  *
  * @return The absolute angle in degrees.
  */
-long QEI_getAbsolteAngleDegreesRight(void);
+long long QEI_getAbsolteAngleDegreesRight(void);
 
 /**
  * @brief Interrupt service routine for QEI1 interrupt.

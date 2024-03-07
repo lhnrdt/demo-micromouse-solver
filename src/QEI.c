@@ -10,16 +10,11 @@
 QEICallback QEI1Callback = NULL;
 QEICallback QEI2Callback = NULL;
 
-int fullRotationsLeft = 0;  // Full rotations of motor 1
-int fullRotationsRight = 0; // Full rotations of motor 2
+static long fullRotationsLeft = 0;  // Full rotations of motor 1
+static long fullRotationsRight = 0; // Full rotations of motor 2
 
-long lastMeasuredPositionLeft = 0;      // Last measured position of motor 1 - used to calculate RPM
-unsigned long lastMeasuredTimeLeft = 0; // Last measured time of motor 1 - used to calculate RPM
-float lastMeasuredRPMLeft = 0;          // Last calculated RPM of motor 1
-
-long lastMeasuredPositionRight = 0;      // Last measured position of motor 2 - used to calculate RPM
-unsigned long lastMeasuredTimeRight = 0; // Last measured time of motor 2 - used to calculate RPM
-float lastMeasuredRPMRight = 0;          // Last calculated RPM of motor 2
+static float lastMeasuredRPMLeft = 0;          // Last calculated RPM of motor 2
+static float lastMeasuredRPMRight = 0;          // Last calculated RPM of motor 2
 
 void QEI_setup(void)
 {
@@ -82,13 +77,13 @@ void QEI_removeQEI2Callback(QEICallback callback)
     QEI2Callback = NULL;
 }
 
-long QEI_getAbsolteAngleDegreesLeft(void)
+long long QEI_getAbsolteAngleDegreesLeft(void)
 {
     float fracRotation = (float)POS1CNT / MAX1CNT;
     return fullRotationsLeft * 360 + fracRotation * 360;
 }
 
-long QEI_getAbsolteAngleDegreesRight(void)
+long long QEI_getAbsolteAngleDegreesRight(void)
 {
     float fracRotation = (float)POS2CNT / MAX2CNT;
     return fullRotationsRight * 360 + fracRotation * 360;
@@ -130,6 +125,10 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
 
 int QEI_updateRPMLeft(void)
 {
+
+    static long long lastMeasuredPositionLeft = 0;      // Last measured position of motor 1 - used to calculate RPM
+    static unsigned long lastMeasuredTimeLeft = 0; // Last measured time of motor 1 - used to calculate RPM
+
     long currentPosition = ENCODER_LEFT;
     unsigned long currentTime = timers_getTimeInUS();
 
@@ -147,7 +146,11 @@ int QEI_updateRPMLeft(void)
 
 int QEI_updateRPMRight(void)
 {
-    long currentPosition = ENCODER_RIGHT;
+
+    static long long lastMeasuredPositionRight = 0;      // Last measured position of motor 2 - used to calculate RPM
+    static unsigned long lastMeasuredTimeRight = 0; // Last measured time of motor 2 - used to calculate RPM
+
+    long long currentPosition = ENCODER_RIGHT;
     unsigned long currentTime = timers_getTimeInUS();
 
     long deltaPosition = currentPosition - lastMeasuredPositionRight;
