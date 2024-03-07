@@ -20,7 +20,7 @@
 
 /* Quadrature encoder defines */
 #define QEI_XMODE 4 // [counts per pulse]
-#define QEI_RPM_SMOOTHING_FACTOR 0.7 // Smoothing factor for the RPM calculation
+#define QEI_RPM_SMOOTHING_FACTOR 0.25 // Smoothing factor for the RPM calculation
 
 /* UART defines */
 #define UART_BAUD_RATE 57600 // Baud rate for UART1 [bytes/s]
@@ -77,9 +77,10 @@
 #define MOTORS_RPM_TO_VOLTAGE_CONSTANT 0.03125 // Constant to convert RPM to voltage [V/RPM]
 #define MOTORS_MAX_V 6.0               // Max voltage of Motor [V]
 #define MOTORS_MAX_RPM 1             // Max RPM of Motor [RPM]
-#define MOTORS_PID_KP 0.02            // PID controller Gain constant
-#define MOTORS_PID_KI 0.01            // PID controller Integral constant
-#define MOTORS_PID_KD 0.0001            // PID controller Derivative constant
+#define MOTORS_PID_KP 0.03//0.02            // PID controller Gain constant
+#define MOTORS_PID_KI 0.0//0.01            // PID controller Integral constant
+#define MOTORS_PID_KD 0.0//0.0001            // PID controller Derivative constant
+#define MOTORS_PID_SMOOTHING 0.5      // Smoothing factor for the derivative error
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE = 45 // Distance from the side sensors to the center of the robot [mm]

@@ -10,8 +10,8 @@ PIDController motorRightPID; // PID controller for motor 2
 
 void motors_init()
 {
-    PID_init(&motorLeftPID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
-    PID_init(&motorRightPID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_MAX_V, -MOTORS_MAX_V);
+    PID_init(&motorLeftPID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_PID_SMOOTHING, MOTORS_MAX_V, -MOTORS_MAX_V);
+    PID_init(&motorRightPID, MOTORS_PID_KP, MOTORS_PID_KI, MOTORS_PID_KD, MOTORS_PID_SMOOTHING, MOTORS_MAX_V, -MOTORS_MAX_V);
 }
 
 void motors_resetIntegralLeft()
