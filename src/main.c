@@ -23,35 +23,45 @@
 #include <libpic30.h>
 #include <stdint.h>
 #include <stdio.h>
-#include "movingAverage.h"
+#include "motors.h"
+#include "PWM.h"
+#include "sensors.h"
+#include "DMA.h"
 
-MovingAverage ma_rpm;
 
 int rpmTest()
 {
-    static float voltage = 0.0;
-    static float delta = 0.1;
+    // create flaot array with 10 elements for desired RPM
+    static float desiredRPM[6] = {50.0, 150.0, 50.0, -50.0, -150.0, -50.0};
+    static int index = 0;
     static int counter = 0;
-    static float average = 0.0;
-
-    if (counter++ > 10)
+    counter++;
+    if (counter == 300)
     {
         counter = 0;
-        voltage += delta;
-        if (fabs(voltage) > MOTORS_MAX_V)
+        index++;
+        if (index == 6)
         {
-            delta = -delta;
+            index = 0;
         }
-        SET_MOTOR_RIGHT(voltage);
-
-        IO_LED1 = !IO_LED1;
-        UART_TX1(0x33);
-        UART_TX1Float(ma_rpm.average);
-        UART_TX1Float(voltage);
-        UART_TX1(~0x33);
     }
+
+    motors_driveRight(desiredRPM[index]);
+    float rpm = QEI_getRPMRight();
+    float voltage = ((1.0 - (float)P1DC3 / PWM_MAX)) * HB_MOTOR_VOLTAGE;
+    UART_TX1(0x33);
+    UART_TX1Float(rpm);
+    UART_TX1Float(desiredRPM[index]);
+    UART_TX1Float(voltage);
+    UART_TX1(~0x33);
+    
+    return 0;
+}
+
+int updateRPM()
+{
+    QEI_updateRPMLeft();
     QEI_updateRPMRight();
-    movingAverage_update(&ma_rpm, QEI_getRPMRight());
     return 0;
 }
 
@@ -59,40 +69,52 @@ int testUART()
 {
 
     UART_TX1(0x33);
-
     UART_TX1(~0x33);
 
     return 0;
 }
 
+int sensorTest()
+{
+    UART_TX1(0x33);
+    UART_TX1(SENSOR_LEFT);
+    UART_TX1(SENSOR_DIAG_LEFT);
+    UART_TX1(SENSOR_FRONT);
+    UART_TX1(SENSOR_DIAG_RIGHT);
+    UART_TX1(SENSOR_RIGHT);
+    UART_TX1(~0x33);
+    return 0;
+}
+
+void startSensorTest(){
+    timers_initTimerInMS(1, 10);
+    timers_registerTimer1Callback(&sensorTest);
+    timers_startTimer(1);
+}
+
+void startRPMTest(){
+    timers_initTimerInMS(1, 10);
+    timers_initTimerInMS(2, 10);
+    timers_registerTimer1Callback(&rpmTest);
+    timers_registerTimer2Callback(&updateRPM);
+    timers_startTimer(1);
+    timers_startTimer(2);
+    
+    SENSORS_ACTIVATE_DIAGONAL = SENSORON;
+    SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
+}
+
 int main()
 {
     boot_setup();
-
-    IO_LED1 = LEDOFF;
-    IO_LED2 = LEDOFF;
-    IO_LED3 = LEDOFF;
-    IO_LED4 = LEDOFF;
-
-    __delay_ms(500);
-
-    
-    movingAverage_init(&ma_rpm, 20);
-
-    timers_initTimerInMS(1, 10);
-    timers_registerTimer1Callback(&rpmTest);
-    timers_startTimer(1);
-
-    // SET_MOTOR_LEFT(2);
-    // SET_MOTOR_RIGHT(2);
+    __delay_ms(1000);
 
     IO_LED1 = LEDON;
     IO_LED2 = LEDON;
     IO_LED3 = LEDON;
     IO_LED4 = LEDON;
-
-    IO_LED_FRONT = LEDON;
-    IO_LED_BACK = LEDON;
+    
+    startRPMTest();
 
     while (1) {}
     return 0;
