@@ -4,7 +4,7 @@ void movingAverage_init(MovingAverage *ma, int windowSize)
 {
     ma->windowSize = windowSize;
     ma->data = (float*)malloc(windowSize * sizeof(float));
-    ma->index = 0.0;
+    ma->index = 0;
     ma->sum = 0.0;
     ma->average = 0.0;
 }
