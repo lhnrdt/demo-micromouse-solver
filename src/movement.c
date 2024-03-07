@@ -77,11 +77,11 @@ float clampCorrection(float correctionRPM, float desiredRPM)
 
 void movement_init()
 {
-    angleController = PID_init(AngleController, 0.1, 0.0, 0.1, 0.0, 0.1, 0.1);
-    offsetController = PID_init(OffsetController, 0.1, 0.0, 0.1, 0.0, 0.1, 0.1);
+    angleController = PID_init(AngleController, 1.0, 0.0, 0.0, 0.0, 100, -100);
+    offsetController = PID_init(OffsetController, 1.0, 0.0, 0.0, 0.0, 100, -100);
 
-    rotationControllerLeft = PID_init(RotationController, 0.1, 0.0, 0.1, 0.0, 0.1, 0.1);
-    rotationControllerRight = PID_init(RotationController, 0.1, 0.0, 0.1, 0.0, 0.1, 0.1);
+    rotationControllerLeft = PID_init(RotationController, 1.0, 0.0, 0.0, 0.0, 100, -100);
+    rotationControllerRight = PID_init(RotationController, 1.0, 0.0, 0.0, 0.0, 100, -100);
 }
 
 void movement_forward(float desiredSpeed)

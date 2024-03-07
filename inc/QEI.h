@@ -18,6 +18,9 @@
 #define ENCODER_RIGHT QEI_getAbsolteAngleDegreesRight()
 #endif
 
+#define RPM_LEFT QEI_getRPMLeft()
+#define RPM_RIGHT QEI_getRPMRight()
+
 
 
 typedef void (*QEICallback)(void); // Typedef for a callback function used in Quadrature Encoder Interface (QEI) module.
@@ -67,7 +70,7 @@ void QEI_removeQEI2Callback(QEICallback callback);
  *
  * @return The absolute angle in degrees.
  */
-long long QEI_getAbsolteAngleDegreesLeft(void);
+long QEI_getAbsolteAngleDegreesLeft(void);
 
 /**
  * @brief Get the absolute angle in degrees.
@@ -76,7 +79,7 @@ long long QEI_getAbsolteAngleDegreesLeft(void);
  *
  * @return The absolute angle in degrees.
  */
-long long QEI_getAbsolteAngleDegreesRight(void);
+long QEI_getAbsolteAngleDegreesRight(void);
 
 /**
  * @brief Interrupt service routine for QEI1 interrupt.

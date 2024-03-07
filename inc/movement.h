@@ -9,6 +9,11 @@
 #define MOVEMENT_H
 
 /**
+ * Initializes the movement module
+ */
+void movement_init();
+
+/**
  * Moves Robot Forward
  * @param speed in m/s
  */

@@ -120,4 +120,9 @@ void UART_TX1Float(float value);
  */
 void UART_TX1Int(int value);
 
+/**
+ * @brief Sends an unsigned int value through UART1
+ */
+void UART_TX1UInt(unsigned int value);
+
 #endif /* UART_H */

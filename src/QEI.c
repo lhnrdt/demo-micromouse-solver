@@ -23,7 +23,7 @@ void QEI_setup(void)
     QEI1CONbits.QEISIDL = 0;                           // Continue in idle mode
     QEI1CONbits.UPDN = 1;                              // Position counter direction 1 = positive; 0 = negative
     QEI1CONbits.QEIM = QEI_XMODE == 4 ? 0b111 : 0b101; // Quadrature Encoder Interface enabled (x4 mode) with position counter reset by match
-    QEI1CONbits.SWPAB = 1;                             // Channel A/B not swapped
+    QEI1CONbits.SWPAB = 0;                             // Channel A/B not swapped
     QEI1CONbits.PCDOUT = 0;                            // Position counter direction status output is disabled (normal I/O pin operation
     QEI1CONbits.POSRES = 0;                            // Position Counter Reset Enable bit
 
@@ -32,6 +32,9 @@ void QEI_setup(void)
 
     IEC3bits.QEI1IE = 1; // Enable QEI1 interrupt
     IFS3bits.QEI1IF = 0; // Clear QEI1 interrupt flag
+
+    // interrupt priority
+    IPC14bits.QEI1IP = 7; // set the QEI1 interrupt priority
 
     MAX1CNT = SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
 
@@ -48,7 +51,9 @@ void QEI_setup(void)
     DFLT2CONbits.QEOUT = 0;    // Digital filter output is disabled
 
     IEC4bits.QEI2IE = 1; // Enable QEI2 interrupt
-    IFS4bits.QEI2IF = 0; // Clear QEI2 interrupt flag
+    IFS4bits.QEI2IF = 6; // Clear QEI2 interrupt flag
+    // interrupt priority
+    IPC18bits.QEI2IP = 7; // set the QEI2 interrupt priority
 
     MAX2CNT = SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
 }
@@ -77,28 +82,31 @@ void QEI_removeQEI2Callback(QEICallback callback)
     QEI2Callback = NULL;
 }
 
-long long QEI_getAbsolteAngleDegreesLeft(void)
+long QEI_getAbsolteAngleDegreesLeft(void)
 {
-    float fracRotation = (float)POS1CNT / MAX1CNT;
+    unsigned int posCount = POS1CNT;
+    float fracRotation = (float)posCount / MAX1CNT;
     return fullRotationsLeft * 360 + fracRotation * 360;
 }
 
-long long QEI_getAbsolteAngleDegreesRight(void)
+long QEI_getAbsolteAngleDegreesRight(void)
 {
-    float fracRotation = (float)POS2CNT / MAX2CNT;
+    unsigned int posCount = POS2CNT;
+    float fracRotation = (float)posCount / MAX2CNT;
     return fullRotationsRight * 360 + fracRotation * 360;
 }
 
 void __attribute__((interrupt, no_auto_psv)) _QEI1Interrupt(void)
 {
+    IFS3bits.QEI1IF = 0; // Clear QEI1 interrupt flag
 
-    IO_LED_FRONT = !IO_LED_FRONT;
-    if (POS1CNT < MAX1CNT / 2)
+    IO_LED1 = !IO_LED1;
+    unsigned int posCount = POS1CNT;
+    if (posCount < MAX1CNT / 2)
         fullRotationsLeft++;
     else
         fullRotationsLeft--;
 
-    IFS3bits.QEI1IF = 0; // Clear QEI1 interrupt flag
 
     if (QEI1Callback != NULL)
     {
@@ -108,14 +116,14 @@ void __attribute__((interrupt, no_auto_psv)) _QEI1Interrupt(void)
 
 void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
 {
-    IO_LED_FRONT = !IO_LED_FRONT;
-
-    if (POS2CNT < MAX2CNT / 2)
+    IO_LED2 = !IO_LED2;
+    IFS4bits.QEI2IF = 0; // Clear QEI2 interrupt flag
+    unsigned int posCount = POS2CNT;
+    if (posCount < MAX2CNT / 2)
         fullRotationsRight++;
     else
         fullRotationsRight--;
 
-    IFS4bits.QEI2IF = 0; // Clear QEI2 interrupt flag
 
     if (QEI2Callback != NULL)
     {
@@ -126,8 +134,8 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
 int QEI_updateRPMLeft(void)
 {
 
-    static long long lastMeasuredPositionLeft = 0;      // Last measured position of motor 1 - used to calculate RPM
-    static unsigned long lastMeasuredTimeLeft = 0; // Last measured time of motor 1 - used to calculate RPM
+    static long lastMeasuredPositionLeft = 0;      // Last measured position of motor 2 - used to calculate RPM
+    static unsigned long lastMeasuredTimeLeft = 0; // Last measured time of motor 2 - used to calculate RPM
 
     long currentPosition = ENCODER_LEFT;
     unsigned long currentTime = timers_getTimeInUS();
@@ -139,7 +147,7 @@ int QEI_updateRPMLeft(void)
     lastMeasuredTimeLeft = currentTime;
 
     float newMeasurement = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
-    lastMeasuredRPMLeft = QEI_RPM_SMOOTHING_FACTOR * newMeasurement + (1 - QEI_RPM_SMOOTHING_FACTOR) * lastMeasuredRPMLeft;
+    lastMeasuredRPMLeft = (1-QEI_RPM_SMOOTHING_FACTOR) * newMeasurement + QEI_RPM_SMOOTHING_FACTOR * lastMeasuredRPMLeft;
 
     return 0;
 }
@@ -147,10 +155,10 @@ int QEI_updateRPMLeft(void)
 int QEI_updateRPMRight(void)
 {
 
-    static long long lastMeasuredPositionRight = 0;      // Last measured position of motor 2 - used to calculate RPM
+    static long lastMeasuredPositionRight = 0;      // Last measured position of motor 2 - used to calculate RPM
     static unsigned long lastMeasuredTimeRight = 0; // Last measured time of motor 2 - used to calculate RPM
 
-    long long currentPosition = ENCODER_RIGHT;
+    long currentPosition = ENCODER_RIGHT;
     unsigned long currentTime = timers_getTimeInUS();
 
     long deltaPosition = currentPosition - lastMeasuredPositionRight;
@@ -160,7 +168,7 @@ int QEI_updateRPMRight(void)
     lastMeasuredTimeRight = currentTime;
 
     float newMeasurement = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
-    lastMeasuredRPMRight = QEI_RPM_SMOOTHING_FACTOR * newMeasurement + (1 - QEI_RPM_SMOOTHING_FACTOR) * lastMeasuredRPMRight;
+    lastMeasuredRPMRight = (1-QEI_RPM_SMOOTHING_FACTOR) * newMeasurement + QEI_RPM_SMOOTHING_FACTOR * lastMeasuredRPMRight;
 
     return 0;
 }

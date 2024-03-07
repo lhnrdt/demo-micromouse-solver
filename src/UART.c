@@ -281,3 +281,12 @@ void UART_TX1Int(int value)
         UART_TX1(value >> (i * 8));
     }
 }
+
+void UART_TX1UInt(unsigned int value)
+{
+    // send each byte of the int
+    for (size_t i = 0; i < sizeof(unsigned int); i++)
+    {
+        UART_TX1(value >> (i * 8));
+    }
+}

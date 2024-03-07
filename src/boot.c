@@ -11,6 +11,8 @@
 #include "timers.h"
 #include <xc.h>
 #include "hBridge.h"
+#include "motors.h"
+#include "movement.h"
 
 /**
  * Calls all the setup functions for the system.
@@ -23,6 +25,7 @@ void boot_setup(void)
     DMA_initADC1toDMA();
     // DMA_initUARTtoDMA();
     motors_init();
+    movement_init();
     ADC_setup1();
     hBridge_setup();
     QEI_setup();

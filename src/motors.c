@@ -24,11 +24,6 @@ void motors_resetIntegralRight()
     PID_resetIntegrator(&motorRightPID);
 }
 
-float RPMToVoltage(float rpm)
-{
-    return rpm * MOTORS_RPM_TO_VOLTAGE_CONSTANT;
-}
-
 void motors_stop()
 {
     SET_MOTOR_LEFT(0);
@@ -39,7 +34,7 @@ void motors_driveLeft(float desiredRPM)
 {
     float currentRPM = QEI_getRPMLeft();
     unsigned long timeStamp = timers_getTimeInUS();
-    float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motorLeftPID, desiredRPM, currentRPM, timeStamp);
+    float controlVoltage = desiredRPM * MOTORS_RPM_TO_VOLTAGE_CONSTANT_LEFT + PID_update(&motorLeftPID, desiredRPM, currentRPM, timeStamp);
     SET_MOTOR_LEFT(controlVoltage);
 }
 
@@ -47,6 +42,6 @@ void motors_driveRight(float desiredRPM)
 {
     float currentRPM = QEI_getRPMRight();
     unsigned long timeStamp = timers_getTimeInUS();
-    float controlVoltage = RPMToVoltage(desiredRPM) + PID_update(&motorRightPID, desiredRPM, currentRPM, timeStamp);
+    float controlVoltage = desiredRPM * MOTORS_RPM_TO_VOLTAGE_CONSTANT_RIGHT + PID_update(&motorRightPID, desiredRPM, currentRPM, timeStamp);
     SET_MOTOR_RIGHT(controlVoltage);
 }
