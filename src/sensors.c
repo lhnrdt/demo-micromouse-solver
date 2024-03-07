@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-uint8_t sensors_to_distance_mm_poly4(unsigned short value12Bit)
+uint8_t sensors_to_distance_mm_poly4(unsigned int value12Bit)
 {
 
     // Polynomial coefficients
@@ -19,7 +19,7 @@ uint8_t sensors_to_distance_mm_poly4(unsigned short value12Bit)
     return (uint8_t)distance_in_mm;
 }
 
-uint8_t sensors_to_distance_mm_poly5(unsigned short value12Bit)
+uint8_t sensors_to_distance_mm_poly5(unsigned int value12Bit)
 {
 
     // Polynomial coefficients
@@ -36,7 +36,7 @@ uint8_t sensors_to_distance_mm_poly5(unsigned short value12Bit)
     return (uint8_t)distance_in_mm;
 }
 
-uint8_t sensors_to_distance_mm_log(unsigned short value12Bit)
+uint8_t sensors_to_distance_mm_log(unsigned int value12Bit)
 {
 
     // Logarithmic coefficients
@@ -55,6 +55,6 @@ uint8_t sensors_to_distance_mm_log(unsigned short value12Bit)
     return (uint8_t)distance_in_mm;
 }
 
-uint8_t sensors_to_distance_mm(unsigned short value12Bit){
+uint8_t sensors_to_distance_mm(unsigned int value12Bit){
     return sensors_to_distance_mm_poly5(value12Bit);
 }
