@@ -22,16 +22,16 @@ void movement_forward(float speed);
 /**
  * Performs a 90 degree left turn
  */
-bool movement_leftTurn();
+int movement_leftTurn();
 
 /**
  * Performs a 90 degree right turn
  */
-bool movement_rightTurn();
+int movement_rightTurn();
 
 /**
  * Performs a 180 degree turn
  */
-bool movement_backTurn();
+int movement_backTurn();
 
 #endif /* MOVEMENT_H */

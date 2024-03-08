@@ -14,7 +14,6 @@
 #include "QEI.h"
 #include "UART.h"
 #include "boot.h"
-#include "config.h"
 #include "configBits.h"
 #include "math.h"
 #include "motors.h"
@@ -28,6 +27,7 @@
 #include "sensors.h"
 #include "DMA.h"
 #include "movement.h"
+#include "config.h"
 
 
 int rpmTest()
@@ -93,7 +93,19 @@ int sensorTest()
 
 int moveForward()
 {
-    movement_forward(0.1);
+    static int activate = 0;
+    static float rpm = 100.0;
+    if (IO_SW1 == 1){
+        activate = 1;
+        __delay_ms(1000);
+    }
+    if(activate == 1){
+        movement_forward(rpm);
+        if(SENSOR_FRONT < 80){
+            motors_stop();
+            return 1;
+        }
+    }
     return 0;
 }
 
@@ -156,6 +168,7 @@ int main()
 {
     boot_setup();
     __delay_ms(1000);
+
 
     IO_LED1 = LEDON;
     IO_LED2 = LEDON;
