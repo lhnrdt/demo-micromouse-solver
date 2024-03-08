@@ -3,6 +3,8 @@
 #include "PID.h"
 #include "QEI.h"
 #include "timers.h"
+#include "UART.h"
+#include "sensors.h"
 
 
 PIDController motorLeftPID; // PID controller for motor 1
@@ -26,8 +28,8 @@ void motors_resetIntegralRight()
 
 void motors_stop()
 {
-    SET_MOTOR_LEFT(0);
-    SET_MOTOR_RIGHT(0);
+    BRAKE_MOTOR_LEFT();
+    BRAKE_MOTOR_RIGHT();
 }
 
 void motors_driveLeft(float desiredRPM)

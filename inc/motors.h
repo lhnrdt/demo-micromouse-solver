@@ -17,6 +17,8 @@
 #include "hBridge.h"
 #define SET_MOTOR_LEFT(voltage) hBridge_setMotor1(voltage);
 #define SET_MOTOR_RIGHT(voltage) hBridge_setMotor2(voltage);
+#define BRAKE_MOTOR_LEFT() hBridge_brakeMotor1();
+#define BRAKE_MOTOR_RIGHT() hBridge_brakeMotor2();
 #endif
 
 /**
