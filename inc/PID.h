@@ -18,6 +18,9 @@ typedef struct
     float lastDError;
     unsigned long lastTime;               // Last time in microseconds
 
+    float maxIntegral; // Max integral
+    float minIntegral; // Min integral
+
     float maxOutput; // Max output
     float minOutput; // Min output
 

@@ -1,4 +1,5 @@
 #include "PID.h"
+#include "config.h"
 
 void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float smoothing, float maxOutput, float minOutput)
 {
@@ -14,6 +15,9 @@ void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float smoothing,
     pid->lastDError = 0.0;
     pid->lastTime = 0;
 
+    pid->maxIntegral = maxOutput / Ki * PID_INTEGRAL_MAX_FACTOR;
+    pid->minIntegral = minOutput / Ki * PID_INTEGRAL_MAX_FACTOR;
+
     pid->maxOutput = maxOutput;
     pid->minOutput = minOutput;
 }
@@ -22,11 +26,11 @@ float PID_update(PIDController *pid, float setPoint, float currentValue, unsigne
 {
     float error = setPoint - currentValue;
 
-    float deltaTime = (timeStamp - pid->lastTime) / 1000000.0;
+    float deltaTime = (float)(timeStamp - pid->lastTime) / 1000000.0;
     pid->lastTime = timeStamp;
 
     // Avoid division by zero
-    if (deltaTime <= 0)
+    if (deltaTime <= 0.0)
     {
         return 0;
     }
@@ -50,6 +54,14 @@ float PID_update(PIDController *pid, float setPoint, float currentValue, unsigne
     else
     {
         pid->errorSum += error * deltaTime;
+        if (pid->errorSum > pid->maxIntegral)
+        {
+            pid->errorSum = pid->maxIntegral;
+        }
+        else if (pid->errorSum < pid->minIntegral)
+        {
+            pid->errorSum = pid->minIntegral;
+        }
     }
     return output;
 }
