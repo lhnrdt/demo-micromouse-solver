@@ -7,6 +7,7 @@
 #include "motors.h"
 #include "QEI.h"
 #include "timers.h"
+#include "UART.h"
 
 #define COSINE_ANGLE 0.7071067
 #define SINE_ANGLE 0.7071067
@@ -63,8 +64,8 @@ float clampCorrection(float correctionRPM, float desiredRPM)
     // Check if the correction RPM is greater than the maximum RPM
     if (fabs(correctionRPM) + fabs(desiredRPM) > MOTORS_MAX_RPM)
     {
-        // Limit the correction RPM to the maximum RPM minus the desired RPM and multiply by -1 if the desired RPM is negative
-        float clampedCorrectionRPM = (MOTORS_MAX_RPM - fabs(desiredRPM)) * (-1) * (correctionRPM < 0);
+        // Limit the correction RPM to the maximum RPM minus the desired RPM and multiply by -1 if the desired RPM is negative else by 1
+        float clampedCorrectionRPM = (MOTORS_MAX_RPM - fabs(desiredRPM)) * (correctionRPM < 0 ? -1 : 1);
         return clampedCorrectionRPM;
     }
     return correctionRPM;
@@ -72,21 +73,21 @@ float clampCorrection(float correctionRPM, float desiredRPM)
 
 void movement_init()
 {
-    PID_init(&angleController, PID_ANGLE_KP, PID_ANGLE_KI, PID_ANGLE_KD, PID_ANGLE_SMOOTHING, PID_ANGLE_MAX_OUTPUT, -PID_ANGLE_MAX_OUTPUT);
-    PID_init(&offsetController, PID_OFFSET_KP, PID_OFFSET_KI, PID_OFFSET_KD, PID_OFFSET_SMOOTHING, PID_OFFSET_MAX_OUTPUT, -PID_OFFSET_MAX_OUTPUT);
+    PID_init(&angleController, MOVEMENT_PID_ANGLE_KP, MOVEMENT_PID_ANGLE_KI, MOVEMENT_PID_ANGLE_KD, MOVEMENT_PID_ANGLE_SMOOTHING, MOVEMENT_PID_ANGLE_MAX_OUTPUT, -MOVEMENT_PID_ANGLE_MAX_OUTPUT);
+    PID_init(&offsetController, MOVEMENT_PID_OFFSET_KP, MOVEMENT_PID_OFFSET_KI, MOVEMENT_PID_OFFSET_KD, MOVEMENT_PID_OFFSET_SMOOTHING, MOVEMENT_PID_OFFSET_MAX_OUTPUT, -MOVEMENT_PID_OFFSET_MAX_OUTPUT);
 
-    PID_init(&rotationControllerLeft, PID_ROTATION_KP, PID_ROTATION_KI, PID_ROTATION_KD, PID_ROTATION_SMOOTHING, PID_ROTATION_MAX_OUTPUT, -PID_ROTATION_MAX_OUTPUT);
-    PID_init(&rotationControllerRight, PID_ROTATION_KP, PID_ROTATION_KI, PID_ROTATION_KD, PID_ROTATION_SMOOTHING, PID_ROTATION_MAX_OUTPUT, -PID_ROTATION_MAX_OUTPUT);
+    PID_init(&rotationControllerLeft, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT);
+    PID_init(&rotationControllerRight, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT);
 }
 
 void movement_forward(float desiredSpeed)
 {
     float desiredRPM = desiredSpeed;
     
-    if (fabs(desiredRPM) > MOTORS_MAX_RPM)
+    if (fabs(desiredRPM) > MOTORS_MAX_RPM * MOVEMENT_FORWARD_MAX_RPM_FACTOR)
     {
         // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
-        desiredRPM = MOTORS_MAX_RPM * (-1) * (desiredRPM < 0) * 0.85;
+        desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
     }
     
     // Calculate the angle error using the left sensors
@@ -119,9 +120,13 @@ void movement_forward(float desiredSpeed)
     // Clamp the correction RPM, so that the maximum RPM is not exceeded
     float clampedCorrectionRPM = clampCorrection(correctionRPM, desiredRPM);
 
+    float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
+    float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
+
     // Drive the motors
-    motors_driveLeft(desiredRPM + clampedCorrectionRPM);
-    motors_driveRight(desiredRPM - clampedCorrectionRPM);
+    motors_driveLeft(desiredRPMLeft);
+    motors_driveRight(desiredRPMRight);
+
 }
 
 int movement_leftTurn()
@@ -137,7 +142,7 @@ int movement_leftTurn()
         goalAngleRight = ENCODER_RIGHT + DELTA_ANGLE_90_DEGREE_TURN;
     }
 
-    if (ENCODER_LEFT <= goalAngleLeft && ENCODER_RIGHT >= goalAngleRight)
+    if (fabs(ENCODER_LEFT - goalAngleLeft) < MOVEMENT_ROTATION_TOLERANCE && fabs(ENCODER_RIGHT - goalAngleRight) < MOVEMENT_ROTATION_TOLERANCE)
     {
         goalReached = 1;
         motors_stop();
@@ -158,8 +163,8 @@ int movement_leftTurn()
 int movement_rightTurn()
 {
     static int goalReached = 1;
-    static int goalAngleLeft = 0;
-    static int goalAngleRight = 0;
+    static long goalAngleLeft = 0;
+    static long goalAngleRight = 0;
 
     if (goalReached == 1)
     {
@@ -167,20 +172,19 @@ int movement_rightTurn()
         goalAngleLeft = ENCODER_LEFT + DELTA_ANGLE_90_DEGREE_TURN;
         goalAngleRight = ENCODER_RIGHT - DELTA_ANGLE_90_DEGREE_TURN;
     }
-
-    if (ENCODER_LEFT >= goalAngleLeft && ENCODER_RIGHT <= goalAngleRight)
+    
+    if (fabs(ENCODER_LEFT - goalAngleLeft) < MOVEMENT_ROTATION_TOLERANCE && fabs(ENCODER_RIGHT - goalAngleRight) < MOVEMENT_ROTATION_TOLERANCE)
     {
         goalReached = 1;
         motors_stop();
     }
-    else
-    {
-        float desiredRPMLeft = PID_update(&rotationControllerLeft, goalAngleLeft, ENCODER_LEFT, timers_getTimeInUS());
-        float desiredRPMRight = PID_update(&rotationControllerRight, goalAngleRight, ENCODER_RIGHT, timers_getTimeInUS());
 
-        motors_driveLeft(desiredRPMLeft);
-        motors_driveRight(desiredRPMRight);
-    }
+    float desiredRPMLeft = PID_update(&rotationControllerLeft, goalAngleLeft, ENCODER_LEFT, timers_getTimeInUS());
+    float desiredRPMRight = PID_update(&rotationControllerRight, goalAngleRight, ENCODER_RIGHT, timers_getTimeInUS());
+
+    motors_driveLeft(desiredRPMLeft);
+    motors_driveRight(desiredRPMRight);
+    
 
     return goalReached;
 }
@@ -198,7 +202,7 @@ int movement_backTurn()
         goalAngleRight = ENCODER_RIGHT + 2 * DELTA_ANGLE_90_DEGREE_TURN;
     }
 
-    if (ENCODER_LEFT <= goalAngleLeft && ENCODER_RIGHT >= goalAngleRight)
+    if (fabs(ENCODER_LEFT - goalAngleLeft) < MOVEMENT_ROTATION_TOLERANCE && fabs(ENCODER_RIGHT - goalAngleRight) < MOVEMENT_ROTATION_TOLERANCE)
     {
         goalReached = 1;
         motors_stop();
