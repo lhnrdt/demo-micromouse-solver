@@ -118,7 +118,7 @@ void timers_startGlobalTimekeeping()
     PR5 = 0b0001000111100001; //  Load 32-bit period value (msw)
     PR4 = 0b1010001100000000; //  Load 32-bit period value (lsw)
 
-    IPC7bits.T5IP = 0x01; // Set Timer5 interrupt priority level to 1
+    IPC7bits.T5IP = 0x07; // Set Timer5 interrupt priority level to 1
     IFS1bits.T5IF = 0;    // Reset Timer5 interrupt flag
     IEC1bits.T5IE = 1;    // Enable Timer5 interrupt
 
@@ -181,21 +181,13 @@ void timers_stopTimer(size_t timerNumber)
 void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
 {
     IFS0bits.T1IF = 0; // reset Timer 1 interrupt flag
-
-    if (!timer1StopFlag)
-        timer1StopFlag = callbackList_executeAll(&timer1Callbacks);
-    else
-        T1CONbits.TON = 0;
+    T1CONbits.TON = !callbackList_executeAll(&timer1Callbacks);
 }
 
 void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
 {
     IFS0bits.T2IF = 0; // reset Timer 2 interrupt flag
-
-    if (!timer2StopFlag)
-        timer2StopFlag = callbackList_executeAll(&timer2Callbacks);
-    else
-        T2CONbits.TON = 0;
+    T2CONbits.TON = !callbackList_executeAll(&timer2Callbacks);
 }
 
 /**

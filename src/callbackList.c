@@ -45,19 +45,34 @@ void callbackList_append(CallbackList *list, TimerCallback callback)
     list->size++;
 }
 
+void callbackList_remove(CallbackList *list, size_t index)
+{
+    for (size_t i = index; i < list->size - 1; i++)
+    {
+        list->callbacks[i] = list->callbacks[i + 1];
+    }
+    list->size--;
+}
+
 /**
  * Executes all callbacks in the list
- * @return 1 if the stop flag was set by any callback, 0 otherwise
+ * @return 1 if the list is empty, 0 otherwise
  */
 int callbackList_executeAll(CallbackList *list)
 {
-    int stopFlag = 0;
+    if (list->size == 0)
+    {
+        return 1;
+    }
     for (size_t i = 0; i < list->size; i++)
     {
         TimerCallback callback = list->callbacks[i];
-        stopFlag |= callback();
+        if (callback() == 1)
+        {
+            callbackList_remove(list, i);
+        }
     }
-    return stopFlag;
+    return 0;
 }
 
 /**
