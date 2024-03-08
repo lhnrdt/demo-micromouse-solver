@@ -22,7 +22,7 @@
 #define QEI_XMODE 4 // [counts per pulse]
 
 /* UART defines */
-#define UART_BAUD_RATE 57600 // Baud rate for UART1 [bytes/s]
+#define UART_BAUD_RATE 115200     // Baud rate for UART1 [bytes/s]
 
 /* Sensor defines */
 #define SENSORS_N 7            // Number of sensors on the micromouse

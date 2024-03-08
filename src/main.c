@@ -27,45 +27,10 @@
 #include "timers.h"
 #include <libpic30.h>
 
-volatile int waitForStart = 1;
-
-/**
- * @brief Clears the wait flag
- */
-void clearWaitFlag()
+int uartTest(void)
 {
-    waitForStart = 0;
-}
-
-void countDown(int ms)
-{
-
-    __delay_ms(ms / 4);
-    IO_LED4 = LEDOFF;
-    __delay_ms(ms / 4);
-    IO_LED5 = LEDOFF;
-    __delay_ms(ms / 4);
-    IO_LED6 = LEDOFF;
-    __delay_ms(ms / 4);
-}
-
-int driveToWall(void)
-{
-
-    if (SIM_SENSOR_FRONT > 4000)
-    {
-        simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, 0, &UART_TX1);
-        simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, 0, &UART_TX1);
-        return 1;
-    }
-    return 0;
-}
-
-int toggleLED(void)
-{
-    IO_LED4 = !IO_LED4;
-    IO_LED5 = !IO_LED5;
-    IO_LED6 = !IO_LED6;
+    IO_LED7 = !IO_LED7;
+    UART_TX1String("Hello, world!\n");
     return 0;
 }
 
@@ -73,31 +38,11 @@ int main()
 {
     boot_setup();
 
-    // register the callback for the switch
-    switches_registerSW1Callback(&clearWaitFlag);
-
-    // turn on all the LEDs
-    IO_LED4 = LEDON;
-    IO_LED5 = LEDON;
-    IO_LED6 = LEDON;
-
-    // wait for the simulator to be ready
-    while (waitForStart) {}
-
-    simulation_requestEnableAllSensors(1, &UART_TX1);
-    simulation_requestEnableTXSensors(1, &UART_TX1);
-
-    countDown(1000);
-
-    simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, .1, &UART_TX1);
-    simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, .1, &UART_TX1);
-
-    timers_initTimerInMS(1, 100);
-    timers_registerTimer1Callback(&toggleLED);
-    timers_startTimer(1);
+    // timers_initTimerInMS(1, 500);
+    // timers_registerTimer1Callback(&uartTest);
+    // timers_startTimer(1);
 
     while (1) {}
 
-    timers_clearTimer1Callbacks();
     return 0;
 }

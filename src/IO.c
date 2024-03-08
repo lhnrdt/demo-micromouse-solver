@@ -22,7 +22,7 @@ void IO_setup()
     TRISBbits.TRISB13 = 0; // LED6
     TRISBbits.TRISB12 = 0; // LED7
 
-    TRISBbits.TRISB8 = 0; // UART1 TX
+    TRISBbits.TRISB3 = 0; // UART1 TX
 
     // PIN MAPPING
 
@@ -36,7 +36,7 @@ void IO_setup()
 
     // OUTPUT PIN receives data from which PERIPHERAL,
     // see table 11-2 in datasheet to check peripheral codes
-    RPOR4bits.RP8R = 0b00011; // output bin RP8 gets data from peripheral U1 TX
+    RPOR1bits.RP3R = 0b00011; // output bin RP8 gets data from peripheral U1 TX
 
     // after mapping we lock again
     __builtin_write_OSCCONL(OSCCON | 0x40); // Lock PPS registers (lock again!)

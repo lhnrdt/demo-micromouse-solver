@@ -136,8 +136,8 @@ void __attribute__((__interrupt__, auto_psv)) _T5Interrupt(void)
 unsigned long timers_getTimeInUS()
 {
     // the value of the 32-bit timer is incremented every 200ns
-    unsigned long msw = TMR5HLD; // store in 32bit variable to make room for shifting
     unsigned long lsw = TMR4;    // store in 32bit variable to make room for shifting
+    unsigned long msw = TMR5HLD; // store in 32bit variable to make room for shifting
     unsigned long usSinceFullMinute = (msw << 16 | lsw) / 5;
 
     // 60e6us per minute
