@@ -147,8 +147,11 @@ int QEI_updateRPMLeft(void)
     lastMeasuredTimeLeft = currentTime;
 
     float newMeasurement = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
-    lastMeasuredRPMLeft = (1-QEI_RPM_SMOOTHING_FACTOR) * newMeasurement + QEI_RPM_SMOOTHING_FACTOR * lastMeasuredRPMLeft;
 
+    if (fabs(newMeasurement) < MOTORS_MAX_RPM)
+    {
+        lastMeasuredRPMLeft = (1-QEI_RPM_SMOOTHING_FACTOR) * newMeasurement + QEI_RPM_SMOOTHING_FACTOR * lastMeasuredRPMLeft;
+    }
     return 0;
 }
 
@@ -168,7 +171,11 @@ int QEI_updateRPMRight(void)
     lastMeasuredTimeRight = currentTime;
 
     float newMeasurement = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
-    lastMeasuredRPMRight = (1-QEI_RPM_SMOOTHING_FACTOR) * newMeasurement + QEI_RPM_SMOOTHING_FACTOR * lastMeasuredRPMRight;
+
+    if (fabs(newMeasurement) < MOTORS_MAX_RPM)
+    {
+        lastMeasuredRPMRight = (1-QEI_RPM_SMOOTHING_FACTOR) * newMeasurement + QEI_RPM_SMOOTHING_FACTOR * lastMeasuredRPMRight;
+    }
 
     return 0;
 }
