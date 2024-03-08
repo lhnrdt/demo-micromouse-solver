@@ -39,6 +39,20 @@ void hBridge_setup();
 void hBridge_standby();
 
 /**
+ * @brief Brakes motor 1.
+ *
+ * This function applies a brake to motor 1, effectively stopping it.
+ */
+void hBridge_brakeMotor1();
+
+/**
+ * @brief Brakes motor 2.
+ *
+ * This function applies a brake to motor 2, effectively stopping it.
+ */
+void hBridge_brakeMotor2();
+
+/**
  * @brief Sets the voltage for motor 1.
  *
  * This function sets the voltage for motor 1 and sets the PWM duty cycle

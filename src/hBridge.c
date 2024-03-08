@@ -17,6 +17,20 @@ void hBridge_standby()
     HB_STB = 0;
 }
 
+void hBridge_brakeMotor1()
+{
+    HB_A_IN_1 = 1;
+    HB_A_IN_2 = 1;
+    PWM_setDC(HB_A_PWM, 0);
+}
+
+void hBridge_brakeMotor2()
+{
+    HB_B_IN_1 = 1;
+    HB_B_IN_2 = 1;
+    PWM_setDC(HB_B_PWM, 0);
+}
+
 void hBridge_setMotor1(float voltage)
 {
     HB_STB = 1;
