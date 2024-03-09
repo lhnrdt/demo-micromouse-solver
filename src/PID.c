@@ -1,5 +1,6 @@
 #include "PID.h"
 #include "config.h"
+#include "timers.h"
 
 void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float smoothing, float maxOutput, float minOutput)
 {
@@ -22,9 +23,11 @@ void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float smoothing,
     pid->minOutput = minOutput;
 }
 
-float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStamp)
+float PID_update(PIDController *pid, float setPoint, float currentValue)
 {
     float error = setPoint - currentValue;
+
+    unsigned long timeStamp = timers_getTimeInUS();
 
     float deltaTime = (float)(timeStamp - pid->lastTime) / 1000000.0;
     pid->lastTime = timeStamp;

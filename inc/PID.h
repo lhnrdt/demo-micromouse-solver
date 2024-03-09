@@ -43,10 +43,9 @@ void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float smoothing,
  * @param pid PID controller
  * @param setPoint Set point
  * @param currentValue Current value
- * @param timeStamp Time stamp in microseconds
  * @return The output
  */
-float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStamp);
+float PID_update(PIDController *pid, float setPoint, float currentValue);
 
 /**
  * Resets the integrator
