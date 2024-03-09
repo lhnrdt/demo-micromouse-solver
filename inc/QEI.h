@@ -14,16 +14,18 @@
 #define ENCODER_LEFT simulation_getSensorReading(5)      // left encoder reading
 #define ENCODER_RIGHT simulation_getSensorReading(6)     // right encoder readingxs
 #else
-#define ENCODER_LEFT QEI_getAbsolteAngleDegreesLeft()
-#define ENCODER_RIGHT QEI_getAbsolteAngleDegreesRight()
+#define ENCODER_LEFT QEI_getAngleLeft()
+#define ENCODER_RIGHT QEI_getAngleRight()
 #endif
 
 #define RPM_LEFT QEI_getRPMLeft()
 #define RPM_RIGHT QEI_getRPMRight()
 
-
-
-typedef void (*QEICallback)(void); // Typedef for a callback function used in Quadrature Encoder Interface (QEI) module.
+typedef struct
+{
+    long fullRotations;  // Full rotations 
+    float RPM;          // Last calculated RPM
+} QEIState;
 
 /**
  * @brief Sets up the Quadrature Encoder Interface (QEI).
@@ -34,43 +36,11 @@ typedef void (*QEICallback)(void); // Typedef for a callback function used in Qu
 void QEI_setup(void);
 
 /**
- * Registers a callback function for QEI1.
- *
- * @param callback The callback function to be registered.
- */
-void QEI_registerQEI1Callback(QEICallback callback);
-
-/**
- * Registers a callback function for QEI2.
- *
- * @param callback The callback function to be registered.
- */
-void QEI_registerQEI2Callback(QEICallback callback);
-
-/**
- * @brief Removes the specified callback function from the QEI1 module.
- *
- * This function removes the specified callback function from the QEI1 module.
- *
- * @param callback The callback function to be removed.
- */
-void QEI_removeQEI1Callback(QEICallback callback);
-
-/**
- * @brief Removes the specified callback function from the QEI2 module.
- *
- * This function removes the specified callback function from the QEI2 module.
- *
- * @param callback The callback function to be removed.
- */
-void QEI_removeQEI2Callback(QEICallback callback);
-
-/**
  * @brief Get the absolute angle in degrees for QEI1.
  *
  * @return The absolute angle in degrees.
  */
-long QEI_getAbsolteAngleDegreesLeft(void);
+long QEI_getAngleLeft(void);
 
 /**
  * @brief Get the absolute angle in degrees.
@@ -79,7 +49,7 @@ long QEI_getAbsolteAngleDegreesLeft(void);
  *
  * @return The absolute angle in degrees.
  */
-long QEI_getAbsolteAngleDegreesRight(void);
+long QEI_getAngleRight(void);
 
 /**
  * @brief Interrupt service routine for QEI1 interrupt.
