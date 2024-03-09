@@ -35,7 +35,7 @@ void DMA_initUARTtoDMA(void)
     // Interrupt settings
     IFS0bits.DMA0IF = 0; // Clear DMA interrupt flag
     IEC0bits.DMA0IE = 1; // enable interrupt to keep track of which buffer is being written to
-    IPC1bits.DMA0IP = 7; // set priority of interrupt
+    IPC1bits.DMA0IP = DMA_UART_PRIORITY; // set priority of interrupt
 
     DMA0CONbits.CHEN = 1; // enable channel
 }
@@ -52,7 +52,7 @@ void DMA_initADC1toDMA(void)
     // Interrupt settings
     IFS2bits.DMA4IF = 0;  // Clear DMA interrupt
     IEC2bits.DMA4IE = 0;  // disable interrupt
-    IPC11bits.DMA4IP = 5; // set priority of interrupt
+    IPC11bits.DMA4IP = DMA_ADC_PRIORITY; // set priority of interrupt
 
     DMA4CONbits.CHEN = 1; // enable channel
 }

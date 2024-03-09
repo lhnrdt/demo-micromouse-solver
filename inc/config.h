@@ -15,6 +15,20 @@
 /* Oscillator defines */
 #define PLL_FREQUENCY 20000000UL // Crystal frequency (currently supports 7.3728Mhz, 16MHz and 20MHz) [Hz]
 
+/* Interrupt Priorities*/
+#define TIMER1_PRIORITY 4
+#define TIMER2_PRIORITY 5
+
+#define TIMER_GLOBAL_PRIORITY 7
+
+#define QEI_PRIORITY 6
+
+#define UART1_PRIORITY 5
+
+#define DMA_ADC_PRIORITY 5
+#define DMA_UART_PRIORITY 7
+
+
 /* Pulse width modulation defines */
 #define PWM_FREQUENCY 25000 // PWM frequency in [Hz]
 
@@ -38,25 +52,25 @@
 /*Movement PID Defines*/
 #define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85
 #define MOVEMENT_RPM_ZERO_TOLERANCE 5.0
-#define MOVEMENT_ROTATION_TOLERANCE 5.0
+#define MOVEMENT_ROTATION_TOLERANCE 2.0
 
-#define MOVEMENT_PID_ANGLE_KP 1.0
+#define MOVEMENT_PID_ANGLE_KP 0.3
 #define MOVEMENT_PID_ANGLE_KI 0.0
-#define MOVEMENT_PID_ANGLE_KD 0.0
-#define MOVEMENT_PID_ANGLE_SMOOTHING 0.0
+#define MOVEMENT_PID_ANGLE_KD 0.05
+#define MOVEMENT_PID_ANGLE_SMOOTHING 0.5
 #define MOVEMENT_PID_ANGLE_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
 
-#define MOVEMENT_PID_OFFSET_KP 1.0
+#define MOVEMENT_PID_OFFSET_KP 0.3
 #define MOVEMENT_PID_OFFSET_KI 0.0
-#define MOVEMENT_PID_OFFSET_KD 0.0
-#define MOVEMENT_PID_OFFSET_SMOOTHING 0.0
+#define MOVEMENT_PID_OFFSET_KD 0.05
+#define MOVEMENT_PID_OFFSET_SMOOTHING 0.5
 #define MOVEMENT_PID_OFFSET_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
 
-#define MOVEMENT_PID_ROTATION_KP 5.0
+#define MOVEMENT_PID_ROTATION_KP 4.0
 #define MOVEMENT_PID_ROTATION_KI 0.0
 #define MOVEMENT_PID_ROTATION_KD 0.0
 #define MOVEMENT_PID_ROTATION_SMOOTHING 0.9
-#define MOVEMENT_PID_ROTATION_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
+#define MOVEMENT_PID_ROTATION_MAX_OUTPUT (MOTORS_MAX_RPM * 0.25)
 
 /* Sensor defines */
 #define SENSORS_N 5            // Number of sensors on the micromouse
@@ -130,6 +144,6 @@
 #define M_PI 3.14159265358979323846 // Pi constant
 #define US_TO_MIN 1.66667e-8 // Conversion factor from microseconds to minutes
 #define SPEED_TO_RPM_FACTOR (60.0 * 1000.0 / (M_PI * ROBOT_WHEEL_DIAMETER)) // Conversion factor from speed in meter per second to RPM
-#define DELTA_ANGLE_90_DEGREE_TURN (((ROBOT_WHEEL_SPACING / 4) / ROBOT_WHEEL_DIAMETER) * 360) * 1.13 // Wheel turn angle required for a 90 degree turn (in degrees)
+#define DELTA_ANGLE_90_DEGREE_TURN (((ROBOT_WHEEL_SPACING / 4) / ROBOT_WHEEL_DIAMETER) * 360) * 1.16 // Wheel turn angle required for a 90 degree turn (in degrees)
     
 #endif

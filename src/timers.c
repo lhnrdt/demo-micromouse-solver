@@ -63,7 +63,7 @@ void timers_initTimer1(unsigned int period, int prescaleBits)
     TMR1 = 0x00;          // Clear timer register
     PR1 = period;         // set Timer 1 period register ()
     IFS0bits.T1IF = 0;    // reset Timer 1 interrupt flag
-    IPC0bits.T1IP = 0x02; // set Timer1 interrupt priority level to 4
+    IPC0bits.T1IP = TIMER1_PRIORITY; // set Timer1 interrupt priority level to 4
     IEC0bits.T1IE = 1;    // enable Timer 1 interrupt
     T1CONbits.TON = 0;    // leave timer disabled initially
 
@@ -87,7 +87,7 @@ void timers_initTimer2(unsigned int period, int prescaleBits)
     T2CONbits.TCS = 0;              // select internal FCY clock source
     T2CONbits.TGATE = 0;            // gated time accumulation disabled
     IFS0bits.T2IF = 0;              // reset Timer 2 interrupt flag
-    IPC1bits.T2IP = 5;              // set Timer2 interrupt priority level to 5
+    IPC1bits.T2IP = TIMER2_PRIORITY;              // set Timer2 interrupt priority level to 5
     IEC0bits.T2IE = 1;              // enable Timer 2 interrupt
     T2CONbits.TON = 0;              // leave timer disabled initially
 
@@ -118,7 +118,7 @@ void timers_startGlobalTimekeeping()
     PR5 = 0b0001000111100001; //  Load 32-bit period value (msw)
     PR4 = 0b1010001100000000; //  Load 32-bit period value (lsw)
 
-    IPC7bits.T5IP = 0x07; // Set Timer5 interrupt priority level to 1
+    IPC7bits.T5IP = TIMER_GLOBAL_PRIORITY; // Set Timer5 interrupt priority level to 1
     IFS1bits.T5IF = 0;    // Reset Timer5 interrupt flag
     IEC1bits.T5IE = 1;    // Enable Timer5 interrupt
 
