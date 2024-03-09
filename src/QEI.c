@@ -114,8 +114,8 @@ int QEI_updateRPM(void)
     unsigned long deltaTime = currentTime - lastTime;
 
 
-    float rpmLeft = (float)deltaPositionLeft / deltaTime * 1000000 * 60 / 360;
-    float rpmRight = (float)deltaPositionRight / deltaTime * 1000000 * 60 / 360;
+    float rpmLeft = ((float)deltaPositionLeft / deltaTime) * DEG_PER_US_TO_RPM_FACTOR;
+    float rpmRight = ((float)deltaPositionRight / deltaTime) * DEG_PER_US_TO_RPM_FACTOR;
 
     if (fabs(rpmLeft) < MOTORS_MAX_RPM)
     {
