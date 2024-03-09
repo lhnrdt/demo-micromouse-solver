@@ -124,7 +124,7 @@
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0 // Distance from the side sensors to the center of the robot [mm]
 #define ROBOT_SENSOR_TRIANGLE_OFFSET_SIDE 34.5 // Distane from the side sensors to the intersection of the diagonal sensors [mm]
 #define ROBOT_SENSOR_TRIANGLE_OFFSET_DIAG 35.95 // Distane from the diagonal sensors to the intersection of the side sensors [mm]
-#define ROBOT_SENSOR_TRIANGLE_ANGLE (45.0 * M_PI / 180.0) // Angle between the side sensors and the diagonal sensors [rad]
+#define ROBOT_SENSOR_TRIANGLE_ANGLE 0.7853981 // (45 * PI/180) - Angle between the side sensors and the diagonal sensors [rad]
 #define ROBOT_WHEEL_DIAMETER 60.0 // Diameter of the wheels [mm]
 #define ROBOT_WHEEL_SPACING 94.0 // Distance between the wheels [mm]
 
@@ -140,10 +140,16 @@
 #define DISABLE_TX 0x00              // Disable transmission of sensor data message [byte]
 #define REQUEST_RESET 0xab           // Reset message byte
 
+/* Maze Defines */
+#define MAZE_SIZE 5 // Number of rows and columns in the maze
+#define MAZE_CELL_SIZE 180.0 // Size of the cells [mm]
+#define MAZE_WALL_THICKNESS 12.0 // Thickness of the walls [mm]
+
 /* Constants*/
 #define M_PI 3.14159265358979323846 // Pi constant
-#define US_TO_MIN 1.66667e-8 // Conversion factor from microseconds to minutes
-#define SPEED_TO_RPM_FACTOR (60.0 * 1000.0 / (M_PI * ROBOT_WHEEL_DIAMETER)) // Conversion factor from speed in meter per second to RPM
-#define DELTA_ANGLE_90_DEGREE_TURN (((ROBOT_WHEEL_SPACING / 4) / ROBOT_WHEEL_DIAMETER) * 360) * 1.16 // Wheel turn angle required for a 90 degree turn (in degrees)
+#define US_TO_MIN 1.66667e-8 // 1 / 60e6 - Conversion factor from microseconds to minutes
+#define SPEED_TO_RPM_FACTOR 318.3098862 // 60.0 * 1000.0 / (M_PI * ROBOT_WHEEL_DIAMETER) - Conversion factor from speed in meter per second to RPM
+#define ROTATION_TO_WHEEL_FACTOR 1.8173 // ROBOT_WHEEL_SPACING / ROBOT_WHEEL_DIAMETER * 1.16(Magic Number) - Conversion factor from rotation in radians to wheel rotation
+#define DEG_PER_US_TO_RPM_FACTOR 166666.6 // 1e6 * 60 / 360 - Conversion factor from degrees per microsecond to RPM
     
 #endif
