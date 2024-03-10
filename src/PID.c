@@ -1,51 +1,83 @@
 #include "PID.h"
 #include "config.h"
 #include "timers.h"
+#include "UART.h"
 
-void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float smoothing, float maxOutput, float minOutput)
+float basicFeedForward(float setPoint, float currentValue){
+    return 0.0;
+}
+
+void PID_init(PIDController *pid, int ID, float Kp, float Ki, float Kd, float smoothing, float maxSetPointChangePerSecond, float maxOutput, float minOutput)
 {
+    pid->ID = ID;
+
     pid->Kp = Kp;
     pid->Ki = Ki;
     pid->Kd = Kd;
     
-    pid->smooothing = smoothing;
+    pid->smoothing = smoothing;
 
-    pid->errorSum = 0.0;
+    pid->lastSetPoint = 0.0;
+    pid->maxSetPointChangePerSecond = maxSetPointChangePerSecond;
 
+    pid->lastTimeStamp = timers_getTimeInUS();
     pid->lastError = 0.0;
     pid->lastDError = 0.0;
-    pid->lastTime = 0;
+    pid->errorSum = 0.0;
 
     pid->maxIntegral = maxOutput / Ki * PID_INTEGRAL_MAX_FACTOR;
     pid->minIntegral = minOutput / Ki * PID_INTEGRAL_MAX_FACTOR;
 
     pid->maxOutput = maxOutput;
     pid->minOutput = minOutput;
+
+    pid->feedForward = &basicFeedForward;
 }
 
 float PID_update(PIDController *pid, float setPoint, float currentValue)
 {
-    float error = setPoint - currentValue;
 
-    unsigned long timeStamp = timers_getTimeInUS();
-
-    float deltaTime = (float)(timeStamp - pid->lastTime) / 1000000.0;
-    pid->lastTime = timeStamp;
+    unsigned long timeStamp = timers_getTimeInUS(); // Get the current time in microseconds
+    long deltaTime = timeStamp - pid->lastTimeStamp; // Calculate the time difference in seconds
+    pid->lastTimeStamp = timeStamp; // Update the last time stamp
 
     // Avoid division by zero
-    if (deltaTime <= 0.0)
+    if (deltaTime <= 0.0 || deltaTime > PID_MAX_DELTA_T)
     {
         return 0;
     }
 
-    // Calculate derivative error with smoothing
-    float dError = pid->lastDError * pid->smooothing + (1 - pid->smooothing) * (error - pid->lastError) / deltaTime;
+    float deltaSeconds = (float)deltaTime * US_TO_SEC;
+
+    // Limit the maximum change in set point
+    float maxChange = pid->maxSetPointChangePerSecond * deltaSeconds; // Calculate the maximum change in set point
+    float rampedSetPoint = setPoint; // Calculate the new set point
+    if (setPoint - pid->lastSetPoint > maxChange)
+    {
+        rampedSetPoint = pid->lastSetPoint + maxChange;
+        pid->errorSum = 0;
+    }
+    else if (setPoint - pid->lastSetPoint < -maxChange)
+    {
+        pid->errorSum = 0;
+        rampedSetPoint = pid->lastSetPoint - maxChange;
+    }
+
+    pid->lastSetPoint = rampedSetPoint; // Update the last set point
+
+    float error = rampedSetPoint - currentValue; // Calculate the error
+
+    // Calculate the derivative error with smoothing
+    float dError = pid->lastDError * pid->smoothing + (1 - pid->smoothing) * (error - pid->lastError) / deltaSeconds; 
     
-    pid->lastError = error;
-    pid->lastDError = dError;
+    pid->lastError = error; // Update the last control value
+    pid->lastDError = dError; // Update the last derivative error
 
-    float output = pid->Kp * error + pid->Ki * pid->errorSum + pid->Kd * dError;
+    float feedForward = pid->feedForward(rampedSetPoint, currentValue); // Calculate the feed forward
 
+    float output = feedForward + pid->Kp * error + pid->Ki * pid->errorSum + pid->Kd * dError; // Calculate the output
+
+    // Limit the output
     if (output > pid->maxOutput)
     {
         output = pid->maxOutput;
@@ -56,7 +88,8 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
     }
     else
     {
-        pid->errorSum += error * deltaTime;
+        // Update the integral error if the output is within the limits
+        pid->errorSum += error * deltaSeconds;
         if (pid->errorSum > pid->maxIntegral)
         {
             pid->errorSum = pid->maxIntegral;
@@ -66,10 +99,41 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
             pid->errorSum = pid->minIntegral;
         }
     }
+
+
+    // Print All PID data to the UART
+    if (pid->ID == MOTORS_PID_LEFT_ID)
+    {
+        UART_TX1(0x33);
+        UART_TX1Float(setPoint);
+        UART_TX1Float(rampedSetPoint);
+        UART_TX1Float(currentValue);
+        UART_TX1Float(dError);
+        UART_TX1Float(output);
+        UART_TX1(~0x33);
+    }
+
     return output;
 }
 
 void PID_resetIntegrator(PIDController *pid)
 {
     pid->errorSum = 0;
+}
+
+void PID_resetDerivative(PIDController *pid)
+{
+    pid->lastError = 0;
+    pid->lastDError = 0;
+}
+
+void PID_reset(PIDController *pid)
+{
+    PID_resetIntegrator(pid);
+    PID_resetDerivative(pid);
+}
+
+void PID_setFeedForward(PIDController *pid, FeedForward feedForward)
+{
+    pid->feedForward = feedForward;
 }
