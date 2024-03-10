@@ -26,7 +26,9 @@
 #define UART1_PRIORITY 5
 
 #define DMA_ADC_PRIORITY 5
-#define DMA_UART_PRIORITY 7
+#define DMA_UART_PRIORITY 1
+
+#define SWITCH_PRIORITY 3
 
 
 /* Pulse width modulation defines */
@@ -34,7 +36,8 @@
 
 /* Quadrature encoder defines */
 #define QEI_XMODE 4 // [counts per pulse]
-#define QEI_RPM_SMOOTHING_FACTOR 0.5 // Smoothing factor for the RPM calculation
+#define QEI_RPM_SMOOTHING_FACTOR 0.8 // Smoothing factor for the RPM calculation
+#define QEI_MAX_DELTA_T 1e6 // Max time between updates [us]
 
 /* UART defines */
 #define UART_BAUD_RATE 57600 // Baud rate for UART1 [bytes/s]
@@ -45,32 +48,6 @@
 #define RP_QEI1_B 22              // QEI1 B input pin
 #define RP_QEI2_A 25              // QEI2 A input pin
 #define RP_QEI2_B 24              // QEI2 B input pin
-
-/*General PID Defines*/
-#define PID_INTEGRAL_MAX_FACTOR 0.5
-
-/*Movement PID Defines*/
-#define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85
-#define MOVEMENT_RPM_ZERO_TOLERANCE 5.0
-#define MOVEMENT_ROTATION_TOLERANCE 2.0
-
-#define MOVEMENT_PID_ANGLE_KP 0.3
-#define MOVEMENT_PID_ANGLE_KI 0.0
-#define MOVEMENT_PID_ANGLE_KD 0.05
-#define MOVEMENT_PID_ANGLE_SMOOTHING 0.5
-#define MOVEMENT_PID_ANGLE_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
-
-#define MOVEMENT_PID_OFFSET_KP 0.3
-#define MOVEMENT_PID_OFFSET_KI 0.0
-#define MOVEMENT_PID_OFFSET_KD 0.05
-#define MOVEMENT_PID_OFFSET_SMOOTHING 0.5
-#define MOVEMENT_PID_OFFSET_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
-
-#define MOVEMENT_PID_ROTATION_KP 4.0
-#define MOVEMENT_PID_ROTATION_KI 0.0
-#define MOVEMENT_PID_ROTATION_KD 0.0
-#define MOVEMENT_PID_ROTATION_SMOOTHING 0.9
-#define MOVEMENT_PID_ROTATION_MAX_OUTPUT (MOTORS_MAX_RPM * 0.25)
 
 /* Sensor defines */
 #define SENSORS_N 5            // Number of sensors on the micromouse
@@ -108,6 +85,40 @@
 /* Switch defines */
 #define IO_SW1 !PORTAbits.RA1 // SW1 pin
 
+/*General PID Defines*/
+#define PID_INTEGRAL_MAX_FACTOR 0.5 
+#define PID_MAX_DELTA_T 1e6 // Max time between updates [us]
+
+/*Movement PID Defines*/
+#define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85
+#define MOVEMENT_RPM_ZERO_TOLERANCE 5.0
+#define MOVEMENT_ROTATION_TOLERANCE 3.0
+
+#define MOVEMENT_PID_ANGLE_ID 2
+#define MOVEMENT_PID_ANGLE_KP 0.3
+#define MOVEMENT_PID_ANGLE_KI 0.0
+#define MOVEMENT_PID_ANGLE_KD 0.05
+#define MOVEMENT_PID_ANGLE_SMOOTHING 0.5
+#define MOVEMENT_PID_ANGLE_MAX_ACC 0.0
+#define MOVEMENT_PID_ANGLE_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
+
+#define MOVEMENT_PID_OFFSET_ID 3
+#define MOVEMENT_PID_OFFSET_KP 0.3
+#define MOVEMENT_PID_OFFSET_KI 0.0
+#define MOVEMENT_PID_OFFSET_KD 0.05
+#define MOVEMENT_PID_OFFSET_SMOOTHING 0.5
+#define MOVEMENT_PID_OFFSET_MAX_ACC 0.0
+#define MOVEMENT_PID_OFFSET_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
+
+#define MOVEMENT_PID_ROTATION_LEFT_ID 4
+#define MOVEMENT_PID_ROTATION_RIGHT_ID 5
+#define MOVEMENT_PID_ROTATION_KP 2.0
+#define MOVEMENT_PID_ROTATION_KI 0.0
+#define MOVEMENT_PID_ROTATION_KD 0.0
+#define MOVEMENT_PID_ROTATION_SMOOTHING 0.5
+#define MOVEMENT_PID_ROTATION_MAX_ACC 7000
+#define MOVEMENT_PID_ROTATION_MAX_OUTPUT (MOTORS_MAX_RPM * 0.6)
+
 /* Motors config */
 #define MOTORS_GEAR_RATIO 33         // Gear ratio of the motors  [gear ratio:1]
 #define MOTORS_BITS_OF_RESOLUTION 10 // Bits of resolution of the encoder [nbits]
@@ -115,10 +126,15 @@
 #define MOTORS_RPM_TO_VOLTAGE_CONSTANT_RIGHT 0.03125 // Constant to convert RPM to voltage [V/RPM]
 #define MOTORS_MAX_V 6.0               // Max voltage of Motor [V]
 #define MOTORS_MAX_RPM 200             // Max RPM of Motor [RPM]
-#define MOTORS_PID_KP 0.025//0.03            // PID controller Gain constant
-#define MOTORS_PID_KI 0.05//0.025            // PID controller Integral constant
-#define MOTORS_PID_KD 0.0001//0.0001            // PID controller Derivative constant
+
+/* Motors PID Defines*/
+#define MOTORS_PID_LEFT_ID 0
+#define MOTORS_PID_RIGHT_ID 1
+#define MOTORS_PID_KP 0.035//0.03            // PID controller Gain constant
+#define MOTORS_PID_KI 0//0.05//0.025            // PID controller Integral constant
+#define MOTORS_PID_KD 0//0.0001//0.0001            // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8     // Smoothing factor for the derivative error
+#define MOTORS_PID_MAX_ACC  3000      // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0 // Distance from the side sensors to the center of the robot [mm]
@@ -148,8 +164,10 @@
 /* Constants*/
 #define M_PI 3.14159265358979323846 // Pi constant
 #define US_TO_MIN 1.66667e-8 // 1 / 60e6 - Conversion factor from microseconds to minutes
+#define US_TO_SEC 1.0e-6 // 1 / 1e6 - Conversion factor from microseconds to seconds
 #define SPEED_TO_RPM_FACTOR 318.3098862 // 60.0 * 1000.0 / (M_PI * ROBOT_WHEEL_DIAMETER) - Conversion factor from speed in meter per second to RPM
-#define ROTATION_TO_WHEEL_FACTOR 1.8173 // ROBOT_WHEEL_SPACING / ROBOT_WHEEL_DIAMETER * 1.16(Magic Number) - Conversion factor from rotation in radians to wheel rotation
+#define ROTATION_TO_WHEEL_FACTOR 1.6 // ROBOT_WHEEL_SPACING / ROBOT_WHEEL_DIAMETER - Conversion factor from rotation in radians to wheel rotation
 #define DEG_PER_US_TO_RPM_FACTOR 166666.6 // 1e6 * 60 / 360 - Conversion factor from degrees per microsecond to RPM
+#define COUNT_PER_US_TO_RPM_FACTOR (1e6 * 60 / (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE))
     
 #endif
