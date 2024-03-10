@@ -95,20 +95,20 @@
 #define MOVEMENT_ROTATION_TOLERANCE 3.0
 
 #define MOVEMENT_PID_ANGLE_ID 2
-#define MOVEMENT_PID_ANGLE_KP 0.3
+#define MOVEMENT_PID_ANGLE_KP 1.5
 #define MOVEMENT_PID_ANGLE_KI 0.0
-#define MOVEMENT_PID_ANGLE_KD 0.05
+#define MOVEMENT_PID_ANGLE_KD 0.03
 #define MOVEMENT_PID_ANGLE_SMOOTHING 0.5
-#define MOVEMENT_PID_ANGLE_MAX_ACC 0.0
+#define MOVEMENT_PID_ANGLE_MAX_ACC -1
 #define MOVEMENT_PID_ANGLE_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
 
 #define MOVEMENT_PID_OFFSET_ID 3
-#define MOVEMENT_PID_OFFSET_KP 0.3
+#define MOVEMENT_PID_OFFSET_KP 2.0
 #define MOVEMENT_PID_OFFSET_KI 0.0
-#define MOVEMENT_PID_OFFSET_KD 0.05
-#define MOVEMENT_PID_OFFSET_SMOOTHING 0.5
-#define MOVEMENT_PID_OFFSET_MAX_ACC 0.0
-#define MOVEMENT_PID_OFFSET_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
+#define MOVEMENT_PID_OFFSET_KD 0.03
+#define MOVEMENT_PID_OFFSET_SMOOTHING 0.3
+#define MOVEMENT_PID_OFFSET_MAX_ACC -1
+#define MOVEMENT_PID_OFFSET_MAX_OUTPUT (MOTORS_MAX_RPM * 0.6)
 
 #define MOVEMENT_PID_ROTATION_LEFT_ID 4
 #define MOVEMENT_PID_ROTATION_RIGHT_ID 5
@@ -138,6 +138,7 @@
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0 // Distance from the side sensors to the center of the robot [mm]
+#define ROBOT_SENSOR_CENTER_OFFSET_DIAG 35.0 // Distance from the diagonal sensors to the center of the robot [mm]
 #define ROBOT_SENSOR_TRIANGLE_OFFSET_SIDE 34.5 // Distane from the side sensors to the intersection of the diagonal sensors [mm]
 #define ROBOT_SENSOR_TRIANGLE_OFFSET_DIAG 35.95 // Distane from the diagonal sensors to the intersection of the side sensors [mm]
 #define ROBOT_SENSOR_TRIANGLE_ANGLE 0.7853981 // (45 * PI/180) - Angle between the side sensors and the diagonal sensors [rad]
