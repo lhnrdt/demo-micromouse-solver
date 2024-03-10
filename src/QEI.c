@@ -98,38 +98,41 @@ void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
 
 int QEI_updateRPM(void)
 {
+    // Update Function Header
+    
     static long lastPositionLeft = 0;  // Static variables to keep track of the last position of the left motor (in Degrees)
     static long lastPositionRight = 0; // Static variables to keep track of the last position of the right motor (in Degrees)
-
     static unsigned long lastTimeStamp = 0; // Static variable to keep track of the last time the function was called
-
     unsigned long timeStamp = timers_getTimeInUS(); // Get the current time in microseconds
 
-    long deltaTimeUS = (float)(timeStamp - lastTimeStamp); // Calculate the time difference in microseconds
-
-    if (deltaTimeUS <= 0 || deltaTimeUS > QEI_MAX_DELTA_T) // Avoid division by zero and limit the maximum time difference
+    // Update Function Body
     {
-        return 1;
-    }
-    long deltaPositionLeft = ENCODER_LEFT - lastPositionLeft;    // Calculate the change in position of the left motor
-    long deltaPositionRight = ENCODER_RIGHT - lastPositionRight; // Calculate the change in position of the right motor
+        long deltaTimeUS = timeStamp - lastTimeStamp; // Calculate the time difference in microseconds
 
-    lastTimeStamp = timeStamp;         // Update the last time stamp
-    lastPositionLeft = ENCODER_LEFT;   // Update the last position of the left motor
-    lastPositionRight = ENCODER_RIGHT; // Update the last position of the right motor
+        if (deltaTimeUS <= 0 || deltaTimeUS > QEI_MAX_DELTA_T) // Avoid division by zero and limit the maximum time difference
+        {
+            return 1;
+        }
+        long deltaPositionLeft = ENCODER_LEFT - lastPositionLeft;    // Calculate the change in position of the left motor
+        long deltaPositionRight = ENCODER_RIGHT - lastPositionRight; // Calculate the change in position of the right motor
 
-    float RPMLeft = (float)deltaPositionLeft / deltaTimeUS * DEG_PER_US_TO_RPM_FACTOR;   // Calculate the RPM of the left motor
-    float RPMRight = (float)deltaPositionRight / deltaTimeUS * DEG_PER_US_TO_RPM_FACTOR; // Calculate the RPM of the right motor
+        lastTimeStamp = timeStamp;         // Update the last time stamp
+        lastPositionLeft = ENCODER_LEFT;   // Update the last position of the left motor
+        lastPositionRight = ENCODER_RIGHT; // Update the last position of the right motor
 
-    if (fabs(RPMLeft) < MOTORS_MAX_RPM * 1.5) // Limit the maximum RPM
-    {
-        qeiStateLeft.RPM *= QEI_RPM_SMOOTHING_FACTOR;                 // Smooth the RPM
-        qeiStateLeft.RPM += RPMLeft * (1 - QEI_RPM_SMOOTHING_FACTOR); // Smooth the RPM
-    }
-    if (fabs(RPMRight) < MOTORS_MAX_RPM * 1.5) // Limit the maximum RPM
-    {
-        qeiStateRight.RPM *= QEI_RPM_SMOOTHING_FACTOR;                  // Smooth the RPM
-        qeiStateRight.RPM += RPMRight * (1 - QEI_RPM_SMOOTHING_FACTOR); // Smooth the RPM
+        float RPMLeft = (float)deltaPositionLeft / deltaTimeUS * DEG_PER_US_TO_RPM_FACTOR;   // Calculate the RPM of the left motor
+        float RPMRight = (float)deltaPositionRight / deltaTimeUS * DEG_PER_US_TO_RPM_FACTOR; // Calculate the RPM of the right motor
+
+        if (fabs(RPMLeft) < MOTORS_MAX_RPM * 1.5) // Limit the maximum RPM
+        {
+            qeiStateLeft.RPM *= QEI_RPM_SMOOTHING_FACTOR;                 // Smooth the RPM
+            qeiStateLeft.RPM += RPMLeft * (1 - QEI_RPM_SMOOTHING_FACTOR); // Smooth the RPM
+        }
+        if (fabs(RPMRight) < MOTORS_MAX_RPM * 1.5) // Limit the maximum RPM
+        {
+            qeiStateRight.RPM *= QEI_RPM_SMOOTHING_FACTOR;                  // Smooth the RPM
+            qeiStateRight.RPM += RPMRight * (1 - QEI_RPM_SMOOTHING_FACTOR); // Smooth the RPM
+        }
     }
     return 0; // Return 0 to indicate that the function was executed successfully
 }
