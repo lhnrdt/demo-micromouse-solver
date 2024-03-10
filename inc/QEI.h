@@ -68,18 +68,11 @@ void __attribute__((interrupt, no_auto_psv)) _QEI1Interrupt(void);
 void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void);
 
 /**
- * @brief Updates the RPM (Rotations Per Minute) for QEI1. This function should be called periodically to update the RPM value.
- *
- * @return 0 for timer repeat
- */
-int QEI_updateRPMLeft(void);
-
-/**
  * @brief Updates the RPM (Rotations Per Minute) for QEI2. This function should be called periodically to update the RPM value.
  *
  * @return 0 for timer repeat
  **/
-int QEI_updateRPMRight(void);
+int QEI_updateRPM(void);
 
 /**
  * @brief Get the RPM (Rotations Per Minute) for QEI1.
