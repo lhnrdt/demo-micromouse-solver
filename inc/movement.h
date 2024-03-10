@@ -14,24 +14,15 @@
 void movement_init();
 
 /**
- * Moves Robot Forward
- * @param speed in m/s
+ * Moves the robot forward with a given rpm 
+ * @param desiredRPM the desired speed in rpm
  */
-void movement_forward(float speed);
+void movement_forward(float desiredRPM);
 
 /**
- * Performs a 90 degree left turn
+ * Turns the robot clockwise by a given angle
+ * @param angle in degrees
  */
-int movement_leftTurn();
-
-/**
- * Performs a 90 degree right turn
- */
-int movement_rightTurn();
-
-/**
- * Performs a 180 degree turn
- */
-int movement_backTurn();
+int movement_TurnClockwise(int angle);
 
 #endif /* MOVEMENT_H */
