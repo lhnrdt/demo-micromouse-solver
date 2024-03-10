@@ -48,22 +48,22 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
     }
 
     float deltaSeconds = (float)deltaTime * US_TO_SEC;
-
-    // Limit the maximum change in set point
-    float maxChange = pid->maxSetPointChangePerSecond * deltaSeconds; // Calculate the maximum change in set point
     float rampedSetPoint = setPoint; // Calculate the new set point
-    if (setPoint - pid->lastSetPoint > maxChange)
-    {
-        rampedSetPoint = pid->lastSetPoint + maxChange;
-        pid->errorSum = 0;
+    
+    if (pid->maxSetPointChangePerSecond > 0){
+        // Limit the maximum change in set point
+        float maxChange = pid->maxSetPointChangePerSecond * deltaSeconds; // Calculate the maximum change in set point
+        if (setPoint - currentValue > maxChange)
+        {
+            rampedSetPoint = currentValue + maxChange;
+            pid->errorSum = 0;
+        }
+        else if (setPoint - currentValue < -maxChange)
+        {
+            pid->errorSum = 0;
+            rampedSetPoint = currentValue - maxChange;
+        }
     }
-    else if (setPoint - pid->lastSetPoint < -maxChange)
-    {
-        pid->errorSum = 0;
-        rampedSetPoint = pid->lastSetPoint - maxChange;
-    }
-
-    pid->lastSetPoint = rampedSetPoint; // Update the last set point
 
     float error = rampedSetPoint - currentValue; // Calculate the error
 
@@ -102,7 +102,8 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
 
 
     // Print All PID data to the UART
-    if (pid->ID == MOTORS_PID_LEFT_ID)
+    if (pid->ID == MOVEMENT_PID_ROTATION_LEFT_ID)
+    //if (pid->ID == MOTORS_PID_LEFT_ID) 
     {
         UART_TX1(0x33);
         UART_TX1Float(setPoint);
