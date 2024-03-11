@@ -125,4 +125,9 @@ void UART_TX1Int(int value);
  */
 void UART_TX1UInt(unsigned int value);
 
+/**
+ * @brief Sends a debug status through UART1
+ */
+void UART_TX1SendDebugStatus(int8_t status);
+
 #endif /* UART_H */

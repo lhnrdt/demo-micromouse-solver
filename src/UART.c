@@ -290,3 +290,10 @@ void UART_TX1UInt(unsigned int value)
         UART_TX1(value >> (i * 8));
     }
 }
+
+void UART_TX1SendDebugStatus(int8_t status)
+{
+    UART_TX1(0x33);
+    UART_TX1(status);
+    UART_TX1(~0x33);
+}
