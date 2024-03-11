@@ -84,6 +84,18 @@ int forwardUntilWall(){
     return movement_forwardUntilSpacing(100, false, 2);
 }
 
+int sensorStream(){
+    static int counter = 0;
+    if (counter == 20){
+        counter = 0;
+        uint8_t data[5] = {SENSOR_LEFT, SENSOR_DIAG_LEFT, SENSOR_FRONT, SENSOR_DIAG_RIGHT, SENSOR_RIGHT};
+        bluetooth_writeVisualizerPacket(data, 5);
+        IO_LED3 = !IO_LED3;
+    }
+    counter++;
+    return 0;
+}
+
 int startProgram(){
     
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
@@ -93,20 +105,28 @@ int startProgram(){
 
     timers_initTimerInMS(1, 10);
     timers_registerTimer1Callback(&forwardUntilWall);
+    timers_registerTimer1Callback(&sensorStream);
     timers_startTimer(1);
     
     return 0;
 }
+
 
 int main()
 {
     boot_setup();
     __delay_ms(100);
 
-    timers_initTimerInMS(1, 200);
-    timers_registerTimer1Callback(&uartTest);
+    IO_LED1 = LEDOFF;
+    IO_LED2 = LEDOFF;
+    IO_LED3 = LEDON;
+    IO_LED4 = LEDON;
 
-    switches_registerSW1Callback(&startStream);
+    switches_registerSW1Callback(&startProgram);
+
+    timers_initTimerInMS(2, 5);
+    timers_registerTimer2Callback(&QEI_updateRPM);
+    timers_startTimer(2);
 
     while (1) {}
 

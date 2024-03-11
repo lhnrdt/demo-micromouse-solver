@@ -137,7 +137,7 @@ void bluetooth_createPrivateCharacteristic(char *uuid, unsigned int properties, 
 void bluetooth_setup(void)
 {
     bluetooth_enterComandMode();
-    bluetooth_enableEcho();
+    //bluetooth_enableEcho();
     bluetooth_setName("TurboRodent");
     bluetooth_setDefaultServices(DEVICE_INFO_SERVICE);
     bluetooth_setAdvertisementInterval(40);
