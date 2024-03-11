@@ -27,6 +27,7 @@
         <itemPath>inc/RN487x_CONST.h</itemPath>
         <itemPath>inc/config.h</itemPath>
         <itemPath>inc/movement.h</itemPath>
+        <itemPath>inc/globalTimer.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -62,6 +63,7 @@
         <itemPath>src/callbackList.c</itemPath>
         <itemPath>src/movement.c</itemPath>
         <itemPath>src/bluetooth.c</itemPath>
+        <itemPath>src/globalTimer.c</itemPath>
       </logicalFolder>
     </logicalFolder>
   </logicalFolder>
