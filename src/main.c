@@ -28,155 +28,85 @@
 #include "DMA.h"
 #include "movement.h"
 #include "config.h"
+#include "switches.h"
+#include "stdbool.h"
 
+int SpinTest(){
+    if (movement_TurnClockwise(90) == 1){
+        __delay_ms(1500);
+    }
+    return 0;
+}
 
-int rpmTest()
-{
-    // create flaot array with 10 elements for desired RPM
-    static float desiredRPM[6] = {50.0, 150.0, 50.0, -50.0, -150.0, -50.0};
-    static int index = 0;
+int RPMControl(){
     static int counter = 0;
-    counter++;
-    if (counter == 500)
-    {
-        counter = 0;
+    static int index = 0;
+
+    static float rpm_setpoints[6] = {50, 150, 50, -50, -150, -50};
+
+    if (counter == 500){
         index++;
-        if (index == 6)
-        {
+        counter = 0;
+        if (index == 6){
             index = 0;
         }
     }
-    motors_driveLeft(desiredRPM[index]);
-    motors_driveRight(desiredRPM[index]);
-    float rpm_left = QEI_getRPMLeft();
-    float rpm_right = QEI_getRPMRight();
-    float voltage_left = ((1.0 - (float)P1DC1 / PWM_MAX)) * HB_MOTOR_VOLTAGE;
-    float voltage_right = ((1.0 - (float)P1DC3 / PWM_MAX)) * HB_MOTOR_VOLTAGE;
-    UART_TX1(0x33);
-    UART_TX1Float(rpm_left);
-    UART_TX1Float(rpm_right);
-    UART_TX1Float(desiredRPM[index]);
-    UART_TX1Float(voltage_left);
-    UART_TX1Float(voltage_right);
-    UART_TX1(~0x33);
+    counter++;
+   
+   motors_driveLeft(rpm_setpoints[index]);
+
+    return 0;
+}
+int forwardUntilWall();
+
+int spin180(){
+    if (movement_TurnClockwise(180) == 1){
+        __delay_ms(500);
+        timers_registerTimer1Callback(&forwardUntilWall);
+        return 1;
+    }
+    return 0;
+}
+
+int forwardUntilWall(){
     
-    return 0;
-}
-
-int updateRPM()
-{
-    QEI_updateRPMLeft();
-    QEI_updateRPMRight();
-    return 0;
-}
-
-int testUART()
-{
-
-    UART_TX1(0x33);
-    UART_TX1(~0x33);
-
-    return 0;
-}
-
-int sensorTest()
-{
-    UART_TX1(0x33);
-    UART_TX1(SENSOR_LEFT);
-    UART_TX1(SENSOR_DIAG_LEFT);
-    UART_TX1(SENSOR_FRONT);
-    UART_TX1(SENSOR_DIAG_RIGHT);
-    UART_TX1(SENSOR_RIGHT);
-    UART_TX1(~0x33);
-    return 0;
-}
-
-int moveForward()
-{
-    static int activate = 0;
-    static float rpm = 100.0;
-    if (IO_SW1 == 1){
-        activate = 1;
-        __delay_ms(1000);
+    if (SENSOR_FRONT < 80){
+        motors_stop();
+        return 1;
     }
-    if(activate == 1){
-        movement_forward(rpm);
-        if(SENSOR_FRONT < 80){
-            motors_stop();
-            return 1;
-        }
-    }
-    return 0;
+    return movement_forwardUntilSpacing(100, false, 2);
 }
 
-void startSensorTest(){
-    timers_initTimerInMS(1, 10);
-    timers_registerTimer1Callback(&sensorTest);
-    timers_startTimer(1);
-}
-
-void startRPMTest(){
-    timers_initTimerInMS(1, 10);
-    timers_initTimerInMS(2, 10);
-    timers_registerTimer1Callback(&rpmTest);
-    timers_registerTimer2Callback(&updateRPM);
-    timers_startTimer(1);
-    timers_startTimer(2);
-}
-
-void startMoveForwardTest(){
-    timers_initTimerInMS(1, 10);
-    timers_initTimerInMS(2, 10);
-    timers_registerTimer1Callback(&moveForward);
-    timers_registerTimer2Callback(&updateRPM);
-    timers_startTimer(1);
-    timers_startTimer(2);
-
-
+int startProgram(){
+    
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
-}
-int sendSensorData()
-{
-    unsigned int posCount1 = POS1CNT;
-    unsigned int posCount2 = POS2CNT;
 
-    UART_TX1(0x33);
-    UART_TX1(SENSOR_LEFT);
-    UART_TX1(SENSOR_DIAG_LEFT);
-    UART_TX1(SENSOR_FRONT);
-    UART_TX1(SENSOR_DIAG_RIGHT);
-    UART_TX1(SENSOR_RIGHT);
-    UART_TX1UInt(posCount1);
-    UART_TX1UInt(posCount2);
-    UART_TX1Float(QEI_getRPMLeft());
-    UART_TX1Float(QEI_getRPMRight());
-    UART_TX1(~0x33);
-    return 0;
-}
+    __delay_ms(500);
 
-void startSensorDataStream(){
     timers_initTimerInMS(1, 10);
-    timers_registerTimer1Callback(&sendSensorData);
+    timers_registerTimer1Callback(&forwardUntilWall);
     timers_startTimer(1);
-    timers_initTimerInMS(2, 50);
-    timers_registerTimer2Callback(&updateRPM);
-    timers_startTimer(2);
+    
+    return 0;
 }
 
 int main()
 {
     boot_setup();
-    __delay_ms(1000);
+    __delay_ms(100);
 
-
-    IO_LED1 = LEDON;
-    IO_LED2 = LEDON;
+    
+    IO_LED1 = LEDOFF;
+    IO_LED2 = LEDOFF;
     IO_LED3 = LEDON;
     IO_LED4 = LEDON;
-    
-    startMoveForwardTest();
-    
+
+    switches_registerSW1Callback(&startProgram);
+
+    timers_initTimerInMS(2, 5);
+    timers_registerTimer2Callback(&QEI_updateRPM);
+    timers_startTimer(2);
 
     while (1) {}
     return 0;
