@@ -1,19 +1,13 @@
-#include <stddef.h>
-#include <stdlib.h>
 #include <xc.h>
-
-#include "IO.h"
-#include "UART.h"
-#include "callbackList.h"
-#include "config.h"
 #include "globalTimer.h"
+#include "config.h"
 
 volatile int minutesSinceStart = 0;
 
 /**
  * Starts the global timer, timer 4 and 5 are combined to form a 32-bit timer
  */
-void timers_startGlobalTimekeeping()
+void globalTimer_startGlobalTimekeeping()
 {
     T5CONbits.TON = 0;   // Ensure Timer 5 is in reset state
     T4CONbits.TON = 0;   // Ensure Timer 4 is in reset state
@@ -51,7 +45,7 @@ void __attribute__((__interrupt__, auto_psv)) _T5Interrupt(void)
 /**
  * Returns the time in microseconds since the program started
  **/
-unsigned long timers_getTimeInUS()
+unsigned long globalTimer_getTimeInUS()
 {
     // the value of the 32-bit timer is incremented every 200ns
 
@@ -64,91 +58,9 @@ unsigned long timers_getTimeInUS()
     return minutesSinceStart * 60e6 + usSinceFullMinute;
 }
 
-void timers_startTimer(size_t timerNumber)
-{
-    switch (timerNumber)
-    {
-    case 1:
-        T1CONbits.TON = 1;
-        break;
-    case 2:
-        T2CONbits.TON = 1;
-        break;
-    default:
-        return; // Invalid timer number
-    }
-}
 
-void timers_stopTimer(size_t timerNumber)
-{
-    switch (timerNumber)
-    {
-    case 1:
-        T1CONbits.TON = 0;
-        break;
-    case 2:
-        T2CONbits.TON = 0;
-        break;
-    default:
-        return; // Invalid timer number
-    }
-}
 
-void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
-{
-    IFS0bits.T1IF = 0; // reset Timer 1 interrupt flag
-    T1CONbits.TON = !callbackList_executeAll(&timer1Callbacks);
-}
 
-void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
-{
-    IFS0bits.T2IF = 0; // reset Timer 2 interrupt flag
-    T2CONbits.TON = !callbackList_executeAll(&timer2Callbacks);
-}
 
-/**
- * Initializes Timer with a period in milliseconds
- * Sets the prescaler to the best possible value
- */
-void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS)
-{
 
-    if (timeInMS < 1 || timeInMS > 629) return;
 
-    unsigned int period = 0;
-    int prescaleBits = 0;
-
-    if (timeInMS > 157)
-    {
-        period = 1e6 * timeInMS / (37.5 * 256);
-        prescaleBits = 0b11;
-    }
-    else if (timeInMS > 19)
-    {
-        period = 1e6 * timeInMS / (37.5 * 64);
-        prescaleBits = 0b10;
-    }
-    else if (timeInMS > 2)
-    {
-        period = 1e6 * timeInMS / (37.5 * 8);
-        prescaleBits = 0b01;
-    }
-    else
-    {
-        period = 1e6 * timeInMS / 37.5;
-        prescaleBits = 0b00;
-    }
-
-    switch (timerNumber)
-    {
-    case 1:
-        timers_initTimer1(period, prescaleBits);
-        break;
-    case 2:
-        timers_initTimer2(period, prescaleBits);
-        break;
-
-    default:
-        break;
-    }
-}

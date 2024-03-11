@@ -18,6 +18,7 @@
 /* Interrupt Priorities*/
 #define TIMER1_PRIORITY 4
 #define TIMER2_PRIORITY 5
+#define TIMER3_PRIORITY 3
 
 #define TIMER_GLOBAL_PRIORITY 7
 

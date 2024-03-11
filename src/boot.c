@@ -9,7 +9,7 @@
 #include "bluetooth.h"
 #include "simulation.h"
 #include "switches.h"
-#include "timers.h"
+#include "globalTimer.h"
 
 #include <xc.h>
 #include "hBridge.h"
@@ -22,7 +22,7 @@
 void boot_setup(void)
 {
     PLL_setup();
-    timers_startGlobalTimekeeping();
+    globalTimer_startGlobalTimekeeping();
     IO_setup();
     DMA_initADC1toDMA();
     // DMA_initUARTtoDMA();

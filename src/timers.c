@@ -1,6 +1,7 @@
 
 #include <stddef.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <xc.h>
 
 #include "IO.h"
@@ -8,8 +9,7 @@
 #include "callbackList.h"
 #include "config.h"
 #include "timers.h"
-
-volatile int minutesSinceStart = 0;
+#include "PLL.h"
 
 int timer1StopFlag = 0;
 int timer2StopFlag = 0;
@@ -17,42 +17,9 @@ int timer2StopFlag = 0;
 // Timer callback lists
 CallbackList timer1Callbacks = {0};
 CallbackList timer2Callbacks = {0};
+CallbackList timer3Callbacks = {0};
 
-void timers_registerTimer1Callback(TimerCallback callback)
-{
-    if (timer1Callbacks.callbacks == NULL)
-    {
-        callbackList_init(&timer1Callbacks);
-    }
-    callbackList_append(&timer1Callbacks, callback);
-}
-
-void timers_registerTimer2Callback(TimerCallback callback)
-{
-    if (timer2Callbacks.callbacks == NULL)
-    {
-        callbackList_init(&timer2Callbacks);
-    }
-    callbackList_append(&timer2Callbacks, callback);
-}
-
-void timers_clearTimer1Callbacks()
-{
-    callbackList_free(&timer1Callbacks);
-}
-
-void timers_clearTimer2Callbacks()
-{
-    callbackList_free(&timer2Callbacks);
-}
-
-/**
- * Initializes Timer 1
- * @param period in ticks
- * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
- * @param func callback function
- */
-void timers_initTimer1(unsigned int period, int prescaleBits)
+static void initTimer1(unsigned int period, int prescaleBits)
 {
     callbackList_init(&timer1Callbacks);
     T1CON = 0; // ensure Timer 1 is in reset state
@@ -60,14 +27,12 @@ void timers_initTimer1(unsigned int period, int prescaleBits)
     T1CONbits.TCS = 0;   // select internal FCY clock source
     T1CONbits.TGATE = 0; // gated time accumulation disabled
     T1CONbits.TSYNC = 0;
-    TMR1 = 0x00;          // Clear timer register
-    PR1 = period;         // set Timer 1 period register ()
-    IFS0bits.T1IF = 0;    // reset Timer 1 interrupt flag
+    TMR1 = 0x00;                     // Clear timer register
+    PR1 = period;                    // set Timer 1 period register ()
+    IFS0bits.T1IF = 0;               // reset Timer 1 interrupt flag
     IPC0bits.T1IP = TIMER1_PRIORITY; // set Timer1 interrupt priority level to 4
-    IEC0bits.T1IE = 1;    // enable Timer 1 interrupt
-    T1CONbits.TON = 0;    // leave timer disabled initially
-
-    timer1StopFlag = 0;
+    IEC0bits.T1IE = 1;               // enable Timer 1 interrupt
+    T1CONbits.TON = 0;               // leave timer disabled initially
 }
 
 /**
@@ -76,76 +41,88 @@ void timers_initTimer1(unsigned int period, int prescaleBits)
  * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
  * @param func callback function
  */
-void timers_initTimer2(unsigned int period, int prescaleBits)
+static void initTimer2(unsigned int period, int prescaleBits)
 {
     callbackList_init(&timer2Callbacks);
-    T2CON = 0; // ensure Timer 1 is in reset state
-
-    TMR2 = 0;
-    PR2 = period;                   // set Timer 2 period register ()
-    T2CONbits.TCKPS = prescaleBits; // FCY divide by 64: tick = 2.4us (Tcycle=37.5ns)
-    T2CONbits.TCS = 0;              // select internal FCY clock source
-    T2CONbits.TGATE = 0;            // gated time accumulation disabled
-    IFS0bits.T2IF = 0;              // reset Timer 2 interrupt flag
-    IPC1bits.T2IP = TIMER2_PRIORITY;              // set Timer2 interrupt priority level to 5
-    IEC0bits.T2IE = 1;              // enable Timer 2 interrupt
-    T2CONbits.TON = 0;              // leave timer disabled initially
-
-    timer2StopFlag = 0;
+    T2CON = 0; // ensure Timer 2 is in reset state
+    T2CONbits.TCKPS = prescaleBits;
+    T2CONbits.TCS = 0;   // select internal FCY clock source
+    T2CONbits.TGATE = 0; // gated time accumulation disabled
+    TMR2 = 0;                        // Clear timer register
+    PR2 = period;                    // set Timer 2 period register ()
+    IFS0bits.T2IF = 0;               // reset Timer 2 interrupt flag
+    IPC1bits.T2IP = TIMER2_PRIORITY; // set Timer2 interrupt priority level to 5
+    IEC0bits.T2IE = 1;               // enable Timer 2 interrupt
+    T2CONbits.TON = 0;               // leave timer disabled initially
 }
 
 /**
- * Starts the global timer, timer 4 and 5 are combined to form a 32-bit timer
+ * Initializes Timer 3
+ * @param period in ticks
+ * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
+ * @param func callback function
  */
-void timers_startGlobalTimekeeping()
+static void initTimer3(unsigned int period, int prescaleBits)
 {
-    T5CONbits.TON = 0;   // Ensure Timer 5 is in reset state
-    T4CONbits.TON = 0;   // Ensure Timer 4 is in reset state
-    T4CONbits.T32 = 1;   // Enable 32-bit mode
-    T4CONbits.TCS = 0;   // Select internal FCY clock source
-    T4CONbits.TGATE = 0; // Gated time accumulation disabled
-
-    /*
-     * Timer values are calculated as follows:
-     * - We assume to be running at 40 MIPS, so the timer increments every 200ns with a 1:8 prescaler
-     * - We want to count for one minute, so we need to set the period register to 60,000,000 * 5 = 300,000,000 counts per minute
-     * - The period register is 32 bits, so we need to split the value into two 16-bit registers (PR5 and PR4)
-     * - Interrupt is raised every 60s so we fit the period into 32 bits
-     */
-    T4CONbits.TCKPS = 0b01;   // 1:8 prescaler (timer increments every 8 instruction cycles = every 0.2us)
-    TMR5 = 0x00;              // Clear timer register (msw)
-    TMR4 = 0x00;              // Clear timer register (lsw)
-    PR5 = 0b0001000111100001; //  Load 32-bit period value (msw)
-    PR4 = 0b1010001100000000; //  Load 32-bit period value (lsw)
-
-    IPC7bits.T5IP = TIMER_GLOBAL_PRIORITY; // Set Timer5 interrupt priority level to 1
-    IFS1bits.T5IF = 0;    // Reset Timer5 interrupt flag
-    IEC1bits.T5IE = 1;    // Enable Timer5 interrupt
-
-    T4CONbits.TON = 1; // Start 32-bit Timer
+    callbackList_init(&timer3Callbacks);
+    T3CON = 0; // ensure Timer 3 is in reset state
+    T3CONbits.TCKPS = prescaleBits;
+    T3CONbits.TCS = 0;   // select internal FCY clock source
+    T3CONbits.TGATE = 0; // gated time accumulation disabled
+    TMR3 = 0x00;                     // Clear timer register
+    PR3 = period;                    // set Timer 1 period register ()
+    IFS0bits.T3IF = 0;               // reset Timer 1 interrupt flag
+    IPC2bits.T3IP = TIMER3_PRIORITY; // set Timer1 interrupt priority level to 4
+    IEC0bits.T3IE = 1;               // enable Timer 1 interrupt
+    T3CONbits.TON = 0;               // leave timer disabled initially
 }
 
-// 32-bit Timer5 interrupt service routine
-void __attribute__((__interrupt__, auto_psv)) _T5Interrupt(void)
+void timers_registerTimerCallback(size_t timerNumber, TimerCallback callback)
 {
-    IFS1bits.T5IF = 0; // reset Timer 1 interrupt flag
-    minutesSinceStart++;
+    switch (timerNumber)
+    {
+    case 1:
+        if (timer1Callbacks.callbacks == NULL)
+        {
+            callbackList_init(&timer1Callbacks);
+        }
+        callbackList_append(&timer1Callbacks, callback);
+        break;
+    case 2:
+        if (timer2Callbacks.callbacks == NULL)
+        {
+            callbackList_init(&timer2Callbacks);
+        }
+        callbackList_append(&timer2Callbacks, callback);
+        break;
+    case 3:
+        if (timer3Callbacks.callbacks == NULL)
+        {
+            callbackList_init(&timer3Callbacks);
+        }
+        callbackList_append(&timer3Callbacks, callback);
+        break;
+    default:
+        return; // Invalid timer number
+    }
 }
 
-/**
- * Returns the time in microseconds since the program started
- **/
-unsigned long timers_getTimeInUS()
+void timers_clearTimerCallbacks(size_t timerNumber)
 {
-    // the value of the 32-bit timer is incremented every 200ns
-
-    // the order of the following two lines is important (dont change it!)
-    unsigned long lsw = TMR4;    // store in 32bit variable to make room for shifting (triggers TMR5 to be copied to TMR5HLD)
-    unsigned long msw = TMR5HLD; // store in 32bit variable to make room for shifting
-
-    unsigned long usSinceFullMinute = (msw << 16 | lsw) / 5;
-    // 60e6us per minute
-    return minutesSinceStart * 60e6 + usSinceFullMinute;
+    switch (timerNumber)
+    {
+    case 1:
+        callbackList_free(&timer1Callbacks);
+        break;
+    case 2:
+        callbackList_free(&timer2Callbacks);
+        break;
+    case 3:
+        callbackList_free(&timer3Callbacks);
+        break;
+    default:
+        return; // Invalid timer number
+    }
 }
 
 void timers_startTimer(size_t timerNumber)
@@ -158,6 +135,9 @@ void timers_startTimer(size_t timerNumber)
     case 2:
         T2CONbits.TON = 1;
         break;
+    case 3:
+        T3CONbits.TON = 1;
+        break;      
     default:
         return; // Invalid timer number
     }
@@ -173,8 +153,47 @@ void timers_stopTimer(size_t timerNumber)
     case 2:
         T2CONbits.TON = 0;
         break;
+    case 3:
+        T3CONbits.TON = 0;
+        break;
     default:
         return; // Invalid timer number
+    }
+}
+
+void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS)
+{
+    static int8_t prescaleBitsArray[4] = {0b00, 0b01, 0b10, 0b11};
+    static int prescaleValues[4] = {1, 8, 64, 256};
+    unsigned int maxTimeInMS = (long)0xFFFF * TCY * prescaleValues[3] * 1e-6;
+    if (timeInMS < 1 || timeInMS > maxTimeInMS) return;
+
+    unsigned long period = 0;
+    int prescaleBits = 0;
+    
+    for (int i = 0; i < 4; i++)
+    {
+        period = 1e6 * timeInMS / (TCY * prescaleValues[i]);
+        if (period < (long)0xFFFF)
+        {
+            prescaleBits = prescaleBitsArray[i];
+            break;
+        }
+    }
+
+    switch (timerNumber)
+    {
+    case 1:
+        initTimer1(period, prescaleBits);
+        break;
+    case 2:
+        initTimer2(period, prescaleBits);
+        break;
+    case 3:
+        initTimer3(period, prescaleBits);
+        break;
+    default:
+        break;
     }
 }
 
@@ -190,49 +209,8 @@ void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
     T2CONbits.TON = !callbackList_executeAll(&timer2Callbacks);
 }
 
-/**
- * Initializes Timer with a period in milliseconds
- * Sets the prescaler to the best possible value
- */
-void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS)
+void __attribute__((__interrupt__, auto_psv)) _T3Interrupt(void)
 {
-
-    if (timeInMS < 1 || timeInMS > 629) return;
-
-    unsigned int period = 0;
-    int prescaleBits = 0;
-
-    if (timeInMS > 157)
-    {
-        period = 1e6 * timeInMS / (37.5 * 256);
-        prescaleBits = 0b11;
-    }
-    else if (timeInMS > 19)
-    {
-        period = 1e6 * timeInMS / (37.5 * 64);
-        prescaleBits = 0b10;
-    }
-    else if (timeInMS > 2)
-    {
-        period = 1e6 * timeInMS / (37.5 * 8);
-        prescaleBits = 0b01;
-    }
-    else
-    {
-        period = 1e6 * timeInMS / 37.5;
-        prescaleBits = 0b00;
-    }
-
-    switch (timerNumber)
-    {
-    case 1:
-        timers_initTimer1(period, prescaleBits);
-        break;
-    case 2:
-        timers_initTimer2(period, prescaleBits);
-        break;
-
-    default:
-        break;
-    }
+    IFS0bits.T3IF = 0; // reset Timer 2 interrupt flag
+    T3CONbits.TON = !callbackList_executeAll(&timer3Callbacks);
 }

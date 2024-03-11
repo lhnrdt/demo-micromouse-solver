@@ -37,11 +37,11 @@
 /**
  * Starts the global timekeeping in us
  */
-void timers_startGlobalTimekeeping();
+void globalTimer_startGlobalTimekeeping();
 
 /**
  * Returns the time in microseconds since the program started
  **/
-unsigned long timers_getTimeInUS();
+unsigned long globalTimer_getTimeInUS();
 
 #endif /* GLOBAL_TIMER_H */

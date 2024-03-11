@@ -1,6 +1,6 @@
 #include "PID.h"
 #include "config.h"
-#include "timers.h"
+#include "globalTimer.h"
 #include "UART.h"
 
 float basicFeedForward(float setPoint, float currentValue){
@@ -20,7 +20,7 @@ void PID_init(PIDController *pid, int ID, float Kp, float Ki, float Kd, float sm
     pid->lastSetPoint = 0.0;
     pid->maxSetPointChangePerSecond = maxSetPointChangePerSecond;
 
-    pid->lastTimeStamp = timers_getTimeInUS();
+    pid->lastTimeStamp = globalTimer_getTimeInUS();
     pid->lastError = 0.0;
     pid->lastDError = 0.0;
     pid->errorSum = 0.0;
@@ -37,7 +37,7 @@ void PID_init(PIDController *pid, int ID, float Kp, float Ki, float Kd, float sm
 float PID_update(PIDController *pid, float setPoint, float currentValue)
 {
 
-    unsigned long timeStamp = timers_getTimeInUS(); // Get the current time in microseconds
+    unsigned long timeStamp = globalTimer_getTimeInUS(); // Get the current time in microseconds
     long deltaTime = timeStamp - pid->lastTimeStamp; // Calculate the time difference in seconds
     pid->lastTimeStamp = timeStamp; // Update the last time stamp
 
