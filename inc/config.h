@@ -93,6 +93,7 @@
 #define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85
 #define MOVEMENT_RPM_ZERO_TOLERANCE 5.0
 #define MOVEMENT_ROTATION_TOLERANCE 3.0
+#define MOVEMENT_TURN_OFFSET 10.0
 
 #define MOVEMENT_PID_ANGLE_ID 2
 #define MOVEMENT_PID_ANGLE_KP 1.5
@@ -144,6 +145,7 @@
 #define ROBOT_SENSOR_TRIANGLE_ANGLE 0.7853981 // (45 * PI/180) - Angle between the side sensors and the diagonal sensors [rad]
 #define ROBOT_WHEEL_DIAMETER 60.0 // Diameter of the wheels [mm]
 #define ROBOT_WHEEL_SPACING 94.0 // Distance between the wheels [mm]
+#define ROBOT_SENSOR_AXIS_OFFSET 35.0 // Length of the robot [mm]
 
 /*  Simulation defines */
 #define SIM_SIMULATION_MODE 0        // Simulation mode enabled
@@ -170,5 +172,7 @@
 #define ROTATION_TO_WHEEL_FACTOR 1.6 // ROBOT_WHEEL_SPACING / ROBOT_WHEEL_DIAMETER - Conversion factor from rotation in radians to wheel rotation
 #define DEG_PER_US_TO_RPM_FACTOR 166666.6 // 1e6 * 60 / 360 - Conversion factor from degrees per microsecond to RPM
 #define COUNT_PER_US_TO_RPM_FACTOR (1e6 * 60 / (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE))
+#define WHEEL_ANGLE_TO_DISTANCE ROBOT_WHEEL_DIAMETER * M_PI / 360.0 // Conversion factor from wheel angle to distance traveled [mm]
+
     
 #endif
