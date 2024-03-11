@@ -8,6 +8,8 @@
 #ifndef MOVEMENT_H
 #define MOVEMENT_H
 
+#include <stdbool.h>
+
 /**
  * Initializes the movement module
  */
@@ -23,6 +25,15 @@ void movement_forward(float desiredRPM);
  * Turns the robot clockwise by a given angle
  * @param angle in degrees
  */
-int movement_TurnClockwise(int angle);
+bool movement_TurnClockwise(float angle);
+
+
+/**
+ * Moves the robot forward until it detects the i-th spacing on the left or right side
+ * @param desiredRPM the desired speed in rpm
+ * @param left true if the robot should move forward until the i-th spacing on the left side
+ * @param spacings the i-th spacing
+*/
+bool movement_forwardUntilSpacing(float desiredRPM, bool left, int spacings);
 
 #endif /* MOVEMENT_H */

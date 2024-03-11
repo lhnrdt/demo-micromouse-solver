@@ -161,6 +161,12 @@ float processMeasurments(){
     return angleCorrection + offsetCorrection;
 }
 
+bool checkMinDistance(long leftEncoderAtStart, long rightEncoderAtStart){
+    static float minDistance = 90.0;
+    float distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
+    return distance > minDistance;
+}
+
 void movement_init()
 {
     PID_init(&angleController, MOVEMENT_PID_ANGLE_ID, MOVEMENT_PID_ANGLE_KP, MOVEMENT_PID_ANGLE_KI, MOVEMENT_PID_ANGLE_KD, MOVEMENT_PID_ANGLE_SMOOTHING, MOVEMENT_PID_ANGLE_MAX_ACC, MOVEMENT_PID_ANGLE_MAX_OUTPUT, -MOVEMENT_PID_ANGLE_MAX_OUTPUT);
@@ -168,6 +174,49 @@ void movement_init()
 
     PID_init(&rotationControllerLeft, MOVEMENT_PID_ROTATION_LEFT_ID, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_ACC, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT);
     PID_init(&rotationControllerRight, MOVEMENT_PID_ROTATION_RIGHT_ID, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_ACC, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT);
+}
+
+bool movement_forwardUntilSpacing(float desiredRPM, bool left, int spacings){
+    static bool goalReached = true; 
+    static int spacingsReached = 0; 
+    static bool spacingActive = false; 
+
+    static long leftEncoderAtStart = 0; 
+    static long rightEncoderAtStart = 0; 
+
+    bool isSpacing = left ? SENSOR_LEFT == 255: SENSOR_RIGHT == 255;
+
+    IO_LED1 = SENSOR_LEFT == 255 ? LEDON : LEDOFF;
+    IO_LED2 = SENSOR_RIGHT == 255 ? LEDON : LEDOFF;
+
+    if (goalReached)
+    {
+        goalReached = false; 
+        spacingsReached = 0; 
+        spacingActive = false; 
+    }
+    if (isSpacing && !spacingActive)
+    {
+        spacingActive = 1;
+        spacingsReached++;
+        leftEncoderAtStart = ENCODER_LEFT;
+        rightEncoderAtStart = ENCODER_RIGHT;
+
+    }else if (!isSpacing && spacingActive){
+        if (!checkMinDistance(leftEncoderAtStart, rightEncoderAtStart)){
+            spacingsReached--;
+        }
+        spacingActive = 0;
+    }
+
+    if (spacingsReached == spacings && checkMinDistance(leftEncoderAtStart, rightEncoderAtStart))
+    {
+        goalReached = true;
+        motors_stop();
+        return 1;
+    }
+    movement_forward(desiredRPM);
+    return 0;
 }
 
 void movement_forward(float desiredRPM){
@@ -191,7 +240,7 @@ void movement_forward(float desiredRPM){
     motors_driveRight(desiredRPMRight);
 }
 
-int movement_TurnClockwise(int angle)
+bool movement_TurnClockwise(float angle)
 {
     static int goalReached = 1; // 1 if the goal is reached, 0 otherwise
     static long goalAngleLeft = 0; // The goal angle for the left motor
@@ -201,8 +250,8 @@ int movement_TurnClockwise(int angle)
     if (goalReached)
     {
         goalReached = 0; // Set the goalReached flag to 0
-        goalAngleLeft = ENCODER_LEFT + (long)((float)angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the left motor
-        goalAngleRight = ENCODER_RIGHT - (long)((float)angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the right motor
+        goalAngleLeft = ENCODER_LEFT + (long)(angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the left motor
+        goalAngleRight = ENCODER_RIGHT - (long)(angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the right motor
 
         // Reset the PID controllers
         PID_reset(&rotationControllerLeft); // Reset the integrator for the left motor
