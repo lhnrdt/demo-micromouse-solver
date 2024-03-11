@@ -28,6 +28,7 @@ void UART_setup1(void)
 
     U1BRG = FCY / (16 * UART_BAUD_RATE) - 1; // baud rate register
     U1MODEbits.LPBACK = 0;                   // in loopback mode for test!
+    U1MODEbits.LPBACK = 0;                   // in loopback mode for test!
 
     U1MODEbits.WAKE = 0; // do not wake up on serial port activity
 
@@ -44,10 +45,11 @@ void UART_setup1(void)
 
     U1STAbits.URXISEL = 0b00; // generate a receive interrupt after one byte
 
-    IEC0bits.U1RXIE = 1; // enable the receive interrupt
+    IEC0bits.U1RXIE = 0; // enable the receive interrupt
     IEC0bits.U1TXIE = 0; // disable the transmit interrupt
 
     // FINALLY,
+    U1MODEbits.UARTEN = 1; // switch the uart on
     U1MODEbits.UARTEN = 1; // switch the uart on
     U1STAbits.UTXEN = 1;   // enable the transmission of data NOTE: this sends a <0x00> byte
     //  U1MODE = 0x8000; /* Reset UART to 8-n-1, alt pins, and enable */

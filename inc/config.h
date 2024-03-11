@@ -40,7 +40,7 @@
 #define QEI_MAX_DELTA_T 1e6 // Max time between updates [us]
 
 /* UART defines */
-#define UART_BAUD_RATE 57600 // Baud rate for UART1 [bytes/s]
+#define UART_BAUD_RATE 115200     // Baud rate for UART1 [bytes/s]
 
 /* Remapable pins */
 #define RP_U1_RX 8              // UART1 RX pin

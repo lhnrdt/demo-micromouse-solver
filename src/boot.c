@@ -6,9 +6,11 @@
 #include "PWM.h"
 #include "QEI.h"
 #include "UART.h"
+#include "bluetooth.h"
 #include "simulation.h"
 #include "switches.h"
 #include "timers.h"
+
 #include <xc.h>
 #include "hBridge.h"
 #include "motors.h"
@@ -31,5 +33,6 @@ void boot_setup(void)
     QEI_setup();
     UART_setup1();
     switches_setup();
+    // bluetooth_setup();
     // simulation_requestReset(&UART_TX1);
 }

@@ -22,6 +22,13 @@
 #include <libpic30.h>
 #include <stdint.h>
 #include <stdio.h>
+
+#include "DMA.h"
+#include "IO.h"
+#include "PLL.h"
+#include "QEI.h"
+#include "UART.h"
+#include "bluetooth.h"
 #include "motors.h"
 #include "PWM.h"
 #include "sensors.h"
@@ -96,18 +103,12 @@ int main()
     boot_setup();
     __delay_ms(100);
 
-    
-    IO_LED1 = LEDOFF;
-    IO_LED2 = LEDOFF;
-    IO_LED3 = LEDON;
-    IO_LED4 = LEDON;
+    timers_initTimerInMS(1, 200);
+    timers_registerTimer1Callback(&uartTest);
 
-    switches_registerSW1Callback(&startProgram);
-
-    timers_initTimerInMS(2, 5);
-    timers_registerTimer2Callback(&QEI_updateRPM);
-    timers_startTimer(2);
+    switches_registerSW1Callback(&startStream);
 
     while (1) {}
+
     return 0;
 }

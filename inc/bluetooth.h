@@ -14,34 +14,38 @@
 #ifndef BLUETOOTH_H
 #define BLUETOOTH_H
 
-/**
- * Initializes the bluetooth module to be used for communication
- * TODO: Implement the function
- */
-void bluetooth_init(void);
+#include <stddef.h>
+#include <stdint.h>
 
-/**
- * Sends data to the bluetooth module. This data can include status updates
- * to be sent to the pc.
- * TODO: Implement the function
- *
- * @param data The data to be sent
- */
-void bluetooth_sendData(char *data);
+void bluetooth_enterComandMode(void);
+void bluetooth_exitCommandMode(void);
 
-/**
- * Receives data from the bluetooth module. This data can include commands
- * from the pc to be executed by the mouse.
- * TODO: Implement the function
- *
- * @return The data received
- */
-char bluetooth_receiveData(void);
+void bluetooth_enableEcho(void);
 
-/**
- * Checks if data is available to be read from the bluetooth module
- * TODO: Implement the function
- */
-bool bluetooth_isDataAvailable(void);
+void bluetooth_setAdvertisementInterval(unsigned int interval);
+void bluetooth_setConnectionParameters(unsigned int minInterval, unsigned int maxInterval, unsigned int latency, unsigned int timeout);
+
+void bluetooth_reboot(void);
+
+void bluetooth_factoryReset1(void);
+void bluetooth_factoryReset2(void);
+
+void bluetooth_clearAllServices(void);
+void bluetooth_setDefaultServices(unsigned int servicesBitmap);
+
+void bluetooth_saveToMemory(void);
+
+void bluetooth_setBaudRate(char baudRateIdentifier);
+void bluetooth_setName(char *name);
+
+void bluetooth_createPrivateService(char *uuid);
+void bluetooth_createPrivateCharacteristic(char *uuid, unsigned int properties, unsigned int size);
+
+void bluetooth_setup(void);
+
+void bluetooth_writeByte(uint8_t data);
+void bluetooth_writeString(char *data);
+void bluetooth_writeVisualizerPacket(uint8_t *data, size_t len);
+void bluetooth_readFromCharacteristic(void);
 
 #endif /* BLUETOOTH_H */
