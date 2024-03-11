@@ -28,5 +28,5 @@ void boot_setup(void)
     QEI_setup();
     UART_setup1();
     switches_setup();
-    bluetooth_setup();
+    // bluetooth_setup();
 }

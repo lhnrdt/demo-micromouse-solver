@@ -47,6 +47,7 @@
 #define CMD_CHAR '$'
 #define ENTER_CMD "$$$"
 #define EXIT_CMD "---\r"
+#define ECHO_ON "+"
 #define ENTER_DATA (EXIT_CMD)
 #define DATA_LAST_CHAR '\r'
 
@@ -140,6 +141,7 @@
 #define REBOOT "R,1"
 #define DISPLAY_FW_VERSION "V"
 #define SAVE_TO_MEMORY "WC"
+#define SET_CONN_PARAM "ST,"
 
 // --- List Commands
 

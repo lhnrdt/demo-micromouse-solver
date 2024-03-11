@@ -14,8 +14,16 @@
 #ifndef BLUETOOTH_H
 #define BLUETOOTH_H
 
+#include <stddef.h>
+#include <stdint.h>
+
 void bluetooth_enterComandMode(void);
 void bluetooth_exitCommandMode(void);
+
+void bluetooth_enableEcho(void);
+
+void bluetooth_setAdvertisementInterval(unsigned int interval);
+void bluetooth_setConnectionParameters(unsigned int minInterval, unsigned int maxInterval, unsigned int latency, unsigned int timeout);
 
 void bluetooth_reboot(void);
 
@@ -35,7 +43,9 @@ void bluetooth_createPrivateCharacteristic(char *uuid, unsigned int properties, 
 
 void bluetooth_setup(void);
 
-void bluetooth_writeToCharacteristic(unsigned int handle, char *data);
-void bluetooth_readFromCharacteristic(unsigned int handle, char *data);
+void bluetooth_writeByte(uint8_t data);
+void bluetooth_writeString(char *data);
+void bluetooth_writeVisualizerPacket(uint8_t *data, size_t len);
+void bluetooth_readFromCharacteristic(void);
 
 #endif /* BLUETOOTH_H */

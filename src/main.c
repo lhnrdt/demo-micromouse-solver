@@ -20,6 +20,7 @@
 #include "PLL.h"
 #include "QEI.h"
 #include "UART.h"
+#include "bluetooth.h"
 #include "motors.h"
 #include "sensors.h"
 #include "simulation.h"
@@ -30,17 +31,35 @@
 int uartTest(void)
 {
     IO_LED7 = !IO_LED7;
-    UART_TX1String("Hello, world!\n");
+    static int a = 0;
+    if (a)
+    {
+
+        uint8_t data[4] = {0x01, 0x02, 0x03, 0x04};
+        bluetooth_writeVisualizerPacket(data, 4);
+    }
+    else
+    {
+        uint8_t data[4] = {0x05, 0x06, 0x07, 0x08};
+        bluetooth_writeVisualizerPacket(data, 4);
+    }
+    a = !a;
     return 0;
+}
+
+int startStream(void)
+{
+    timers_startTimer(1);
 }
 
 int main()
 {
     boot_setup();
 
-    // timers_initTimerInMS(1, 500);
-    // timers_registerTimer1Callback(&uartTest);
-    // timers_startTimer(1);
+    timers_initTimerInMS(1, 200);
+    timers_registerTimer1Callback(&uartTest);
+
+    switches_registerSW1Callback(&startStream);
 
     while (1) {}
 

@@ -2,7 +2,11 @@
 #include "RN487x_CONST.h"
 #include "UART.h"
 #include "config.h"
-#include "stdio.h"
+
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 
 #include "PLL.h"
 #include <libpic30.h>
@@ -25,12 +29,37 @@ void bluetooth_exitCommandMode(void)
     bluetooth_commandModeEnabled = 0;
 }
 
+void bluetooth_enableEcho(void)
+{
+    __delay_ms(DELAY_BEFORE_CMD);
+    char echoCommand[8];
+    sprintf(echoCommand, "%s%c", ECHO_ON, CR);
+    UART_TX1String(echoCommand);
+}
+
+void bluetooth_setAdvertisementInterval(unsigned int interval)
+{
+    __delay_ms(DELAY_BEFORE_CMD);
+    char setAdvertismentIntervalCommand[16];
+    sprintf(setAdvertismentIntervalCommand, "%s%04x%c", START_CUSTOM_ADV, interval, CR);
+    UART_TX1String(setAdvertismentIntervalCommand);
+}
+
+void bluetooth_setConnectionParameters(unsigned int minInterval, unsigned int maxInterval, unsigned int latency, unsigned int timeout)
+{
+    __delay_ms(DELAY_BEFORE_CMD);
+    char setConnectionParametersCommand[32];
+    sprintf(setConnectionParametersCommand, "%s%04x,%04x,%04x,%04x%c", SET_CONN_PARAM, minInterval, maxInterval, latency, timeout, CR);
+    UART_TX1String(setConnectionParametersCommand);
+}
+
 void bluetooth_reboot(void)
 {
     __delay_ms(DELAY_BEFORE_CMD);
     char rebootCommand[8];
     sprintf(rebootCommand, "%s%c", REBOOT, CR);
     UART_TX1String(rebootCommand);
+    __delay_ms(1000);
 }
 
 void bluetooth_factoryReset1(void)
@@ -108,32 +137,61 @@ void bluetooth_createPrivateCharacteristic(char *uuid, unsigned int properties, 
 void bluetooth_setup(void)
 {
     bluetooth_enterComandMode();
-    IO_LED4 = LEDON;
+    bluetooth_enableEcho();
     bluetooth_setName("TurboRodent");
-    bluetooth_setDefaultServices(DEVICE_INFO_SERVICE | UART_TRANSP_SERVICE);
-
-    // bluetooth_createPrivateService("346864dc0fbc4aa48de3e6c0192bccdc");                                               // command service
-    // bluetooth_createPrivateCharacteristic("feb35a9b555d47bbae37284513903a73", (WRITE_PROPERTY), 20);                  // command characteristic write
-    // bluetooth_createPrivateCharacteristic("6cc067844b3145eeae5813d5d5d806c1", (READ_PROPERTY | NOTIFY_PROPERTY), 20); // command characteristic read
-
-    // bluetooth_createPrivateService("81a8664033ac4bc98b97e1e34eaaa90e");                                                // sensor service
-    // bluetooth_createPrivateCharacteristic("228f9b9960bd44409698aa4f200018bf", (WRITE_PROPERTY | NOTIFY_PROPERTY), 20); // sensor characteristic sensor left
-    // bluetooth_createPrivateCharacteristic("4a0ef52c0a7f4d91abb12df52aba9ea2", (WRITE_PROPERTY | NOTIFY_PROPERTY), 20); // sensor characteristic sensor diag left
-    // bluetooth_createPrivateCharacteristic("114ac0dfafd94206b9836424f57ea3ec", (WRITE_PROPERTY | NOTIFY_PROPERTY), 20); // sensor characteristic sensor front
-    // bluetooth_createPrivateCharacteristic("7020e3afb9b24f4ea95eede735a5196c", (WRITE_PROPERTY | NOTIFY_PROPERTY), 20); // sensor characteristic sensor diag right
-    // bluetooth_createPrivateCharacteristic("ddbae6d21d4445a8ac4c9388335f310f", (WRITE_PROPERTY | NOTIFY_PROPERTY), 20); // sensor characteristic sensor right
-    // bluetooth_createPrivateCharacteristic("aa6cd66d3fd941e182d473ea33a489dd", (WRITE_PROPERTY | NOTIFY_PROPERTY), 20); // sensor characteristic encoder left
-    // bluetooth_createPrivateCharacteristic("3d1f741889544658a61cdf0d0896e214", (WRITE_PROPERTY | NOTIFY_PROPERTY), 20); // sensor characteristic encoder right
-
-    // bluetooth_saveToMemory();
+    bluetooth_setDefaultServices(DEVICE_INFO_SERVICE);
+    bluetooth_setAdvertisementInterval(40);
+    bluetooth_setConnectionParameters(40, 40, 0, 42);
+    bluetooth_createPrivateService("11bfac9460c14d388173363cc91c22eb");
+    bluetooth_createPrivateCharacteristic("6cc067844b3145eeae5813d5d5d806c1", (WRITE_PROPERTY | WRITE_NO_RESP_PROPERTY | INDICATE_PROPERTY), 20);
+    bluetooth_createPrivateCharacteristic("114ac0dfafd94206b9836424f57ea3ec", (WRITE_PROPERTY | WRITE_NO_RESP_PROPERTY), 20);
+    bluetooth_createPrivateCharacteristic("feb35a9b555d47bbae37284513903a73", (NOTIFY_PROPERTY | WRITE_PROPERTY), 20);
     bluetooth_reboot();
-    __delay_ms(500);
+    bluetooth_enterComandMode();
 }
 
-void bluetooth_writeToCharacteristic(unsigned int handle, char *data)
+void bluetooth_writeString(char *data)
 {
+    char writeCommand[64] = {0}; // Make sure this is large enough
+    int offset = sprintf(writeCommand, "%s0072,", WRITE_LOCAL_CHARACT);
+
+    for (int i = 0; i < strlen(data) && i < 20; ++i)
+    {
+        offset += sprintf(writeCommand + offset, "%02X", (unsigned char)data[i]);
+    }
+
+    sprintf(writeCommand + offset, "%c", CR);
+    UART_TX1String(writeCommand);
 }
 
-void bluetooth_readFromCharacteristic(unsigned int handle, char *data)
+void bluetooth_writeByte(uint8_t data)
 {
+    __delay_ms(120);
+    char writeCommand[32];
+    sprintf(writeCommand, "%s0072,%02X%c", WRITE_LOCAL_CHARACT, data, CR);
+    UART_TX1String(writeCommand);
+}
+
+void bluetooth_writeVisualizerPacket(uint8_t *data, size_t len)
+{
+    // start byte
+    uint8_t packet[22] = {0x03};
+
+    // data
+    for (size_t i = 0; i < len; ++i)
+    {
+        packet[i + 1] = data[i];
+    }
+
+    // end byte
+    packet[len + 1] = ~0x03;
+
+    bluetooth_writeString((char *)packet);
+}
+
+void bluetooth_readFromCharacteristic(void)
+{
+    char readCommand[32];
+    sprintf(readCommand, "%s0075%c", READ_LOCAL_CHARACT, CR);
+    UART_TX1String(readCommand);
 }
