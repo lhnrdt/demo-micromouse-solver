@@ -1,7 +1,6 @@
 #include "PID.h"
 #include "config.h"
 #include "globalTimer.h"
-#include "UART.h"
 
 float basicFeedForward(float setPoint, float currentValue){
     return 0.0;
@@ -98,20 +97,6 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
         {
             pid->errorSum = pid->minIntegral;
         }
-    }
-
-
-    // Print All PID data to the UART
-    if (pid->ID == MOVEMENT_PID_ROTATION_LEFT_ID)
-    //if (pid->ID == MOTORS_PID_LEFT_ID) 
-    {
-        UART_TX1(0x33);
-        UART_TX1Float(setPoint);
-        UART_TX1Float(rampedSetPoint);
-        UART_TX1Float(currentValue);
-        UART_TX1Float(dError);
-        UART_TX1Float(output);
-        UART_TX1(~0x33);
     }
 
     return output;
