@@ -118,8 +118,8 @@
 #define MOVEMENT_PID_ROTATION_KI 0.0
 #define MOVEMENT_PID_ROTATION_KD 0.0
 #define MOVEMENT_PID_ROTATION_SMOOTHING 0.5
-#define MOVEMENT_PID_ROTATION_MAX_ACC 7000
-#define MOVEMENT_PID_ROTATION_MAX_OUTPUT (MOTORS_MAX_RPM * 0.6)
+#define MOVEMENT_PID_ROTATION_MAX_ACC 6000
+#define MOVEMENT_PID_ROTATION_MAX_OUTPUT (MOTORS_MAX_RPM * 0.3)
 
 /* Motors config */
 #define MOTORS_GEAR_RATIO 33         // Gear ratio of the motors  [gear ratio:1]
@@ -136,7 +136,7 @@
 #define MOTORS_PID_KI 0//0.05//0.025            // PID controller Integral constant
 #define MOTORS_PID_KD 0//0.0001//0.0001            // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8     // Smoothing factor for the derivative error
-#define MOTORS_PID_MAX_ACC  3000      // Max acceleration of the motors [RPM/s]
+#define MOTORS_PID_MAX_ACC  2000      // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0 // Distance from the side sensors to the center of the robot [mm]
@@ -169,8 +169,9 @@
 #define M_PI 3.14159265358979323846 // Pi constant
 #define US_TO_MIN 1.66667e-8 // 1 / 60e6 - Conversion factor from microseconds to minutes
 #define US_TO_SEC 1.0e-6 // 1 / 1e6 - Conversion factor from microseconds to seconds
+#define MS_TO_US 1000.0 // 1e3 - Conversion factor from milliseconds to microseconds
 #define SPEED_TO_RPM_FACTOR 318.3098862 // 60.0 * 1000.0 / (M_PI * ROBOT_WHEEL_DIAMETER) - Conversion factor from speed in meter per second to RPM
-#define ROTATION_TO_WHEEL_FACTOR 1.6 // ROBOT_WHEEL_SPACING / ROBOT_WHEEL_DIAMETER - Conversion factor from rotation in radians to wheel rotation
+#define ROTATION_TO_WHEEL_FACTOR 1.7 // ROBOT_WHEEL_SPACING / ROBOT_WHEEL_DIAMETER - Conversion factor from rotation in radians to wheel rotation
 #define DEG_PER_US_TO_RPM_FACTOR 166666.6 // 1e6 * 60 / 360 - Conversion factor from degrees per microsecond to RPM
 #define COUNT_PER_US_TO_RPM_FACTOR (1e6 * 60 / (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE))
 #define WHEEL_ANGLE_TO_DISTANCE ROBOT_WHEEL_DIAMETER * M_PI / 360.0 // Conversion factor from wheel angle to distance traveled [mm]
