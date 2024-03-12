@@ -36,7 +36,7 @@
 
 /**
  * Timer callback function
- * @return 0 if the timer callback should be deleted, 1 if it should continue
+ * @return 0 if the callback should be stopped, 1 if it should continue
  */
 typedef int (*TimerCallback)(void);
 
