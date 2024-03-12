@@ -67,7 +67,7 @@ int callbackList_executeAll(CallbackList *list)
     for (size_t i = 0; i < list->size; i++)
     {
         TimerCallback callback = list->callbacks[i];
-        if (callback() == 1)
+        if (callback())
         {
             callbackList_remove(list, i);
         }
