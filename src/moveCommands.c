@@ -1,9 +1,6 @@
 #include "moveCommands.h"
 #include "movement.h"
-
-#define FORWARD 0
-#define TURN 1
-
+#include <stdlib.h> // for malloc, free
 
 
 void moveCommands_init(CommandList* list){
@@ -23,7 +20,7 @@ void moveCommands_init(CommandList* list){
     }
 }
 
-void callbackList_ensureCapacity(CommandList* list)
+void moveCommands_ensureCapacity(CommandList* list)
 {
     if (list->size == list->capacity)
     {
@@ -32,10 +29,10 @@ void callbackList_ensureCapacity(CommandList* list)
     }
 }
 
-void moveCommands_append(CommandList* list, int commandType, int value)
+void moveCommands_append(CommandList* list, int commandType, float argument_1, int argument_2, int argument_3)
 {
-    callbackList_ensureCapacity(list);
-    list->commands[list->size] = (Command){commandType, value};
+    moveCommands_ensureCapacity(list);
+    list->commands[list->size] = (Command){commandType, argument_1, argument_2, argument_3};
     list->size++;
 }
 
@@ -46,20 +43,22 @@ int moveCommands_executeAll(CommandList* list)
     {
         switch (list->commands[currentCommand].commandType)
         {
-        case FORWARD:
+        case MOVE_FORWARD:
             currentCommand += movement_forwardUntilSpacing(list->commands[currentCommand].argument_1, list->commands[currentCommand].argument_2, list->commands[currentCommand].argument_3);
-            break;
+            return 0;
         case TURN:
             currentCommand += movement_TurnClockwise(list->commands[currentCommand].argument_1);
-            break;
+            return 0;
+        case WAIT:
+            currentCommand += movement_waitInMS(list->commands[currentCommand].argument_1);
+            return 0;
         }
-        return 0;
     }
     currentCommand = 0;
     return 1;
 }
 
-void callbackList_free(CommandList* list)
+void moveCommands_free(CommandList* list)
 {
     free(list->commands);
     list->commands = NULL;

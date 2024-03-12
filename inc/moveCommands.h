@@ -2,6 +2,10 @@
 #define MOVECOMMANDS_H
 #include <stddef.h>
 
+#define MOVE_FORWARD 0
+#define TURN 1
+#define WAIT 2
+
 typedef struct {
     int commandType;
     float argument_1;
@@ -16,13 +20,13 @@ typedef struct {
 } CommandList;
 
 
-void moveCommand_init(CommandList* list);
+void moveCommands_init(CommandList* list);
 
-void moveCommand_append(CommandList* list, int commandType, int value);
+void moveCommands_append(CommandList* list, int commandType, float argument_1, int argument_2, int argument_3);
 
-void moveCommand_free(CommandList* list);
+void moveCommands_free(CommandList* list);
 
-void moveCommand_executeAll(CommandList* list);
+int moveCommands_executeAll(CommandList* list);
 
 
 #endif // MOVECOMMANDS_H
