@@ -57,17 +57,42 @@ int executeMoveCommands()
 
 int sensorStream()
 {
-    // to start: ble-serial -d 40:84:32:50:91:0F -r 49535343-1e4d-4bd9-ba61-23c647249616 -w 49535343-8841-43f4-a8d4-ecbe34729bb3   
+    // to start: ble-serial -d 40:84:32:50:91:0F -r 49535343-1e4d-4bd9-ba61-23c647249616 -w 49535343-8841-43f4-a8d4-ecbe34729bb3
     IO_LED1 = !IO_LED1;
+    uint8_t byteData[] = {
+        (uint8_t)IO_LED1,
+        (uint8_t)IO_LED2,
+        (uint8_t)IO_LED3,
+        (uint8_t)IO_LED4,
+        (uint8_t)IO_LED_FRONT,
+        (uint8_t)IO_LED_BACK,
+    };
 
-    unsigned int sensorData[] = {SENSOR_LEFT, SENSOR_DIAG_LEFT, SENSOR_FRONT, SENSOR_DIAG_RIGHT, SENSOR_RIGHT};
-    long encoderData[] = {ENCODER_LEFT, ENCODER_RIGHT};
-    float rpmData[] = {RPM_LEFT, RPM_RIGHT};
+    unsigned int intData[] = {
+        SENSOR_LEFT,
+        SENSOR_DIAG_LEFT,
+        SENSOR_FRONT,
+        SENSOR_DIAG_RIGHT,
+        SENSOR_RIGHT,
+    };
+    long longData[] = {
+        ENCODER_LEFT,
+        ENCODER_RIGHT,
+    };
+    float floatData[] = {
+        RPM_LEFT,
+        RPM_RIGHT,
+        hBridge_motor1Voltage,
+        hBridge_motor2Voltage,
+        motors_desiredRPMLeft,
+        motors_desiredRPMRight,
+    };
 
     UART_TX1(VISUALIZER_FRAME_START);
-    UART_sendVisualizerPacket((uint8_t *)sensorData, sizeof(sensorData));
-    UART_sendVisualizerPacket((uint8_t *)encoderData, sizeof(encoderData));
-    UART_sendVisualizerPacket((uint8_t *)rpmData, sizeof(rpmData));
+    UART_sendVisualizerPacket((uint8_t *)byteData, sizeof(byteData));
+    UART_sendVisualizerPacket((uint8_t *)intData, sizeof(intData));
+    UART_sendVisualizerPacket((uint8_t *)longData, sizeof(longData));
+    UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
     UART_TX1(VISUALIZER_FRAME_END);
     return 0;
 }
