@@ -57,10 +57,18 @@ int executeMoveCommands()
 
 int sensorStream()
 {
+    // to start: ble-serial -d 40:84:32:50:91:0F -r 49535343-1e4d-4bd9-ba61-23c647249616 -w 49535343-8841-43f4-a8d4-ecbe34729bb3   
     IO_LED1 = !IO_LED1;
+
     unsigned int sensorData[] = {SENSOR_LEFT, SENSOR_DIAG_LEFT, SENSOR_FRONT, SENSOR_DIAG_RIGHT, SENSOR_RIGHT};
-    uint8_t *sensorDataBytes = (uint8_t *)sensorData;
-    UART_sendVisualizerPacket(sensorDataBytes, sizeof(sensorData) / sizeof(sensorData[0]) * 2);
+    long encoderData[] = {ENCODER_LEFT, ENCODER_RIGHT};
+    float rpmData[] = {RPM_LEFT, RPM_RIGHT};
+
+    UART_TX1(VISUALIZER_FRAME_START);
+    UART_sendVisualizerPacket((uint8_t *)sensorData, sizeof(sensorData));
+    UART_sendVisualizerPacket((uint8_t *)encoderData, sizeof(encoderData));
+    UART_sendVisualizerPacket((uint8_t *)rpmData, sizeof(rpmData));
+    UART_TX1(VISUALIZER_FRAME_END);
     return 0;
 }
 

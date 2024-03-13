@@ -1,0 +1,207 @@
+{
+    "scheme": "mplab.datavisualizer.dashboard",
+    "version": 1.1,
+    "settings": {
+        "widgets": {
+            "root": {
+                "type": "group",
+                "position": {
+                    "left": 0,
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0
+                },
+                "config": {
+                    "style": {},
+                    "children": [
+                        "table-1",
+                        "progress-1",
+                        "progress-2",
+                        "progress-3",
+                        "progress-4",
+                        "progress-5",
+                        "label-1",
+                        "table-2"
+                    ]
+                }
+            },
+            "table-1": {
+                "type": "table",
+                "position": {
+                    "left": "328.61px",
+                    "top": "540.6089999999999px",
+                    "width": "462px",
+                    "height": "214px"
+                },
+                "config": {
+                    "tableStyle": {},
+                    "labelStyle": {
+                        "width": "100px",
+                        "height": "25px",
+                        "fontWeight": "bold",
+                        "fontStyle": "normal",
+                        "textAlign": "left"
+                    },
+                    "dataStyle": {
+                        "width": "100px",
+                        "height": "25px",
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "textAlign": "left"
+                    },
+                    "dimensions": {
+                        "numRows": 5,
+                        "autoLabels": true,
+                        "numColumns": 1
+                    },
+                    "cells": {}
+                }
+            },
+            "progress-1": {
+                "type": "progress",
+                "position": {
+                    "left": "628.609px",
+                    "top": "343.609px",
+                    "width": "230px",
+                    "height": "15px"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "progress-2": {
+                "type": "progress",
+                "position": {
+                    "left": "274.609px",
+                    "top": "343.609px",
+                    "width": "230px",
+                    "height": "15px",
+                    "transform": "rotate(180deg)"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "progress-3": {
+                "type": "progress",
+                "position": {
+                    "left": "450.609px",
+                    "top": "183.609px",
+                    "width": "230px",
+                    "height": "15px",
+                    "transform": "rotate(-90deg)"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "progress-4": {
+                "type": "progress",
+                "position": {
+                    "left": "318.558px",
+                    "top": "237.058px",
+                    "transform": "rotate(-135deg)",
+                    "width": "230px",
+                    "height": "15px"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "progress-5": {
+                "type": "progress",
+                "position": {
+                    "left": "598.609px",
+                    "top": "254.058px",
+                    "width": "230px",
+                    "height": "15px",
+                    "transform": "rotate(-35deg)"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "label-1": {
+                "type": "label",
+                "position": {
+                    "left": "430.109px",
+                    "top": "412.109px",
+                    "width": "113px",
+                    "height": "22px",
+                    "transform": "rotate(-90deg)"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "center",
+                        "textAlign": "center",
+                        "color": "#f3f6f8",
+                        "backgroundColor": "#5d6367"
+                    },
+                    "label": {
+                        "value": "WHEEL LEFT",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "table-2": {
+                "type": "table",
+                "position": {
+                    "left": "113.609px",
+                    "top": "367.609px",
+                    "width": "360px",
+                    "height": "52px"
+                },
+                "config": {
+                    "tableStyle": {},
+                    "labelStyle": {
+                        "width": "100px",
+                        "height": "25px",
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "textAlign": "left"
+                    },
+                    "dataStyle": {
+                        "width": "100px",
+                        "height": "25px",
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "textAlign": "center"
+                    },
+                    "dimensions": {
+                        "numRows": 2,
+                        "numColumns": 1,
+                        "autoLabels": true
+                    },
+                    "cells": {}
+                }
+            }
+        }
+    }
+}
