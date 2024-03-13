@@ -26,38 +26,46 @@
 #include "DMA.h"
 #include "IO.h"
 #include "PLL.h"
+#include "PWM.h"
 #include "QEI.h"
 #include "UART.h"
 #include "bluetooth.h"
-#include "motors.h"
-#include "PWM.h"
-#include "sensors.h"
-#include "DMA.h"
-#include "movement.h"
 #include "config.h"
-#include "switches.h"
-#include "stdbool.h"
 #include "globalTimer.h"
+#include "motors.h"
 #include "moveCommands.h"
+#include "movement.h"
+#include "sensors.h"
+#include "stdbool.h"
+#include "switches.h"
 
 CommandList commandList;
 
-int SpinTest(){
-    if (movement_TurnClockwise(90) == 1){
+int SpinTest()
+{
+    if (movement_TurnClockwise(90) == 1)
+    {
         __delay_ms(1500);
     }
     return 0;
 }
 
-int executeMoveCommands(){
+int executeMoveCommands()
+{
     return moveCommands_executeAll(&commandList);
 }
 
-int sensorStream(){
+int sensorStream()
+{
+    IO_LED1 = !IO_LED1;
+    unsigned int sensorData[] = {SENSOR_LEFT, SENSOR_DIAG_LEFT, SENSOR_FRONT, SENSOR_DIAG_RIGHT, SENSOR_RIGHT};
+    uint8_t *sensorDataBytes = (uint8_t *)sensorData;
+    UART_sendVisualizerPacket(sensorDataBytes, sizeof(sensorData) / sizeof(sensorData[0]) * 2);
     return 0;
 }
 
-void initCommandList(){
+void initCommandList()
+{
     moveCommands_init(&commandList);
     moveCommands_append(&commandList, MOVE_FORWARD, 100.0, 2, 2);
     moveCommands_append(&commandList, WAIT, 100.0, 0, 0);
@@ -82,8 +90,9 @@ void initCommandList(){
     moveCommands_append(&commandList, TURN, 90.0, 0, 0);
 }
 
-void startProgram(){
-    
+void startProgram()
+{
+
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
 
@@ -96,13 +105,13 @@ void startProgram(){
     timers_startTimer(1);
 }
 
-
-
-
 int main()
 {
     boot_setup();
     __delay_ms(100);
+
+    SENSORS_ACTIVATE_DIAGONAL = SENSORON;
+    SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
 
     IO_LED1 = LEDOFF;
     IO_LED2 = LEDOFF;
@@ -114,10 +123,10 @@ int main()
     timers_initTimerInMS(2, 5);
     timers_registerTimerCallback(2, &QEI_updateRPM);
     timers_startTimer(2);
-    
-    // timers_initTimerInMS(3, 200);
-    // timers_registerTimerCallback(3, &sensorStream);
-    // timers_startTimer(3);
+
+    timers_initTimerInMS(3, 20);
+    timers_registerTimerCallback(3, &sensorStream);
+    timers_startTimer(3);
 
     while (1) {}
 

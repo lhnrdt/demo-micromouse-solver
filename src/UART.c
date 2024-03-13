@@ -240,15 +240,16 @@ void UART_printSensorData(void)
     UART_TX1String("\n");
 }
 
-void UART_sendVisualizerPacket(uint8_t *bytes, size_t length)
+void UART_sendVisualizerPacket(uint8_t *bytes, size_t len)
 {
-    uint8_t frameMarker = 0x33;
-    UART_TX1(frameMarker);
-    for (size_t i = 0; i < length; i++)
+    UART_TX1(VISUALIZER_FRAME_START);
+    for (size_t i = 0; i < len; i++)
     {
-        UART_TX1(bytes[i]);
+        while (U1STAbits.UTXBF) {} /* wait if the buffer is full */
+        U1TXREG = *bytes++;        /* transfer data word to TX reg */
+        IO_LED2 = !IO_LED2;
     }
-    UART_TX1(~frameMarker);
+    UART_TX1(VISUALIZER_FRAME_END);
 }
 
 void UART_TX1Long(long value)
@@ -265,7 +266,7 @@ void UART_TX1ULong(unsigned long value)
     for (size_t i = 0; i < sizeof(unsigned long); i++)
     {
         UART_TX1(value >> (i * 8));
-    }   
+    }
 }
 
 void UART_TX1Float(float value)
