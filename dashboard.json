@@ -48,7 +48,8 @@
                         "label-9",
                         "label-10",
                         "label-11",
-                        "label-12"
+                        "label-12",
+                        "label-13"
                     ]
                 }
             },
@@ -308,7 +309,7 @@
             "progress-6": {
                 "type": "progress",
                 "position": {
-                    "left": "442.609px",
+                    "left": "443.609px",
                     "top": "458.609px",
                     "width": "56px",
                     "height": "17px",
@@ -326,11 +327,11 @@
             "progress-7": {
                 "type": "progress",
                 "position": {
-                    "left": "634.109px",
+                    "left": "633.609px",
                     "top": "460.109px",
                     "transform": "rotate(-90deg)",
                     "width": "59px",
-                    "height": "15px"
+                    "height": "17px"
                 },
                 "config": {
                     "style": {},
@@ -771,8 +772,8 @@
                             },
                             "graph-4": {
                                 "type": "time",
-                                "scale": 10,
-                                "offset": 0,
+                                "scale": 11.48698354997035,
+                                "offset": -1.2861295340205658,
                                 "active": true
                             }
                         },
@@ -1065,7 +1066,7 @@
             "progress-8": {
                 "type": "progress",
                 "position": {
-                    "left": "442.609px",
+                    "left": "443.609px",
                     "top": "515.609px",
                     "width": "56px",
                     "height": "17px",
@@ -1083,11 +1084,11 @@
             "progress-9": {
                 "type": "progress",
                 "position": {
-                    "left": "634.609px",
-                    "top": "517.609px",
+                    "left": "637.109px",
+                    "top": "516.109px",
                     "transform": "rotate(90deg)",
                     "height": "17px",
-                    "width": "56px"
+                    "width": "53px"
                 },
                 "config": {
                     "style": {},
@@ -1208,6 +1209,30 @@
                     },
                     "label": {
                         "value": "IO_LED_BACK",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "label-13": {
+                "type": "label",
+                "position": {
+                    "left": "748.812px",
+                    "top": "38.6094px",
+                    "width": "440px",
+                    "height": "61px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left",
+                        "fontFamily": "monospace",
+                        "color": "#f3f6f8",
+                        "backgroundColor": "#182026"
+                    },
+                    "label": {
+                        "value": "COMMAND: ble-serial -d 40:84:32:50:91:0F -r 49535343-1e4d-4bd9-ba61-23c647249616 -w 49535343-8841-43f4-a8d4-ecbe34729bb3",
                         "formatOnData": ""
                     }
                 }
