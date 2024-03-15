@@ -14,7 +14,6 @@ typedef struct
 
     float smoothing; // Smoothing factor for dError
 
-    float lastSetPoint;               // Last set point
     float maxSetPointChangePerSecond; // Max set point change
 
     unsigned long lastTimeStamp; // Last time in microseconds

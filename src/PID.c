@@ -16,7 +16,6 @@ void PID_init(PIDController *pid, int ID, float Kp, float Ki, float Kd, float sm
     
     pid->smoothing = smoothing;
 
-    pid->lastSetPoint = 0.0;
     pid->maxSetPointChangePerSecond = maxSetPointChangePerSecond;
 
     pid->lastTimeStamp = globalTimer_getTimeInUS();
@@ -117,6 +116,7 @@ void PID_reset(PIDController *pid)
 {
     PID_resetIntegrator(pid);
     PID_resetDerivative(pid);
+    pid->lastTimeStamp = globalTimer_getTimeInUS(); // Reset the last time stamp
 }
 
 void PID_setFeedForward(PIDController *pid, FeedForward feedForward)
