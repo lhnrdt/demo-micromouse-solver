@@ -9,8 +9,8 @@
 #define MOTORS_H
 
 #if SIM_SIMULATION_MODE
-#include "simulation.h"
 #include "UART.h"
+#include "simulation.h"
 #define SET_MOTOR_LEFT(voltage) simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, voltage, &UART_TX1);
 #define SET_MOTOR_RIGHT(voltage) simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, voltage, &UART_TX1);
 #else
@@ -20,6 +20,9 @@
 #define BRAKE_MOTOR_LEFT() hBridge_brakeMotor1();
 #define BRAKE_MOTOR_RIGHT() hBridge_brakeMotor2();
 #endif
+
+extern float motors_desiredRPMLeft;
+extern float motors_desiredRPMRight;
 
 /**
  * @brief Initializes the motors.

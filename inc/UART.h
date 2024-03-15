@@ -40,6 +40,9 @@
 typedef void (*RXCallback)(unsigned int registerContent);
 extern int UART_completeIntReceived;
 
+#define VISUALIZER_FRAME_START 0x03
+#define VISUALIZER_FRAME_END ~VISUALIZER_FRAME_START
+
 /**
  * @brief Initializes UART1 for communication with the PC
  */
@@ -98,7 +101,7 @@ void UART_printSensorData(void);
 /**
  * @brief Sends a packet to the visualizer
  */
-void UART_sendVisualizerPacket(uint8_t *bytes, size_t length);
+void UART_sendVisualizerPacket(uint8_t *bytes, size_t len);
 
 /**
  * @brief Sends a long value through UART1

@@ -59,7 +59,7 @@ void bluetooth_reboot(void)
     char rebootCommand[8];
     sprintf(rebootCommand, "%s%c", REBOOT, CR);
     UART_TX1String(rebootCommand);
-    __delay_ms(1000);
+    __delay_ms(500);
 }
 
 void bluetooth_factoryReset1(void)
@@ -137,17 +137,9 @@ void bluetooth_createPrivateCharacteristic(char *uuid, unsigned int properties, 
 void bluetooth_setup(void)
 {
     bluetooth_enterComandMode();
-    //bluetooth_enableEcho();
     bluetooth_setName("TurboRodent");
-    bluetooth_setDefaultServices(DEVICE_INFO_SERVICE);
-    bluetooth_setAdvertisementInterval(40);
-    bluetooth_setConnectionParameters(40, 40, 0, 42);
-    bluetooth_createPrivateService("11bfac9460c14d388173363cc91c22eb");
-    bluetooth_createPrivateCharacteristic("6cc067844b3145eeae5813d5d5d806c1", (WRITE_PROPERTY | WRITE_NO_RESP_PROPERTY | INDICATE_PROPERTY), 20);
-    bluetooth_createPrivateCharacteristic("114ac0dfafd94206b9836424f57ea3ec", (WRITE_PROPERTY | WRITE_NO_RESP_PROPERTY), 20);
-    bluetooth_createPrivateCharacteristic("feb35a9b555d47bbae37284513903a73", (NOTIFY_PROPERTY | WRITE_PROPERTY), 20);
+    bluetooth_setDefaultServices(DEVICE_INFO_SERVICE | UART_TRANSP_SERVICE);
     bluetooth_reboot();
-    bluetooth_enterComandMode();
 }
 
 void bluetooth_writeString(char *data)

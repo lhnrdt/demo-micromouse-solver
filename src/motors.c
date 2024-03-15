@@ -1,14 +1,16 @@
-#include "xc.h"
 #include "motors.h"
 #include "PID.h"
 #include "QEI.h"
-#include "timers.h"
 #include "UART.h"
 #include "sensors.h"
+#include "timers.h"
+#include "xc.h"
 
-
-PIDController motorLeftPID; // PID controller for motor 1
+PIDController motorLeftPID;  // PID controller for motor 1
 PIDController motorRightPID; // PID controller for motor 2
+
+float motors_desiredRPMLeft = 0.0;
+float motors_desiredRPMRight = 0.0;
 
 float motorFeedForward(float setPoint, float currentValue)
 {
@@ -42,6 +44,7 @@ void motors_stop()
 
 void motors_driveLeft(float desiredRPM)
 {
+    motors_desiredRPMLeft = desiredRPM;
     float currentRPM = QEI_getRPMLeft();
     float controlVoltage = PID_update(&motorLeftPID, desiredRPM, currentRPM);
     SET_MOTOR_LEFT(controlVoltage);
@@ -49,6 +52,7 @@ void motors_driveLeft(float desiredRPM)
 
 void motors_driveRight(float desiredRPM)
 {
+    motors_desiredRPMRight = desiredRPM;
     float currentRPM = QEI_getRPMRight();
     float controlVoltage = PID_update(&motorRightPID, desiredRPM, currentRPM);
     SET_MOTOR_RIGHT(controlVoltage);

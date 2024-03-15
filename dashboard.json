@@ -1,0 +1,1242 @@
+{
+    "scheme": "mplab.datavisualizer.dashboard",
+    "version": 1.1,
+    "settings": {
+        "widgets": {
+            "root": {
+                "type": "group",
+                "position": {
+                    "left": 0,
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0
+                },
+                "config": {
+                    "style": {},
+                    "children": [
+                        "table-1",
+                        "progress-1",
+                        "progress-2",
+                        "progress-3",
+                        "progress-4",
+                        "progress-5",
+                        "label-1",
+                        "label-2",
+                        "label-3",
+                        "label-4",
+                        "label-5",
+                        "label-6",
+                        "progress-6",
+                        "progress-7",
+                        "signal-1",
+                        "signal-2",
+                        "signal-3",
+                        "signal-4",
+                        "signal-5",
+                        "signal-6",
+                        "graph-1",
+                        "graph-2",
+                        "graph-3",
+                        "graph-4",
+                        "graph-5",
+                        "graph-6",
+                        "graph-7",
+                        "progress-8",
+                        "progress-9",
+                        "label-7",
+                        "label-8",
+                        "label-9",
+                        "label-10",
+                        "label-11",
+                        "label-12",
+                        "label-13"
+                    ]
+                }
+            },
+            "table-1": {
+                "type": "table",
+                "position": {
+                    "left": "351.61px",
+                    "top": "619.609px",
+                    "width": "462px",
+                    "height": "214px"
+                },
+                "config": {
+                    "tableStyle": {},
+                    "labelStyle": {
+                        "width": "100px",
+                        "height": "25px",
+                        "fontWeight": "bold",
+                        "fontStyle": "normal",
+                        "textAlign": "left"
+                    },
+                    "dataStyle": {
+                        "width": "100px",
+                        "height": "25px",
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "textAlign": "left"
+                    },
+                    "dimensions": {
+                        "numRows": 5,
+                        "autoLabels": true,
+                        "numColumns": 1
+                    },
+                    "cells": {}
+                }
+            },
+            "progress-1": {
+                "type": "progress",
+                "position": {
+                    "left": "628.609px",
+                    "top": "415.609px",
+                    "width": "230px",
+                    "height": "15px"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "progress-2": {
+                "type": "progress",
+                "position": {
+                    "left": "274.609px",
+                    "top": "415.609px",
+                    "width": "230px",
+                    "height": "15px",
+                    "transform": "rotate(180deg)"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "progress-3": {
+                "type": "progress",
+                "position": {
+                    "left": "450.609px",
+                    "top": "250.609px",
+                    "width": "230px",
+                    "height": "15px",
+                    "transform": "rotate(-90deg)"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "progress-4": {
+                "type": "progress",
+                "position": {
+                    "left": "318.558px",
+                    "top": "309.058px",
+                    "transform": "rotate(-135deg)",
+                    "width": "230px",
+                    "height": "15px"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "progress-5": {
+                "type": "progress",
+                "position": {
+                    "left": "598.609px",
+                    "top": "326.058px",
+                    "width": "230px",
+                    "height": "15px",
+                    "transform": "rotate(-35deg)"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "label-1": {
+                "type": "label",
+                "position": {
+                    "left": "436.109px",
+                    "top": "485.109px",
+                    "width": "113px",
+                    "height": "22px",
+                    "transform": "rotate(-90deg)"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "center",
+                        "textAlign": "center",
+                        "color": "#f3f6f8",
+                        "backgroundColor": "#5d6367"
+                    },
+                    "label": {
+                        "value": "WHEEL LEFT",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "label-2": {
+                "type": "label",
+                "position": {
+                    "left": "586.609px",
+                    "top": "483.609px",
+                    "width": "113px",
+                    "height": "22px",
+                    "transform": "rotate(-90deg)"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "center",
+                        "textAlign": "center",
+                        "color": "#f3f6f8",
+                        "backgroundColor": "#5d6367"
+                    },
+                    "label": {
+                        "value": "WHEEL RIGHT",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "label-3": {
+                "type": "label",
+                "position": {
+                    "left": "383.609px",
+                    "top": "483.82px",
+                    "width": "70px",
+                    "height": "15px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "right"
+                    },
+                    "label": {
+                        "value": "Label...",
+                        "formatOnData": "%d °"
+                    }
+                }
+            },
+            "label-4": {
+                "type": "label",
+                "position": {
+                    "left": "382.609px",
+                    "top": "500.82px",
+                    "width": "71px",
+                    "height": "15px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "right"
+                    },
+                    "label": {
+                        "value": "Label...",
+                        "formatOnData": "%.1f RPM"
+                    }
+                }
+            },
+            "label-5": {
+                "type": "label",
+                "position": {
+                    "left": "683.609px",
+                    "top": "484.82px",
+                    "width": "79px",
+                    "height": "15px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left"
+                    },
+                    "label": {
+                        "value": "Label...",
+                        "formatOnData": "%d °"
+                    }
+                }
+            },
+            "label-6": {
+                "type": "label",
+                "position": {
+                    "left": "684.609px",
+                    "top": "502.82px",
+                    "width": "78px",
+                    "height": "15px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left"
+                    },
+                    "label": {
+                        "value": "Label...",
+                        "formatOnData": "%.1f RPM"
+                    }
+                }
+            },
+            "progress-6": {
+                "type": "progress",
+                "position": {
+                    "left": "443.609px",
+                    "top": "458.609px",
+                    "width": "56px",
+                    "height": "17px",
+                    "transform": "rotate(-90deg)"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "progress-7": {
+                "type": "progress",
+                "position": {
+                    "left": "633.609px",
+                    "top": "460.109px",
+                    "transform": "rotate(-90deg)",
+                    "width": "59px",
+                    "height": "17px"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": 255
+                    }
+                }
+            },
+            "signal-1": {
+                "type": "signal",
+                "position": {
+                    "left": "515.609px",
+                    "top": "416.609px"
+                },
+                "config": {
+                    "onStyle": {
+                        "backgroundColor": "#d99e0b"
+                    },
+                    "offStyle": {
+                        "backgroundColor": "#182026"
+                    }
+                }
+            },
+            "signal-2": {
+                "type": "signal",
+                "position": {
+                    "left": "515.609px",
+                    "top": "436.609px"
+                },
+                "config": {
+                    "onStyle": {
+                        "backgroundColor": "#9bbf30"
+                    },
+                    "offStyle": {
+                        "backgroundColor": "#182026"
+                    }
+                }
+            },
+            "signal-3": {
+                "type": "signal",
+                "position": {
+                    "left": "515.609px",
+                    "top": "456.609px"
+                },
+                "config": {
+                    "onStyle": {
+                        "backgroundColor": "#f0d89e"
+                    },
+                    "offStyle": {
+                        "backgroundColor": "#182026"
+                    }
+                }
+            },
+            "signal-4": {
+                "type": "signal",
+                "position": {
+                    "left": "515.609px",
+                    "top": "476.609px"
+                },
+                "config": {
+                    "onStyle": {
+                        "backgroundColor": "#d13913"
+                    },
+                    "offStyle": {
+                        "backgroundColor": "#182026"
+                    }
+                }
+            },
+            "signal-5": {
+                "type": "signal",
+                "position": {
+                    "left": "558.609px",
+                    "top": "568.609px"
+                },
+                "config": {
+                    "onStyle": {
+                        "backgroundColor": "#d13913"
+                    },
+                    "offStyle": {
+                        "backgroundColor": "#182026"
+                    }
+                }
+            },
+            "signal-6": {
+                "type": "signal",
+                "position": {
+                    "left": "555.609px",
+                    "top": "387.609px"
+                },
+                "config": {
+                    "onStyle": {
+                        "backgroundColor": "#e4bb54"
+                    },
+                    "offStyle": {
+                        "backgroundColor": "#182026"
+                    }
+                }
+            },
+            "graph-1": {
+                "type": "graph",
+                "position": {
+                    "left": "816.609px",
+                    "top": "435.609px",
+                    "width": "346px",
+                    "height": "397px"
+                },
+                "config": {
+                    "style": {},
+                    "graph": {
+                        "panel": {
+                            "cursors": [
+                                "9a97a457-9b00-4281-a1a9-99c1dddb95f0",
+                                "8429017b-01b9-418c-8e6c-5899f2f6d0ad"
+                            ],
+                            "trackSizes": {
+                                "horizontal": [],
+                                "vertical": []
+                            }
+                        },
+                        "axisProps": {
+                            "3874": {
+                                "type": "data",
+                                "scale": 600,
+                                "offset": -300,
+                                "active": false
+                            },
+                            "graph-1": {
+                                "type": "time",
+                                "scale": 2.5,
+                                "offset": 0,
+                                "active": true
+                            },
+                            "6c09c84d-0f6a-43c8-9ae4-b5c6c02870e0": {
+                                "type": "data",
+                                "scale": 12,
+                                "offset": -6,
+                                "active": false
+                            }
+                        },
+                        "axisPositions": {
+                            "3874": {
+                                "orientation": "vertical",
+                                "track": 0,
+                                "alignment": "before",
+                                "order": 0
+                            },
+                            "graph-1": {
+                                "orientation": "horizontal",
+                                "track": 0,
+                                "alignment": "after",
+                                "order": 0
+                            },
+                            "6c09c84d-0f6a-43c8-9ae4-b5c6c02870e0": {
+                                "orientation": "vertical",
+                                "alignment": "before",
+                                "track": 1,
+                                "order": 0
+                            }
+                        },
+                        "plotProps": {
+                            "3875": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$RPM_RIGHT",
+                                "lineMode": "steps",
+                                "color": "#29a634",
+                                "hidden": false
+                            },
+                            "2184e892-e872-4bed-8341-02b7c5d997dc": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$SET_RPM_RIGHT",
+                                "lineMode": "steps",
+                                "color": "#d13913"
+                            },
+                            "5ac8f5de-54a5-47b8-ab39-37bd6035a591": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$MOTOR_RIGHT_VOLTAGE",
+                                "lineMode": "steps",
+                                "color": "#2965CC",
+                                "hidden": false
+                            }
+                        },
+                        "plotPositions": {
+                            "3875": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "3874"
+                                ]
+                            },
+                            "2184e892-e872-4bed-8341-02b7c5d997dc": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "3874"
+                                ]
+                            },
+                            "5ac8f5de-54a5-47b8-ab39-37bd6035a591": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "6c09c84d-0f6a-43c8-9ae4-b5c6c02870e0"
+                                ]
+                            }
+                        },
+                        "activeDataAxisId": "6c09c84d-0f6a-43c8-9ae4-b5c6c02870e0",
+                        "cursorProps": {
+                            "9a97a457-9b00-4281-a1a9-99c1dddb95f0": {
+                                "tag": "A",
+                                "offset": 3.333333333333333,
+                                "anchor": "domain",
+                                "color": "#00F"
+                            },
+                            "8429017b-01b9-418c-8e6c-5899f2f6d0ad": {
+                                "tag": "B",
+                                "offset": 6.666666666666666,
+                                "anchor": "domain",
+                                "color": "#00F"
+                            }
+                        },
+                        "inspector": {
+                            "enabled": false
+                        },
+                        "powerAnalysis": {
+                            "enabled": false
+                        },
+                        "prevColorChoiceIndex": 0,
+                        "legend": {
+                            "enabled": true
+                        }
+                    }
+                }
+            },
+            "graph-2": {
+                "type": "graph",
+                "position": {
+                    "left": "34.609px",
+                    "top": "437.609px",
+                    "width": "317px",
+                    "height": "406px"
+                },
+                "config": {
+                    "style": {},
+                    "graph": {
+                        "panel": {
+                            "cursors": [],
+                            "trackSizes": {
+                                "horizontal": [],
+                                "vertical": []
+                            }
+                        },
+                        "axisProps": {
+                            "graph-2": {
+                                "type": "time",
+                                "scale": 2.5,
+                                "offset": 0,
+                                "active": true
+                            },
+                            "110a6f8d-3081-414c-ad75-b3e28a726cc3": {
+                                "type": "data",
+                                "scale": 600,
+                                "offset": -300,
+                                "active": false
+                            },
+                            "6d91bd35-1286-4d9f-805e-4673d8a82465": {
+                                "type": "data",
+                                "scale": 12,
+                                "offset": -6,
+                                "active": false
+                            }
+                        },
+                        "axisPositions": {
+                            "graph-2": {
+                                "orientation": "horizontal",
+                                "track": 0,
+                                "alignment": "after",
+                                "order": 0
+                            },
+                            "110a6f8d-3081-414c-ad75-b3e28a726cc3": {
+                                "orientation": "vertical",
+                                "alignment": "before",
+                                "track": 0,
+                                "order": 0
+                            },
+                            "6d91bd35-1286-4d9f-805e-4673d8a82465": {
+                                "orientation": "vertical",
+                                "alignment": "before",
+                                "track": 1,
+                                "order": 0
+                            }
+                        },
+                        "plotProps": {
+                            "589a970a-ac06-4c42-8d9e-76b5a542ad5e": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$RPM_LEFT",
+                                "lineMode": "steps",
+                                "color": "#29a634"
+                            },
+                            "de770933-4e8d-404c-bf91-87d5bc4d23cd": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$SET_RPM_LEFT",
+                                "lineMode": "steps",
+                                "color": "#d13913"
+                            },
+                            "dd87a4d9-4923-45e6-891c-deb05cb46dd4": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$MOTOR_LEFT_VOLTAGE",
+                                "lineMode": "steps",
+                                "color": "#2965CC"
+                            }
+                        },
+                        "plotPositions": {
+                            "589a970a-ac06-4c42-8d9e-76b5a542ad5e": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "110a6f8d-3081-414c-ad75-b3e28a726cc3"
+                                ]
+                            },
+                            "de770933-4e8d-404c-bf91-87d5bc4d23cd": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "110a6f8d-3081-414c-ad75-b3e28a726cc3"
+                                ]
+                            },
+                            "dd87a4d9-4923-45e6-891c-deb05cb46dd4": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "6d91bd35-1286-4d9f-805e-4673d8a82465"
+                                ]
+                            }
+                        },
+                        "activeDataAxisId": "6d91bd35-1286-4d9f-805e-4673d8a82465",
+                        "cursorProps": {},
+                        "inspector": {
+                            "enabled": false
+                        },
+                        "powerAnalysis": {
+                            "enabled": false
+                        },
+                        "prevColorChoiceIndex": 0,
+                        "legend": {
+                            "enabled": true
+                        }
+                    }
+                }
+            },
+            "graph-3": {
+                "type": "graph",
+                "position": {
+                    "left": "57.609px",
+                    "top": "310.609px",
+                    "width": "340px",
+                    "height": "102px"
+                },
+                "config": {
+                    "style": {},
+                    "graph": {
+                        "panel": {
+                            "cursors": [],
+                            "trackSizes": {
+                                "horizontal": [],
+                                "vertical": []
+                            }
+                        },
+                        "axisProps": {
+                            "4319": {
+                                "type": "data",
+                                "scale": 255,
+                                "offset": 0,
+                                "active": false
+                            },
+                            "graph-3": {
+                                "type": "time",
+                                "scale": 10,
+                                "offset": 0,
+                                "active": true
+                            }
+                        },
+                        "axisPositions": {
+                            "4319": {
+                                "orientation": "vertical",
+                                "track": 0,
+                                "alignment": "before",
+                                "order": 0
+                            },
+                            "graph-3": {
+                                "orientation": "horizontal",
+                                "track": 0,
+                                "alignment": "after",
+                                "order": 0
+                            }
+                        },
+                        "plotProps": {
+                            "4320": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$SENSOR_LEFT",
+                                "lineMode": "linear",
+                                "color": "#29a634"
+                            }
+                        },
+                        "plotPositions": {
+                            "4320": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "4319"
+                                ]
+                            }
+                        },
+                        "cursorProps": {},
+                        "inspector": {
+                            "enabled": false
+                        },
+                        "powerAnalysis": {
+                            "enabled": false
+                        },
+                        "prevColorChoiceIndex": -1,
+                        "legend": {
+                            "enabled": false
+                        }
+                    }
+                }
+            },
+            "graph-4": {
+                "type": "graph",
+                "position": {
+                    "left": "33.609px",
+                    "top": "132.609px",
+                    "width": "319px",
+                    "height": "100px"
+                },
+                "config": {
+                    "style": {},
+                    "graph": {
+                        "panel": {
+                            "cursors": [],
+                            "trackSizes": {
+                                "horizontal": [],
+                                "vertical": []
+                            }
+                        },
+                        "axisProps": {
+                            "4408": {
+                                "type": "data",
+                                "scale": 255,
+                                "offset": 0,
+                                "active": false
+                            },
+                            "graph-4": {
+                                "type": "time",
+                                "scale": 11.48698354997035,
+                                "offset": -1.2861295340205658,
+                                "active": true
+                            }
+                        },
+                        "axisPositions": {
+                            "4408": {
+                                "orientation": "vertical",
+                                "track": 0,
+                                "alignment": "before",
+                                "order": 0
+                            },
+                            "graph-4": {
+                                "orientation": "horizontal",
+                                "track": 0,
+                                "alignment": "after",
+                                "order": 0
+                            }
+                        },
+                        "plotProps": {
+                            "4409": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$SENSOR_DIAG_LEFT",
+                                "lineMode": "linear",
+                                "color": "#29a634"
+                            }
+                        },
+                        "plotPositions": {
+                            "4409": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "4408"
+                                ]
+                            }
+                        },
+                        "cursorProps": {},
+                        "inspector": {
+                            "enabled": false
+                        },
+                        "powerAnalysis": {
+                            "enabled": false
+                        },
+                        "prevColorChoiceIndex": -1
+                    }
+                }
+            },
+            "graph-5": {
+                "type": "graph",
+                "position": {
+                    "left": "387.609px",
+                    "top": "38.6094px",
+                    "width": "352px",
+                    "height": "100px"
+                },
+                "config": {
+                    "style": {},
+                    "graph": {
+                        "panel": {
+                            "cursors": [
+                                "ea729c86-293d-4050-9872-e83aaaf37dae",
+                                "65d39a34-3a07-4b71-9441-c17797d6903e",
+                                "7463709a-2374-45f2-8138-7d175b8776e1",
+                                "ed4b7b49-2bff-428b-af13-debc2c4c4a81"
+                            ],
+                            "trackSizes": {
+                                "horizontal": [],
+                                "vertical": []
+                            }
+                        },
+                        "axisProps": {
+                            "4540": {
+                                "type": "data",
+                                "scale": 255,
+                                "offset": 0,
+                                "active": false
+                            },
+                            "graph-5": {
+                                "type": "time",
+                                "scale": 10,
+                                "offset": 13845.7578756,
+                                "active": true
+                            }
+                        },
+                        "axisPositions": {
+                            "4540": {
+                                "orientation": "vertical",
+                                "track": 0,
+                                "alignment": "before",
+                                "order": 0
+                            },
+                            "graph-5": {
+                                "orientation": "horizontal",
+                                "track": 0,
+                                "alignment": "after",
+                                "order": 0
+                            }
+                        },
+                        "plotProps": {
+                            "4541": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$SENSOR_FRONT",
+                                "lineMode": "linear",
+                                "color": "#29a634"
+                            }
+                        },
+                        "plotPositions": {
+                            "4541": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "4540"
+                                ]
+                            }
+                        },
+                        "cursorProps": {
+                            "ea729c86-293d-4050-9872-e83aaaf37dae": {
+                                "tag": "A",
+                                "offset": 13849.091208933334,
+                                "anchor": "domain",
+                                "color": "#00F"
+                            },
+                            "65d39a34-3a07-4b71-9441-c17797d6903e": {
+                                "tag": "B",
+                                "offset": 13852.424542266666,
+                                "anchor": "domain",
+                                "color": "#00F"
+                            },
+                            "7463709a-2374-45f2-8138-7d175b8776e1": {
+                                "tag": "C",
+                                "offset": 13850.7578756,
+                                "anchor": "domain",
+                                "color": "#00F"
+                            },
+                            "ed4b7b49-2bff-428b-af13-debc2c4c4a81": {
+                                "tag": "D",
+                                "offset": 13850.7578756,
+                                "anchor": "domain",
+                                "color": "#00F"
+                            }
+                        },
+                        "inspector": {
+                            "enabled": false
+                        },
+                        "powerAnalysis": {
+                            "enabled": false
+                        },
+                        "prevColorChoiceIndex": -1
+                    }
+                }
+            },
+            "graph-6": {
+                "type": "graph",
+                "position": {
+                    "left": "783.609px",
+                    "top": "141.609px",
+                    "width": "382px",
+                    "height": "111px"
+                },
+                "config": {
+                    "style": {},
+                    "graph": {
+                        "panel": {
+                            "cursors": [],
+                            "trackSizes": {
+                                "horizontal": [],
+                                "vertical": []
+                            }
+                        },
+                        "axisProps": {
+                            "4676": {
+                                "type": "data",
+                                "scale": 255,
+                                "offset": 0,
+                                "active": false
+                            },
+                            "graph-6": {
+                                "type": "time",
+                                "scale": 10,
+                                "offset": 0,
+                                "active": true
+                            }
+                        },
+                        "axisPositions": {
+                            "4676": {
+                                "orientation": "vertical",
+                                "track": 0,
+                                "alignment": "before",
+                                "order": 0
+                            },
+                            "graph-6": {
+                                "orientation": "horizontal",
+                                "track": 0,
+                                "alignment": "after",
+                                "order": 0
+                            }
+                        },
+                        "plotProps": {
+                            "4677": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$SENSOR_DIAG_RIGHT",
+                                "lineMode": "linear",
+                                "color": "#29a634"
+                            }
+                        },
+                        "plotPositions": {
+                            "4677": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "4676"
+                                ]
+                            }
+                        },
+                        "cursorProps": {},
+                        "inspector": {
+                            "enabled": false
+                        },
+                        "powerAnalysis": {
+                            "enabled": false
+                        },
+                        "prevColorChoiceIndex": -1
+                    }
+                }
+            },
+            "graph-7": {
+                "type": "graph",
+                "position": {
+                    "left": "762.609px",
+                    "top": "312.609px",
+                    "width": "395px",
+                    "height": "100px"
+                },
+                "config": {
+                    "style": {},
+                    "graph": {
+                        "panel": {
+                            "cursors": [],
+                            "trackSizes": {
+                                "horizontal": [],
+                                "vertical": []
+                            }
+                        },
+                        "axisProps": {
+                            "4749": {
+                                "type": "data",
+                                "scale": 255,
+                                "offset": 0,
+                                "active": false
+                            },
+                            "graph-7": {
+                                "type": "time",
+                                "scale": 10,
+                                "offset": 0,
+                                "active": true
+                            }
+                        },
+                        "axisPositions": {
+                            "4749": {
+                                "orientation": "vertical",
+                                "track": 0,
+                                "alignment": "before",
+                                "order": 0
+                            },
+                            "graph-7": {
+                                "orientation": "horizontal",
+                                "track": 0,
+                                "alignment": "after",
+                                "order": 0
+                            }
+                        },
+                        "plotProps": {
+                            "4750": {
+                                "sourceId": "decoder-a52657c0-e154-11ee-9a04-f94a50dd191a:frame$SENSOR_RIGHT",
+                                "lineMode": "linear",
+                                "color": "#29a634"
+                            }
+                        },
+                        "plotPositions": {
+                            "4750": {
+                                "hAxes": [],
+                                "vAxes": [
+                                    "4749"
+                                ]
+                            }
+                        },
+                        "cursorProps": {},
+                        "inspector": {
+                            "enabled": false
+                        },
+                        "powerAnalysis": {
+                            "enabled": false
+                        },
+                        "prevColorChoiceIndex": -1
+                    }
+                }
+            },
+            "progress-8": {
+                "type": "progress",
+                "position": {
+                    "left": "443.609px",
+                    "top": "515.609px",
+                    "width": "56px",
+                    "height": "17px",
+                    "transform": "rotate(90deg)"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": -255
+                    }
+                }
+            },
+            "progress-9": {
+                "type": "progress",
+                "position": {
+                    "left": "637.109px",
+                    "top": "516.109px",
+                    "transform": "rotate(90deg)",
+                    "height": "17px",
+                    "width": "53px"
+                },
+                "config": {
+                    "style": {},
+                    "value": {
+                        "initial": 0,
+                        "min": 0,
+                        "max": -255
+                    }
+                }
+            },
+            "label-7": {
+                "type": "label",
+                "position": {
+                    "left": "542.609px",
+                    "top": "475.609px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left"
+                    },
+                    "label": {
+                        "value": "IO_LED4",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "label-8": {
+                "type": "label",
+                "position": {
+                    "left": "542.609px",
+                    "top": "457.609px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left"
+                    },
+                    "label": {
+                        "value": "IO_LED3",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "label-9": {
+                "type": "label",
+                "position": {
+                    "left": "541.609px",
+                    "top": "438.609px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left"
+                    },
+                    "label": {
+                        "value": "IO_LED2",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "label-10": {
+                "type": "label",
+                "position": {
+                    "left": "542.609px",
+                    "top": "419.609px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left"
+                    },
+                    "label": {
+                        "value": "IO_LED1",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "label-11": {
+                "type": "label",
+                "position": {
+                    "left": "532.609px",
+                    "top": "402.609px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left"
+                    },
+                    "label": {
+                        "value": "IO_LED_FRONT",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "label-12": {
+                "type": "label",
+                "position": {
+                    "left": "537.609px",
+                    "top": "547.609px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left"
+                    },
+                    "label": {
+                        "value": "IO_LED_BACK",
+                        "formatOnData": ""
+                    }
+                }
+            },
+            "label-13": {
+                "type": "label",
+                "position": {
+                    "left": "748.812px",
+                    "top": "38.6094px",
+                    "width": "440px",
+                    "height": "61px"
+                },
+                "config": {
+                    "style": {
+                        "fontWeight": "normal",
+                        "fontStyle": "normal",
+                        "alignItems": "flex-start",
+                        "textAlign": "left",
+                        "fontFamily": "monospace",
+                        "color": "#f3f6f8",
+                        "backgroundColor": "#182026"
+                    },
+                    "label": {
+                        "value": "COMMAND: ble-serial -d 40:84:32:50:91:0F -r 49535343-1e4d-4bd9-ba61-23c647249616 -w 49535343-8841-43f4-a8d4-ecbe34729bb3",
+                        "formatOnData": ""
+                    }
+                }
+            }
+        }
+    }
+}
