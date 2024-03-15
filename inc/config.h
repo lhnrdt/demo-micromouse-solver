@@ -166,13 +166,17 @@
 #define MAZE_WALL_THICKNESS 12.0 // Thickness of the walls [mm]
 
 /* Constants*/
+#define ENCODER_RESOLUTION (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE)
 #define M_PI 3.14159265358979323846 // Pi constant
 #define US_TO_MIN 1.66667e-8 // 1 / 60e6 - Conversion factor from microseconds to minutes
 #define US_TO_SEC 1.0e-6 // 1 / 1e6 - Conversion factor from microseconds to seconds
 #define MS_TO_US 1000.0 // 1e3 - Conversion factor from milliseconds to microseconds
 #define SPEED_TO_RPM_FACTOR 318.3098862 // 60.0 * 1000.0 / (M_PI * ROBOT_WHEEL_DIAMETER) - Conversion factor from speed in meter per second to RPM
 #define ROTATION_TO_WHEEL_FACTOR 1.7 // ROBOT_WHEEL_SPACING / ROBOT_WHEEL_DIAMETER - Conversion factor from rotation in radians to wheel rotation
-#define DEG_PER_US_TO_RPM_FACTOR 166666.6 // 1e6 * 60 / 360 - Conversion factor from degrees per microsecond to RPM
+#define DEG_PER_US_TO_RPM_FACTOR  1e6 * 60 / 360 // Conversion factor from degrees per microsecond to RPM
+#define TICKS_PER_US_TO_RPM_FACTOR 60.0e6 / (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE) // Conversion factor from ticks per microsecond to RPM
+#define DELTA_TICKS_TO_DELTA_DIST ROBOT_WHEEL_DIAMETER * M_PI / (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE) // Conversion factor from delta ticks to delta meters
+#define DELTA_TICKS_TO_DELTA_RAD 2 * M_PI / (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE) // Conversion factor from delta ticks to delta radians
 #define COUNT_PER_US_TO_RPM_FACTOR (1e6 * 60 / (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE))
 #define WHEEL_ANGLE_TO_DISTANCE ROBOT_WHEEL_DIAMETER * M_PI / 360.0 // Conversion factor from wheel angle to distance traveled [mm]
 

@@ -35,6 +35,10 @@ typedef struct
  */
 void QEI_setup(void);
 
+long QEI_getEncoderTicksLeft(void);
+
+long QEI_getEncoderTicksRight(void);
+
 /**
  * @brief Get the absolute angle in degrees for QEI1.
  *

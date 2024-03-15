@@ -15,6 +15,7 @@
 #include "hBridge.h"
 #include "motors.h"
 #include "movement.h"
+#include "state.h"
 
 /**
  * Calls all the setup functions for the system.
@@ -33,6 +34,7 @@ void boot_setup(void)
     QEI_setup();
     UART_setup1();
     switches_setup();
+    state_init();
     // bluetooth_setup();
     // simulation_requestReset(&UART_TX1);
 }

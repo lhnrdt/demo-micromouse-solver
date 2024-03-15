@@ -60,6 +60,20 @@ void QEI_setup(void)
     qeiStateRight.RPM = 0.0;
 }
 
+long QEI_getEncoderTicksLeft(void)
+{
+    unsigned int posCount = POS1CNT;
+    long totalTicks = qeiStateLeft.fullRotations * MAX1CNT + posCount;
+    return totalTicks;
+}
+
+long QEI_getEncoderTicksRight(void)
+{
+    unsigned int posCount = POS2CNT;
+    long totalTicks = qeiStateRight.fullRotations * MAX2CNT + posCount;
+    return totalTicks;
+}
+
 long QEI_getAngleLeft(void)
 {
     unsigned int posCount = POS1CNT;
@@ -114,14 +128,17 @@ int QEI_updateRPM(void)
         return 0;
     }
 
-    long deltaPositionLeft = ENCODER_LEFT - lastPositionLeft;    // Calculate the change in position of the left motor
-    long deltaPositionRight = ENCODER_RIGHT - lastPositionRight; // Calculate the change in position of the right motor
+    long currentPosLeft = QEI_getEncoderTicksLeft();   // Get the current position of the left motor
+    long currentPosRight = QEI_getEncoderTicksRight(); // Get the current position of the right motor
 
-    lastPositionLeft = ENCODER_LEFT;   // Update the last position of the left motor
-    lastPositionRight = ENCODER_RIGHT; // Update the last position of the right motor
+    long deltaPositionLeft = currentPosLeft - lastPositionLeft;    // Calculate the change in position of the left motor
+    long deltaPositionRight = currentPosRight - lastPositionRight; // Calculate the change in position of the right motor
 
-    float RPMLeft = (float)deltaPositionLeft / deltaTimeUS * DEG_PER_US_TO_RPM_FACTOR;   // Calculate the RPM of the left motor
-    float RPMRight = (float)deltaPositionRight / deltaTimeUS * DEG_PER_US_TO_RPM_FACTOR; // Calculate the RPM of the right motor
+    lastPositionLeft = currentPosLeft;   // Update the last position of the left motor
+    lastPositionRight = currentPosRight; // Update the last position of the right motor
+
+    float RPMLeft = (float)deltaPositionLeft / deltaTimeUS * TICKS_PER_US_TO_RPM_FACTOR;   // Calculate the RPM of the left motor
+    float RPMRight = (float)deltaPositionRight / deltaTimeUS * TICKS_PER_US_TO_RPM_FACTOR; // Calculate the RPM of the right motor
 
     if (fabs(RPMLeft) < MOTORS_MAX_RPM * 1.5) // Limit the maximum RPM
     {
