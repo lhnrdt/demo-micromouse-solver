@@ -19,14 +19,14 @@
             "name": "xc16-windows",
             "includePath": [
                 "${workspaceFolder}/inc",
-                "G:/Program Files/Microchip/xc16/v2.10/support/generic/h",
-                "G:/Program Files/Microchip/xc16/v2.10/support/dsPIC33F/h",
-                "G:/Program Files/Microchip/xc16/v2.10/include"
+                "C:/Program Files/Microchip/xc16/v2.10/support/generic/h",
+                "C:/Program Files/Microchip/xc16/v2.10/support/dsPIC33F/h",
+                "C:/Program Files/Microchip/xc16/v2.10/include"
             ],
             "defines": [
-                "__dsPIC33FJ64MC802__"
+                "__dsPIC33FJ64MC804__"
             ],
-            "compilerPath": "G:/Program Files/Microchip/xc16/v2.10/bin/xc16-gcc.exe",
+            "compilerPath": "C:/Program Files/Microchip/xc16/v2.10/bin/xc16-gcc.exe",
             "cStandard": "c99",
             "cppStandard": "c++17",
             "intelliSenseMode": "windows-gcc-x64"
@@ -45,7 +45,18 @@
             "compilerPath": "C:/Program Files/Microchip/xc16/v2.10/bin/xc16-gcc.exe",
             "cStandard": "c99",
             "cppStandard": "c++17",
-            "intelliSenseMode": "windows-gcc-x64"
+            "intelliSenseMode": "windows-gcc-x64",
+            "mergeConfigurations": false,
+            "browse": {
+                "path": [
+                    "c:/Users/johan/dev/micromouse/inc",
+                    "C:/Program Files/Microchip/xc16/v2.10/support/generic/h",
+                    "C:/Program Files/Microchip/xc16/v2.10/support/dsPIC33F/h",
+                    "C:/Program Files/Microchip/xc16/v2.10/include",
+                    "c:/Users/johan/dev/micromouse"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
         }
     ],
     "version": 4

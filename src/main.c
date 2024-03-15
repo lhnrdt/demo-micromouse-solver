@@ -157,7 +157,7 @@ int main()
     timers_registerTimerCallback(2, &QEI_updateRPM);
     timers_startTimer(2);
 
-    timers_initTimerInMS(3, 20);
+    timers_initTimerInMS(3, 40);
     timers_registerTimerCallback(3, &sensorStream);
     timers_startTimer(3);
 
