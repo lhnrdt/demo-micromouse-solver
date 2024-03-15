@@ -29,6 +29,7 @@
         <itemPath>inc/movement.h</itemPath>
         <itemPath>inc/globalTimer.h</itemPath>
         <itemPath>inc/moveCommands.h</itemPath>
+        <itemPath>inc/state.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -66,6 +67,7 @@
         <itemPath>src/bluetooth.c</itemPath>
         <itemPath>src/globalTimer.c</itemPath>
         <itemPath>src/moveCommands.c</itemPath>
+        <itemPath>src/state.c</itemPath>
       </logicalFolder>
     </logicalFolder>
   </logicalFolder>

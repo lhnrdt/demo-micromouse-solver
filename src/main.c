@@ -38,6 +38,7 @@
 #include "sensors.h"
 #include "stdbool.h"
 #include "switches.h"
+#include "state.h"
 
 CommandList commandList;
 
@@ -53,6 +54,28 @@ int SpinTest()
 int executeMoveCommands()
 {
     return moveCommands_executeAll(&commandList);
+}
+
+int moveForward();
+
+int turn(){
+    if (movement_TurnClockwise(90))
+    {
+        __delay_ms(300);
+        timers_registerTimerCallback(1, &moveForward);
+        return 1;
+    }
+    return 0;
+
+}
+int moveForward()
+{
+    if (movement_forwardUntilSpacing(100.0, 0, 0)){
+        __delay_ms(300);
+        timers_registerTimerCallback(1, &turn);
+        return 1;
+    }
+    return 0;
 }
 
 int sensorStream()
@@ -134,8 +157,27 @@ void startProgram()
     __delay_ms(500);
 
     timers_initTimerInMS(1, 10);
-    timers_registerTimerCallback(1, &executeMoveCommands);
+    timers_registerTimerCallback(1, &moveForward);
     timers_startTimer(1);
+}
+
+int streamPosition(){
+
+    float x, y, theta;
+    state_get(&x, &y, &theta);
+
+    IO_LED1 = !IO_LED1;
+    
+    float floatData[] = {
+        x,
+        y,
+        theta,
+    };
+
+    UART_TX1(VISUALIZER_FRAME_START);
+    UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
+    UART_TX1(VISUALIZER_FRAME_END);
+    return 0;
 }
 
 int main()
@@ -150,15 +192,19 @@ int main()
     IO_LED2 = LEDOFF;
     IO_LED3 = LEDON;
     IO_LED4 = LEDON;
+    
+    IO_LED_FRONT = LEDON;
+    IO_LED_BACK = LEDON;
 
     switches_registerSW1Callback(&startProgram);
 
     timers_initTimerInMS(2, 5);
     timers_registerTimerCallback(2, &QEI_updateRPM);
+    timers_registerTimerCallback(2, &state_update);
     timers_startTimer(2);
 
-    timers_initTimerInMS(3, 20);
-    timers_registerTimerCallback(3, &sensorStream);
+    timers_initTimerInMS(3, 40);
+    timers_registerTimerCallback(3, &streamPosition);
     timers_startTimer(3);
 
     while (1) {}
