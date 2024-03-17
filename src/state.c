@@ -42,7 +42,7 @@ int state_predict()
     lastRightEncoder = rightEncoder;
     
     float deltaS = (deltaL + deltaR) / 2 * DELTA_TICKS_TO_DELTA_DIST;
-    float deltaTheta = (float)(deltaR - deltaL) / ROBOT_WHEEL_SPACING * DELTA_TICKS_TO_DELTA_RAD * ROBOT_WHEEL_DIAMETER / 2.0;
+    float deltaTheta = (float)-(deltaR - deltaL) / ROBOT_WHEEL_SPACING * DELTA_TICKS_TO_DELTA_RAD * ROBOT_WHEEL_DIAMETER / 2.0;
 
     if (deltaL == deltaR)
     {
