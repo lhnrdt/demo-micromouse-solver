@@ -8,6 +8,9 @@
 #ifndef MOVEMENT_H
 #define MOVEMENT_H
 
+extern float movement_angleError;
+extern float movement_offsetError;
+
 /**
  * Initializes the movement module
  */
