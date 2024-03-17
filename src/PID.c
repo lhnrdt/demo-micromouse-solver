@@ -2,7 +2,11 @@
 #include "config.h"
 #include "globalTimer.h"
 
-float basicFeedForward(float setPoint, float currentValue){
+float PID_setRPMLeft = 0.0;
+float PID_setRPMRight = 0.0;
+
+float basicFeedForward(float setPoint, float currentValue)
+{
     return 0.0;
 }
 
@@ -13,7 +17,7 @@ void PID_init(PIDController *pid, int ID, float Kp, float Ki, float Kd, float sm
     pid->Kp = Kp;
     pid->Ki = Ki;
     pid->Kd = Kd;
-    
+
     pid->smoothing = smoothing;
 
     pid->maxSetPointChangePerSecond = maxSetPointChangePerSecond;
@@ -36,8 +40,8 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
 {
 
     unsigned long timeStamp = globalTimer_getTimeInUS(); // Get the current time in microseconds
-    long deltaTime = timeStamp - pid->lastTimeStamp; // Calculate the time difference in seconds
-    pid->lastTimeStamp = timeStamp; // Update the last time stamp
+    long deltaTime = timeStamp - pid->lastTimeStamp;     // Calculate the time difference in seconds
+    pid->lastTimeStamp = timeStamp;                      // Update the last time stamp
 
     // Avoid division by zero
     if (deltaTime <= 0.0 || deltaTime > PID_MAX_DELTA_T)
@@ -47,8 +51,10 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
 
     float deltaSeconds = (float)deltaTime * US_TO_SEC;
     float rampedSetPoint = setPoint; // Calculate the new set point
-    
-    if (pid->maxSetPointChangePerSecond > 0){
+
+
+    if (pid->maxSetPointChangePerSecond > 0)
+    {
         // Limit the maximum change in set point
         float maxChange = pid->maxSetPointChangePerSecond * deltaSeconds; // Calculate the maximum change in set point
         if (setPoint - currentValue > maxChange)
@@ -63,12 +69,16 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
         }
     }
 
+    // log the set point
+    if (pid->ID == MOTORS_PID_LEFT_ID) PID_setRPMLeft = rampedSetPoint;
+    if (pid->ID == MOTORS_PID_RIGHT_ID) PID_setRPMRight = rampedSetPoint;
+
     float error = rampedSetPoint - currentValue; // Calculate the error
 
     // Calculate the derivative error with smoothing
-    float dError = pid->lastDError * pid->smoothing + (1 - pid->smoothing) * (error - pid->lastError) / deltaSeconds; 
-    
-    pid->lastError = error; // Update the last control value
+    float dError = pid->lastDError * pid->smoothing + (1 - pid->smoothing) * (error - pid->lastError) / deltaSeconds;
+
+    pid->lastError = error;   // Update the last control value
     pid->lastDError = dError; // Update the last derivative error
 
     float feedForward = pid->feedForward(rampedSetPoint, currentValue); // Calculate the feed forward

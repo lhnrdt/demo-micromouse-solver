@@ -21,9 +21,6 @@
 #define BRAKE_MOTOR_RIGHT() hBridge_brakeMotor2();
 #endif
 
-extern float motors_desiredRPMLeft;
-extern float motors_desiredRPMRight;
-
 /**
  * @brief Initializes the motors.
  */

@@ -1,7 +1,10 @@
 #ifndef PID_H
 #define PID_H
 
-typedef   float (*FeedForward)(float setPoint, float currentValue);
+typedef float (*FeedForward)(float setPoint, float currentValue);
+
+extern float PID_setRPMLeft;
+extern float PID_setRPMRight;
 
 /**
  * PID Controller struct
@@ -17,9 +20,9 @@ typedef struct
     float maxSetPointChangePerSecond; // Max set point change
 
     unsigned long lastTimeStamp; // Last time in microseconds
-    float lastError;      // Last control value
-    float lastDError;       // Last derivative error
-    float errorSum;         // Sum of errors
+    float lastError;             // Last control value
+    float lastDError;            // Last derivative error
+    float errorSum;              // Sum of errors
 
     float maxIntegral; // Max integral
     float minIntegral; // Min integral

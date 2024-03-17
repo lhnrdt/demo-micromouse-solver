@@ -9,9 +9,6 @@
 PIDController motorLeftPID;  // PID controller for motor 1
 PIDController motorRightPID; // PID controller for motor 2
 
-float motors_desiredRPMLeft = 0.0;
-float motors_desiredRPMRight = 0.0;
-
 float motorFeedForward(float setPoint, float currentValue)
 {
     return setPoint * MOTORS_RPM_TO_VOLTAGE_CONSTANT_LEFT;
@@ -44,7 +41,6 @@ void motors_stop()
 
 void motors_driveLeft(float desiredRPM)
 {
-    motors_desiredRPMLeft = desiredRPM;
     float currentRPM = QEI_getRPMLeft();
     float controlVoltage = PID_update(&motorLeftPID, desiredRPM, currentRPM);
     SET_MOTOR_LEFT(controlVoltage);
@@ -52,7 +48,6 @@ void motors_driveLeft(float desiredRPM)
 
 void motors_driveRight(float desiredRPM)
 {
-    motors_desiredRPMRight = desiredRPM;
     float currentRPM = QEI_getRPMRight();
     float controlVoltage = PID_update(&motorRightPID, desiredRPM, currentRPM);
     SET_MOTOR_RIGHT(controlVoltage);
