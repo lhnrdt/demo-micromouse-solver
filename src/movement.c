@@ -19,6 +19,9 @@ PIDController offsetController;
 PIDController rotationControllerLeft;
 PIDController rotationControllerRight;
 
+float movement_angleError = 0.0;
+float movement_offsetError = 0.0;
+
 /**
  * @brief Calculates the angle of the robot using the side and diagonal sensors
  * @param sideSensor The reading of the side sensor
@@ -27,7 +30,7 @@ PIDController rotationControllerRight;
  */
 int calculateAngleError(int16_t sideSensor, int16_t diagonalSensor, float *angleError)
 {
-    if (sideSensor == 255 || diagonalSensor == 255)
+    if (sideSensor == SENSORS_MAX_GOOD_READING_MM || diagonalSensor == SENSORS_MAX_GOOD_READING_MM)
     {
         return 0;
     }
@@ -56,7 +59,7 @@ int calculateAngleError(int16_t sideSensor, int16_t diagonalSensor, float *angle
  */
 int calculateOffset(int16_t sideSensor, float angle, float *offsetError)
 {
-    if (sideSensor == 255)
+    if (sideSensor == SENSORS_MAX_GOOD_READING_MM)
     {
         return 0;
     }
@@ -151,16 +154,16 @@ float processMeasurments()
     }
     else
     {
-        if (SENSOR_LEFT != 255 && SENSOR_RIGHT != 255)
+        if (SENSOR_LEFT != SENSORS_MAX_GOOD_READING_MM && SENSOR_RIGHT != SENSORS_MAX_GOOD_READING_MM)
         {
             offsetError = SENSOR_LEFT - SENSOR_RIGHT;
         }
-        else if (SENSOR_LEFT != 255)
+        else if (SENSOR_LEFT != SENSORS_MAX_GOOD_READING_MM)
         {
             float offset = SENSOR_LEFT + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
             offsetError = offset - (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
         }
-        else if (SENSOR_RIGHT != 255)
+        else if (SENSOR_RIGHT != SENSORS_MAX_GOOD_READING_MM)
         {
             float offset = SENSOR_RIGHT + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
             offsetError = -offset + (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
@@ -168,6 +171,9 @@ float processMeasurments()
         PID_reset(&angleController);
         offsetCorrection = PID_update(&offsetController, 0, offsetError);
     }
+
+    movement_angleError = angleError;
+    movement_offsetError = offsetError;    
 
     return angleCorrection + offsetCorrection;
 }
@@ -205,10 +211,10 @@ int movement_forwardUntilSpacing(float desiredRPM, int mode, int spacings)
 
         static long leftEncoderAtStart = 0;
         static long rightEncoderAtStart = 0;
-        int isSpacing = (mode == 1) ? (SENSOR_LEFT == 255) : (SENSOR_RIGHT == 255);
+        int isSpacing = (mode == 1) ? (SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM) : (SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM);
 
-        IO_LED1 = SENSOR_LEFT == 255 ? LEDON : LEDOFF;
-        IO_LED2 = SENSOR_RIGHT == 255 ? LEDON : LEDOFF;
+        IO_LED1 = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? LEDON : LEDOFF;
+        IO_LED2 = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? LEDON : LEDOFF;
 
         if (goalReached)
         {
@@ -325,14 +331,6 @@ int movement_waitInMS(float timeInMs)
     unsigned long elapsedTime = currentTime - startTime;   // Calculate the elapsed time
 
     unsigned long timeInUS = timeInMs * MS_TO_US; // Convert the time to microseconds
-
-    UART_TX1(0x33);
-
-    UART_TX1ULong(startTime);
-    UART_TX1ULong(currentTime);
-    UART_TX1ULong(timeInUS);
-    UART_TX1ULong(elapsedTime);
-    UART_TX1(~0x33);
 
     // If the time has passed, the goal is reached
     if (elapsedTime >= timeInUS)
