@@ -1,48 +1,52 @@
 #include "protocol.h"
+#include "config.h"
+
 #include <stdlib.h> // for malloc, free
 
-void protocol_init(Protocol *protocol)
+static Protocol protocol;
+
+void protocol_init()
 {
-    if (protocol->commands != NULL)
+    if (protocol.commands != NULL)
     {
-        free(protocol->commands);
+        free(protocol.commands);
     }
 
-    protocol->size = 0;
-    protocol->capacity = 1;
+    protocol.size = 0;
+    protocol.capacity = 1;
 
-    protocol->commands = malloc(protocol->capacity * sizeof(Command));
+    protocol.commands = malloc(protocol.capacity * sizeof(Command));
 
-    if (protocol->commands == NULL)
+    if (protocol.commands == NULL)
     {
         while (1) {}
     }
 }
 
-void protocol_ensureCapacity(Protocol *protocol)
+void protocol_ensureCapacity()
 {
-    if (protocol->size == protocol->capacity)
+    if (protocol.size == protocol.capacity)
     {
-        protocol->capacity *= 2;
-        protocol->commands = realloc(protocol->commands, protocol->capacity * sizeof(Command));
+        protocol.capacity *= 2;
+        protocol.commands = realloc(protocol.commands, protocol.capacity * sizeof(Command));
     }
 }
 
-void protocol_registerCommand(Protocol *protocol, Command command)
+void protocol_registerCommand(Command *command)
 {
     protocol_ensureCapacity(protocol);
-    protocol->commands[protocol->size] = command;
-    protocol->size++;
+    protocol.commands[protocol.size] = command;
+    protocol.size++;
 }
 
-void protocol_parseRXBuffer(Protocol *protocol, char *buffer, size_t length)
+void protocol_processCommand(char *command)
 {
-
+    IO_LED_BACK = !IO_LED_BACK;
 }
 
-void protocol_free(Protocol *protocol)
+void protocol_free()
 {
-    free(protocol->commands);
-    protocol->size = 0;
-    protocol->capacity = 0;
+    free(protocol.commands);
+    protocol.size = 0;
+    protocol.capacity = 0;
 }

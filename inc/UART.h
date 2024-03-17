@@ -34,10 +34,12 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <xc.h> // include processor files - each processor file is guarded.
+#include "cBuffer.h"
 
 #include "config.h"
 
-typedef void (*RXCallback)(unsigned int registerContent);
+typedef void (*TXCallback)(unsigned int registerContent);
+
 extern int UART_completeIntReceived;
 
 #define VISUALIZER_FRAME_START 0x03
@@ -49,14 +51,9 @@ extern int UART_completeIntReceived;
 void UART_setup1(void);
 
 /**
- * @brief Registers a callback function to be called when a message is received
- */
-void UART_registerRX1Callback(RXCallback callback);
-
-/**
  * @brief Registers a callback function to be called when a message is transmitted
  */
-void UART_registerTX1Callback(RXCallback callback);
+void UART_registerTX1Callback(TXCallback callback);
 
 /**
  * @brief Removes the callback function for when a message is received

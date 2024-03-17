@@ -42,6 +42,7 @@
 
 /* UART defines */
 #define UART_BAUD_RATE 115200     // Baud rate for UART1 [bytes/s]
+#define UART_RXBUFFER_SIZE 128    // Size of the UART1 receive buffer [bytes]
 
 /* Remapable pins */
 #define RP_U1_RX 8              // UART1 RX pin

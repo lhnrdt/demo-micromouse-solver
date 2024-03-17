@@ -69,11 +69,16 @@ int sensorStream()
     };
 
     unsigned int intData[] = {
-        SENSOR_LEFT,
-        SENSOR_DIAG_LEFT,
-        SENSOR_FRONT,
-        SENSOR_DIAG_RIGHT,
-        SENSOR_RIGHT,
+        // SENSOR_LEFT,
+        // SENSOR_DIAG_LEFT,
+        // SENSOR_FRONT,
+        // SENSOR_DIAG_RIGHT,
+        // SENSOR_RIGHT,
+        DMA_adcData[4],
+        DMA_adcData[3],
+        DMA_adcData[2],
+        DMA_adcData[1],
+        DMA_adcData[0],
     };
     long longData[] = {
         ENCODER_LEFT,
@@ -89,10 +94,10 @@ int sensorStream()
     };
 
     UART_TX1(VISUALIZER_FRAME_START);
-    UART_sendVisualizerPacket((uint8_t *)byteData, sizeof(byteData));
+    // UART_sendVisualizerPacket((uint8_t *)byteData, sizeof(byteData));
     UART_sendVisualizerPacket((uint8_t *)intData, sizeof(intData));
-    UART_sendVisualizerPacket((uint8_t *)longData, sizeof(longData));
-    UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
+    // UART_sendVisualizerPacket((uint8_t *)longData, sizeof(longData));
+    // UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
     UART_TX1(VISUALIZER_FRAME_END);
     return 0;
 }

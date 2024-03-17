@@ -2,14 +2,18 @@
 #include "UART.h"
 #include "IO.h"
 #include "PLL.h"
+#include "protocol.h"
 #include "simulation.h"
+
 #include <libpic30.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <xc.h>
 
-RXCallback UART1RxCallback = NULL;
-RXCallback UART1TxCallback = NULL;
+char UART_RXbuffer[UART_RXBUFFER_SIZE];
+int UART_RXbufferIndex = 0;
+
+TXCallback UART1TxCallback = NULL;
 
 /*
  *	set-up the serial port
@@ -45,7 +49,7 @@ void UART_setup1(void)
 
     U1STAbits.URXISEL = 0b00; // generate a receive interrupt after one byte
 
-    IEC0bits.U1RXIE = 0; // enable the receive interrupt
+    IEC0bits.U1RXIE = 1; // enable the receive interrupt
     IEC0bits.U1TXIE = 0; // disable the transmit interrupt
 
     // FINALLY,
@@ -56,22 +60,10 @@ void UART_setup1(void)
     //	U1STA  = 0x0440; /* Reset status register and enable TX & RX*/
 }
 
-void UART_registerRX1Callback(RXCallback callback)
-{
-    IEC0bits.U1RXIE = 1; // enable the receive interrupt
-    UART1RxCallback = callback;
-}
-
-void UART_registerTX1Callback(RXCallback callback)
+void UART_registerTX1Callback(TXCallback callback)
 {
     IEC0bits.U1TXIE = 1; // enable the transmit interrupt
     UART1TxCallback = callback;
-}
-
-void UART_removeRX1Callback(void)
-{
-    IEC0bits.U1RXIE = 0; // disable the receive interrupt
-    UART1RxCallback = NULL;
 }
 
 void UART_removeTX1Callback(void)
@@ -87,14 +79,29 @@ int UART_completeIntReceived = 1;
  */
 void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 {
+
     IFS0bits.U1RXIF = 0; // clear the interrupt flag
 
-    // this is true every second byte
-    UART_completeIntReceived = !UART_completeIntReceived;
+    unsigned int rxData = U1RXREG; // read the received byte
+    char rxChar = (char)rxData;
 
-    if (UART1RxCallback != NULL)
+    if (UART_RXbufferIndex < UART_RXBUFFER_SIZE)
     {
-        UART1RxCallback(U1RXREG);
+        if (rxChar == '\0')
+        { // complete command received
+            IO_LED_BACK = !IO_LED_BACK;
+            protocol_processCommand(UART_RXbuffer);
+            UART_RXbufferIndex = 0;
+        }
+        else
+        {
+            UART_RXbuffer[UART_RXbufferIndex++] = rxChar;
+        }
+    }
+    else
+    {
+        // buffer overflow
+        UART_RXbufferIndex = 0;
     }
 
     // we should also clear the overflow bit if it has been set (i.e. if we were to slow to read out the fifo)

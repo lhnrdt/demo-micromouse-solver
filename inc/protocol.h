@@ -23,19 +23,17 @@ typedef struct
  */
 typedef struct
 {
-    Command *commands;
+    Command **commands;
     size_t size;
     size_t capacity;
 } Protocol;
 
-void protocol_init(Protocol *protocol);
+void protocol_init();
 
-void protocol_registerCommand(Protocol *protocol, Command *command);
+void protocol_registerCommand(Command *command);
 
-void protocol_parseRXBuffer(Protocol *protocol, char *buffer, size_t size);
+void protocol_processCommand(char *command);
 
-void protocol_free(Protocol *protocol);
-
-
+void protocol_free();
 
 #endif

@@ -29,6 +29,7 @@
         <itemPath>inc/movement.h</itemPath>
         <itemPath>inc/globalTimer.h</itemPath>
         <itemPath>inc/moveCommands.h</itemPath>
+        <itemPath>inc/protocol.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -66,6 +67,7 @@
         <itemPath>src/bluetooth.c</itemPath>
         <itemPath>src/globalTimer.c</itemPath>
         <itemPath>src/moveCommands.c</itemPath>
+        <itemPath>src/protocol.c</itemPath>
       </logicalFolder>
     </logicalFolder>
   </logicalFolder>
@@ -84,7 +86,7 @@
         <platformTool>pk4hybrid</platformTool>
         <languageToolchain>XC16</languageToolchain>
         <languageToolchainVersion>2.10</languageToolchainVersion>
-        <platform>4</platform>
+        <platform>3</platform>
       </toolsSet>
       <packs>
         <pack name="dsPIC33F-GP-MC_DFP" vendor="Microchip" version="1.3.64"/>
