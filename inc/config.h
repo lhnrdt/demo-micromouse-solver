@@ -132,18 +132,18 @@
 #define MOTORS_GEAR_RATIO 33                         // Gear ratio of the motors  [gear ratio:1]
 #define MOTORS_BITS_OF_RESOLUTION 10                 // Bits of resolution of the encoder [nbits]
 #define MOTORS_RPM_TO_VOLTAGE_CONSTANT_LEFT 0.03125  // Constant to convert RPM to voltage [V/RPM]
-#define MOTORS_RPM_TO_VOLTAGE_CONSTANT_RIGHT 0.03125 // Constant to convert RPM to voltage [V/RPM]
+#define MOTORS_RPM_TO_VOLTAGE_CONSTANT_RIGHT 0.03045 // Constant to convert RPM to voltage [V/RPM]
 #define MOTORS_MAX_V 6.0                             // Max voltage of Motor [V]
 #define MOTORS_MAX_RPM 200                           // Max RPM of Motor [RPM]
 
 /* Motors PID Defines*/
 #define MOTORS_PID_LEFT_ID 0
 #define MOTORS_PID_RIGHT_ID 1
-#define MOTORS_PID_KP 0.035      // 0.03            // PID controller Gain constant
-#define MOTORS_PID_KI 0          // 0.05//0.025            // PID controller Integral constant
-#define MOTORS_PID_KD 0          // 0.0001//0.0001            // PID controller Derivative constant
+#define MOTORS_PID_KP 0.025      // 0.03            // PID controller Gain constant
+#define MOTORS_PID_KI 1.2          // 0.05//0.025            // PID controller Integral constant
+#define MOTORS_PID_KD 0.0023          // 0.0001//0.0001            // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8 // Smoothing factor for the derivative error
-#define MOTORS_PID_MAX_ACC 2000  // Max acceleration of the motors [RPM/s]
+#define MOTORS_PID_MAX_ACC -1  // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0    // Distance from the side sensors to the center of the robot [mm]
