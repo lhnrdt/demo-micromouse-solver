@@ -36,9 +36,9 @@
 #include "moveCommands.h"
 #include "movement.h"
 #include "sensors.h"
+#include "state.h"
 #include "stdbool.h"
 #include "switches.h"
-#include "state.h"
 
 CommandList commandList;
 
@@ -58,7 +58,8 @@ int executeMoveCommands()
 
 int moveForward();
 
-int turn(){
+int turn()
+{
     if (movement_TurnClockwise(90))
     {
         __delay_ms(300);
@@ -66,11 +67,11 @@ int turn(){
         return 1;
     }
     return 0;
-
 }
 int moveForward()
 {
-    if (movement_forwardUntilSpacing(100.0, 0, 0)){
+    if (movement_forwardUntilSpacing(100.0, 0, 0))
+    {
         __delay_ms(300);
         timers_registerTimerCallback(1, &turn);
         return 1;
@@ -81,15 +82,10 @@ int moveForward()
 int sensorStream()
 {
     // to start: ble-serial -d 40:84:32:50:91:0F -r 49535343-1e4d-4bd9-ba61-23c647249616 -w 49535343-8841-43f4-a8d4-ecbe34729bb3
+    float x, y, theta;
+    state_get(&x, &y, &theta);
+
     IO_LED1 = !IO_LED1;
-    uint8_t byteData[] = {
-        (uint8_t)IO_LED1,
-        (uint8_t)IO_LED2,
-        (uint8_t)IO_LED3,
-        (uint8_t)IO_LED4,
-        (uint8_t)IO_LED_FRONT,
-        (uint8_t)IO_LED_BACK,
-    };
 
     unsigned int intData[] = {
         SENSOR_LEFT,
@@ -109,10 +105,12 @@ int sensorStream()
         hBridge_motor2Voltage,
         motors_desiredRPMLeft,
         motors_desiredRPMRight,
+        x,
+        y,
+        theta,
     };
 
     UART_TX1(VISUALIZER_FRAME_START);
-    UART_sendVisualizerPacket((uint8_t *)byteData, sizeof(byteData));
     UART_sendVisualizerPacket((uint8_t *)intData, sizeof(intData));
     UART_sendVisualizerPacket((uint8_t *)longData, sizeof(longData));
     UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
@@ -161,13 +159,14 @@ void startProgram()
     timers_startTimer(1);
 }
 
-int streamPosition(){
+int streamPosition()
+{
 
     float x, y, theta;
     state_get(&x, &y, &theta);
 
     IO_LED1 = !IO_LED1;
-    
+
     float floatData[] = {
         x,
         y,
@@ -192,7 +191,7 @@ int main()
     IO_LED2 = LEDOFF;
     IO_LED3 = LEDON;
     IO_LED4 = LEDON;
-    
+
     IO_LED_FRONT = LEDON;
     IO_LED_BACK = LEDON;
 
@@ -204,7 +203,7 @@ int main()
     timers_startTimer(2);
 
     timers_initTimerInMS(3, 40);
-    timers_registerTimerCallback(3, &streamPosition);
+    timers_registerTimerCallback(3, &sensorStream);
     timers_startTimer(3);
 
     while (1) {}
