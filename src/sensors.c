@@ -16,9 +16,9 @@ uint8_t sensors_to_distance_mm_poly5(unsigned int value12Bit)
         SENSORS_POLY5_F;
 
     // If the distance is greater than 255, return 255
-    if (distance_in_mm > 255)
+    if (distance_in_mm > SENSORS_MAX_GOOD_READING_MM)
     {
-        return 255;
+        return SENSORS_MAX_GOOD_READING_MM;
     }
 
     return (uint8_t)distance_in_mm;
@@ -26,7 +26,7 @@ uint8_t sensors_to_distance_mm_poly5(unsigned int value12Bit)
 
 /**
  * @deprecated This function is deprecated and will be removed in the future. Use sensors_to_distance_mm_poly5 instead.
-*/
+ */
 uint8_t calculateDistance(unsigned int voltageInput)
 {
     static const double coefficients[] = {1438.11642, -9.46129273, 0.0318436211, -6.42073605e-5, 8.36056983e-8, -7.28521217e-11, 4.28993702e-14, -1.68466943e-17, 4.22498166e-21, -6.11801329e-25, 3.89047357e-29};
@@ -58,8 +58,7 @@ uint8_t calculateDistance(unsigned int voltageInput)
     return (uint8_t)distance;
 }
 
-
 uint8_t sensors_to_distance_mm(unsigned int value12Bit)
 {
-    return sensors_to_distance_mm_poly5(value12Bit);
+    uint8_t distanceInMM = sensors_to_distance_mm_poly5(value12Bit);
 }

@@ -57,6 +57,7 @@
 #define SENSORS_ACTIVATE_DIAGONAL LATBbits.LATB4   // Diag sensor activation pin
 #define SENSORON 1                                 // Sensor is on when the pin is high
 #define SENSOROFF 0                                // Sensor is off when the pin is low
+#define SENSORS_MAX_GOOD_READING_MM 150            // Max distance reading for a good reading [mm]
 
 /* Sensor conversion coefficients [12bit to mm, 5th degree poly] */
 #define SENSORS_POLY5_A -3.90229621e-15
@@ -104,18 +105,18 @@
 #define MOVEMENT_TURN_OFFSET 10.0
 
 #define MOVEMENT_PID_ANGLE_ID 2
-#define MOVEMENT_PID_ANGLE_KP 1.5
+#define MOVEMENT_PID_ANGLE_KP 2
 #define MOVEMENT_PID_ANGLE_KI 0.0
-#define MOVEMENT_PID_ANGLE_KD 0.03
-#define MOVEMENT_PID_ANGLE_SMOOTHING 0.5
+#define MOVEMENT_PID_ANGLE_KD 0.0
+#define MOVEMENT_PID_ANGLE_SMOOTHING .8
 #define MOVEMENT_PID_ANGLE_MAX_ACC -1
 #define MOVEMENT_PID_ANGLE_MAX_OUTPUT (MOTORS_MAX_RPM * 0.5)
 
 #define MOVEMENT_PID_OFFSET_ID 3
-#define MOVEMENT_PID_OFFSET_KP 2.0
+#define MOVEMENT_PID_OFFSET_KP 2
 #define MOVEMENT_PID_OFFSET_KI 0.0
-#define MOVEMENT_PID_OFFSET_KD 0.03
-#define MOVEMENT_PID_OFFSET_SMOOTHING 0.3
+#define MOVEMENT_PID_OFFSET_KD 0.0
+#define MOVEMENT_PID_OFFSET_SMOOTHING .8
 #define MOVEMENT_PID_OFFSET_MAX_ACC -1
 #define MOVEMENT_PID_OFFSET_MAX_OUTPUT (MOTORS_MAX_RPM * 0.6)
 
@@ -139,11 +140,11 @@
 /* Motors PID Defines*/
 #define MOTORS_PID_LEFT_ID 0
 #define MOTORS_PID_RIGHT_ID 1
-#define MOTORS_PID_KP 0.025      // 0.03            // PID controller Gain constant
-#define MOTORS_PID_KI 1.2          // 0.05//0.025            // PID controller Integral constant
-#define MOTORS_PID_KD 0.0023          // 0.0001//0.0001            // PID controller Derivative constant
+#define MOTORS_PID_KP 0.012      // 0.025          // PID controller Gain constant
+#define MOTORS_PID_KI 1.2        // 1.2           // PID controller Integral constant
+#define MOTORS_PID_KD 0.0023          // 0.0023        // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8 // Smoothing factor for the derivative error
-#define MOTORS_PID_MAX_ACC -1  // Max acceleration of the motors [RPM/s]
+#define MOTORS_PID_MAX_ACC 2000  // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0    // Distance from the side sensors to the center of the robot [mm]
