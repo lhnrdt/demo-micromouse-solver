@@ -39,6 +39,7 @@
 #include "state.h"
 #include "stdbool.h"
 #include "switches.h"
+#include "PID.h"
 
 CommandList commandList;
 
@@ -62,7 +63,6 @@ int turn()
 {
     if (movement_TurnClockwise(90))
     {
-        __delay_ms(300);
         timers_registerTimerCallback(1, &moveForward);
         return 1;
     }
@@ -72,7 +72,6 @@ int moveForward()
 {
     if (movement_forwardUntilSpacing(100.0, 0, 0))
     {
-        __delay_ms(300);
         timers_registerTimerCallback(1, &turn);
         return 1;
     }
@@ -103,11 +102,13 @@ int sensorStream()
         RPM_RIGHT,
         hBridge_motor1Voltage,
         hBridge_motor2Voltage,
-        motors_desiredRPMLeft,
-        motors_desiredRPMRight,
+        PID_setRPMLeft,
+        PID_setRPMRight,
         x,
         y,
         theta,
+        movement_offsetError,
+        movement_angleError,
     };
 
     UART_TX1(VISUALIZER_FRAME_START);
@@ -122,25 +123,25 @@ void initCommandList()
 {
     moveCommands_init(&commandList);
     moveCommands_append(&commandList, MOVE_FORWARD, 100.0, 2, 2);
-    moveCommands_append(&commandList, WAIT, 100.0, 0, 0);
+    moveCommands_append(&commandList, WAIT, 500.0, 0, 0);
     moveCommands_append(&commandList, TURN, 90.0, 0, 0);
     moveCommands_append(&commandList, MOVE_FORWARD, 100.0, 0, 0);
-    moveCommands_append(&commandList, WAIT, 100.0, 0, 0);
+    moveCommands_append(&commandList, WAIT, 500.0, 0, 0);
     moveCommands_append(&commandList, TURN, 90.0, 0, 0);
     moveCommands_append(&commandList, MOVE_FORWARD, 100.0, 0, 0);
-    moveCommands_append(&commandList, WAIT, 100.0, 0, 0);
+    moveCommands_append(&commandList, WAIT, 500.0, 0, 0);
     moveCommands_append(&commandList, TURN, 90.0, 0, 0);
     moveCommands_append(&commandList, MOVE_FORWARD, 100.0, 0, 0);
-    moveCommands_append(&commandList, WAIT, 100.0, 0, 0);
+    moveCommands_append(&commandList, WAIT, 500.0, 0, 0);
     moveCommands_append(&commandList, TURN, 90.0, 0, 0);
     moveCommands_append(&commandList, MOVE_FORWARD, 100.0, 0, 0);
-    moveCommands_append(&commandList, WAIT, 100.0, 0, 0);
+    moveCommands_append(&commandList, WAIT, 500.0, 0, 0);
     moveCommands_append(&commandList, TURN, 90.0, 0, 0);
     moveCommands_append(&commandList, MOVE_FORWARD, 100.0, 0, 0);
-    moveCommands_append(&commandList, WAIT, 100.0, 0, 0);
+    moveCommands_append(&commandList, WAIT, 500.0, 0, 0);
     moveCommands_append(&commandList, TURN, 90.0, 0, 0);
     moveCommands_append(&commandList, MOVE_FORWARD, 100.0, 0, 0);
-    moveCommands_append(&commandList, WAIT, 100.0, 0, 0);
+    moveCommands_append(&commandList, WAIT, 500.0, 0, 0);
     moveCommands_append(&commandList, TURN, 90.0, 0, 0);
 }
 
@@ -193,7 +194,6 @@ int main()
     IO_LED4 = LEDON;
 
     IO_LED_FRONT = LEDON;
-    IO_LED_BACK = LEDON;
 
     switches_registerSW1Callback(&startProgram);
 
