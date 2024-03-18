@@ -3,9 +3,6 @@
 
 typedef float (*FeedForward)(float setPoint, float currentValue);
 
-extern float PID_setRPMLeft;
-extern float PID_setRPMRight;
-
 /**
  * PID Controller struct
  */
@@ -18,6 +15,7 @@ typedef struct
     float smoothing; // Smoothing factor for dError
 
     float maxSetPointChangePerSecond; // Max set point change
+    float setPoint;                    // Set point
 
     unsigned long lastTimeStamp; // Last time in microseconds
     float lastError;             // Last control value

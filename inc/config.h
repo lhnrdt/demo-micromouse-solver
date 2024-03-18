@@ -96,7 +96,7 @@
 
 /*General PID Defines*/
 #define PID_INTEGRAL_MAX_FACTOR 0.5
-#define PID_MAX_DELTA_T 1e6 // Max time between updates [us]
+#define PID_MAX_DELTA_T 100e3 // Max time between updates [us]
 
 /*Movement PID Defines*/
 #define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85
@@ -125,7 +125,7 @@
 #define MOVEMENT_PID_ROTATION_KP 2.0
 #define MOVEMENT_PID_ROTATION_KI 0.0
 #define MOVEMENT_PID_ROTATION_KD 0.0
-#define MOVEMENT_PID_ROTATION_SMOOTHING 0.5
+#define MOVEMENT_PID_ROTATION_SMOOTHING 0.0
 #define MOVEMENT_PID_ROTATION_MAX_ACC 6000
 #define MOVEMENT_PID_ROTATION_MAX_OUTPUT (MOTORS_MAX_RPM * 0.3)
 
@@ -144,7 +144,7 @@
 #define MOTORS_PID_KI 1.2        // 1.2           // PID controller Integral constant
 #define MOTORS_PID_KD 0.0023          // 0.0023        // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8 // Smoothing factor for the derivative error
-#define MOTORS_PID_MAX_ACC 2000  // Max acceleration of the motors [RPM/s]
+#define MOTORS_PID_MAX_ACC 500  // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0    // Distance from the side sensors to the center of the robot [mm]
@@ -180,7 +180,7 @@
 #define US_TO_SEC 1.0e-6                                                                                             // 1 / 1e6 - Conversion factor from microseconds to seconds
 #define MS_TO_US 1000.0                                                                                              // 1e3 - Conversion factor from milliseconds to microseconds
 #define SPEED_TO_RPM_FACTOR 318.3098862                                                                              // 60.0 * 1000.0 / (M_PI * ROBOT_WHEEL_DIAMETER) - Conversion factor from speed in meter per second to RPM
-#define ROTATION_TO_WHEEL_FACTOR 1.7                                                                                 // ROBOT_WHEEL_SPACING / ROBOT_WHEEL_DIAMETER - Conversion factor from rotation in radians to wheel rotation
+#define ROTATION_TO_WHEEL_FACTOR 1.60                                                                                 // ROBOT_WHEEL_SPACING / ROBOT_WHEEL_DIAMETER - Conversion factor from rotation in radians to wheel rotation
 #define DEG_PER_US_TO_RPM_FACTOR 1e6 * 60 / 360                                                                      // Conversion factor from degrees per microsecond to RPM
 #define TICKS_PER_US_TO_RPM_FACTOR 60.0e6 / (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE)                    // Conversion factor from ticks per microsecond to RPM
 #define DELTA_TICKS_TO_DELTA_DIST ROBOT_WHEEL_DIAMETER *M_PI / (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE) // Conversion factor from delta ticks to delta meters
