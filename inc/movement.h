@@ -7,9 +7,13 @@
 
 #ifndef MOVEMENT_H
 #define MOVEMENT_H
+#include "PID.h"
 
-extern float movement_angleError;
-extern float movement_offsetError;
+extern PIDController angleController;
+extern PIDController offsetController;
+
+extern PIDController rotationControllerLeft;
+extern PIDController rotationControllerRight;
 
 /**
  * Initializes the movement module

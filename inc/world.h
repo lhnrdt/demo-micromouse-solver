@@ -26,4 +26,3 @@ world_init(void);
 Cell* world_getCell(float x, float y);
 
 #endif // WORLD_H
-```

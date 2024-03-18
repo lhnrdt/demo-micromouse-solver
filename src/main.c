@@ -54,10 +54,30 @@ int SpinTest()
 
 int executeMoveCommands()
 {
-    return moveCommands_executeAll(&commandList);
+    static int i = 0;
+    switch(i)
+    {
+    case 0:
+        i += movement_forwardUntilSpacing(100.0, 0, 0);
+        break;
+    case 1:
+        i += movement_waitInMS(500.0);
+        break;
+    case 2:
+        i += movement_TurnClockwise(90);
+        break;
+    case 3:
+        i += movement_waitInMS(500.0);
+        break;
+    case 4:
+        i = 0;
+        break;
+    }
+    return 0;
 }
 
 int moveForward();
+int wait();
 
 int turn()
 {
@@ -68,6 +88,15 @@ int turn()
     }
     return 0;
 }
+int wait(){
+    if (movement_waitInMS(1000.0))
+    {
+        timers_registerTimerCallback(1, &turn);
+        return 1;
+    }
+    return 0;
+}
+
 int moveForward()
 {
     if (movement_forwardUntilSpacing(100.0, 0, 0))
@@ -102,13 +131,13 @@ int sensorStream()
         RPM_RIGHT,
         hBridge_motor1Voltage,
         hBridge_motor2Voltage,
-        PID_setRPMLeft,
-        PID_setRPMRight,
+        motorLeftPID.setPoint,
+        motorRightPID.setPoint,
         x,
         y,
         theta,
-        movement_offsetError,
-        movement_angleError,
+        offsetController.lastError,
+        angleController.lastError,
     };
 
     UART_TX1(VISUALIZER_FRAME_START);
@@ -156,7 +185,7 @@ void startProgram()
     __delay_ms(500);
 
     timers_initTimerInMS(1, 10);
-    timers_registerTimerCallback(1, &moveForward);
+    timers_registerTimerCallback(1, &executeMoveCommands);
     timers_startTimer(1);
 }
 

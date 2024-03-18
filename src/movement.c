@@ -9,6 +9,8 @@
 #include "sensors.h"
 #include "stdint.h"
 #include "timers.h"
+#include "world.h"
+#include "state.h"
 
 #define COSINE_ANGLE 0.7071067
 #define SINE_ANGLE 0.7071067
@@ -18,9 +20,6 @@ PIDController offsetController;
 
 PIDController rotationControllerLeft;
 PIDController rotationControllerRight;
-
-float movement_angleError = 0.0;
-float movement_offsetError = 0.0;
 
 /**
  * @brief Calculates the angle of the robot using the side and diagonal sensors
@@ -171,9 +170,6 @@ float processMeasurments()
         PID_reset(&angleController);
         offsetCorrection = PID_update(&offsetController, 0, offsetError);
     }
-
-    movement_angleError = angleError;
-    movement_offsetError = offsetError;    
 
     return angleCorrection + offsetCorrection;
 }

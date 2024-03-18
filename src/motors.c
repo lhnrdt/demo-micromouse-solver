@@ -37,6 +37,8 @@ void motors_stop()
 {
     BRAKE_MOTOR_LEFT();
     BRAKE_MOTOR_RIGHT();
+    PID_reset(&motorLeftPID);
+    PID_reset(&motorRightPID);
 }
 
 void motors_driveLeft(float desiredRPM)
