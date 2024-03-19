@@ -13,13 +13,7 @@
 #include "config.h"
 #include <stddef.h>
 #include <stdint.h>
-
-/**
- * @brief Converts the sensor reading to distance in mm using a 5th degree polynomial. Coefficients fitted from averaged sensor reading calibration accross all five sensors.
- * @param value12Bit The sensor reading
- * @return The distance in mm
- */
-uint8_t sensors_to_distance_mm_poly5(unsigned int value12Bit);
+#include "transformation.h"
 
 /**
  * @brief Converts the sensor reading to distance in mm
@@ -42,5 +36,8 @@ uint8_t sensors_to_distance_mm(unsigned int value12Bit);
 #define SENSOR_DIAG_RIGHT sensors_to_distance_mm(DMA_adcData[1]) // right diagonal sensor reading
 #define SENSOR_RIGHT sensors_to_distance_mm(DMA_adcData[0])      // right sensor reading
 #endif
+
+extern const Vector2 sensorCenter;
+
 
 #endif /* SENSORS_H */
