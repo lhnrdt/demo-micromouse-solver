@@ -25,6 +25,7 @@
 
 #include "DMA.h"
 #include "IO.h"
+#include "PID.h"
 #include "PLL.h"
 #include "PWM.h"
 #include "QEI.h"
@@ -39,7 +40,7 @@
 #include "state.h"
 #include "stdbool.h"
 #include "switches.h"
-#include "PID.h"
+#include "world.h"
 
 CommandList commandList;
 
@@ -180,6 +181,11 @@ int streamPosition()
     return 0;
 }
 
+void transmitMaze(void)
+{
+    // UART_TX1String("Hello World\n");
+}
+
 int main()
 {
     boot_setup();
@@ -195,16 +201,20 @@ int main()
 
     IO_LED_FRONT = LEDON;
 
-    switches_registerSW1Callback(&startProgram);
+    switches_registerSW1Callback(&transmitMaze);
 
     timers_initTimerInMS(2, 5);
     timers_registerTimerCallback(2, &QEI_updateRPM);
     timers_registerTimerCallback(2, &state_update);
     timers_startTimer(2);
 
-    timers_initTimerInMS(3, 40);
-    timers_registerTimerCallback(3, &sensorStream);
-    timers_startTimer(3);
+    // timers_initTimerInMS(3, 40);
+    // timers_registerTimerCallback(3, &sensorStream);
+    // timers_startTimer(3);
+
+    world_init();
+    world_floodFill(3, 3);
+    UART_TX1World(world_maze);
 
     while (1) {}
 

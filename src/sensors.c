@@ -60,5 +60,5 @@ uint8_t calculateDistance(unsigned int voltageInput)
 
 uint8_t sensors_to_distance_mm(unsigned int value12Bit)
 {
-    uint8_t distanceInMM = sensors_to_distance_mm_poly5(value12Bit);
+    return sensors_to_distance_mm_poly5(value12Bit);
 }

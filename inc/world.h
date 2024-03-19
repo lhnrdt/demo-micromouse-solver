@@ -1,8 +1,9 @@
 #ifndef WORLD_H
 #define WORLD_H
+#include "config.h"
 #include "stdbool.h"
 
-typedef struct
+typedef struct Cell
 {
     bool north;
     bool east;
@@ -14,19 +15,36 @@ typedef struct
     int posY;
 } Cell;
 
+extern Cell *world_maze[MAZE_SIZE][MAZE_SIZE];
+
 /**
  * @brief Initialize the world
  *
  */
-world_init(void);
+void world_init(void);
 
 /**
  * @brief Get a cell from the world
  *
- * @param x The x coordinate of the cell
- * @param y The y coordinate of the cell
- * @return Cell* A pointer to the cell
  */
-Cell *world_getCell(float x, float y);
+Cell *world_getCell(float xmm, float ymm);
+
+/**
+ * @brief Get the adjacent cells of a cell
+ *
+ */
+void *world_getAdjacent(Cell *cell, Cell **adjacent);
+
+/**
+ * @brief Flood fill the world
+ *
+ */
+void world_floodFill(int goalX, int goalY);
+
+/**
+ * @brief Destroy the world
+ *
+ */
+void world_destroy(void);
 
 #endif // WORLD_H

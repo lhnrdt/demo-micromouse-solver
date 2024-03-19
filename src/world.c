@@ -1,9 +1,10 @@
 #include "world.h"
+#include "UART.h"
 #include "config.h"
 #include <stdint.h>
 #include <stdlib.h>
 
-static Cell *world[MAZE_SIZE][MAZE_SIZE];
+Cell *world_maze[MAZE_SIZE][MAZE_SIZE];
 
 /**
  * @brief A node in the queue
@@ -107,21 +108,21 @@ Cell *dequeue(Queue *queue)
     return cell;
 }
 
-world_init(void)
+void world_init(void)
 {
-    for (int i = 0; i < MAZE_SIZE; i++)
+    for (int y = 0; y < MAZE_SIZE; y++)
     {
-        for (int j = 0; j < MAZE_SIZE; j++)
+        for (int x = 0; x < MAZE_SIZE; x++)
         {
-            world[i][j] = malloc(sizeof(Cell));
-            world[i][j]->north = false;
-            world[i][j]->east = false;
-            world[i][j]->south = false;
-            world[i][j]->west = false;
-            world[i][j]->visited = false;
-            world[i][j]->distance = UINT16_MAX;
-            world[i][j]->posX = i;
-            world[i][j]->posY = j;
+            world_maze[y][x] = malloc(sizeof(Cell));
+            world_maze[y][x]->north = y == 0;
+            world_maze[y][x]->east = x == MAZE_SIZE - 1;
+            world_maze[y][x]->south = y == MAZE_SIZE - 1;
+            world_maze[y][x]->west = x == 0;
+            world_maze[y][x]->visited = false;
+            world_maze[y][x]->distance = UINT16_MAX;
+            world_maze[y][x]->posX = y;
+            world_maze[y][x]->posY = x;
         }
     }
 }
@@ -130,50 +131,50 @@ Cell *world_getCell(float xmm, float ymm)
 {
     int x = (int)(xmm / MAZE_CELL_SIZE);
     int y = (int)(ymm / MAZE_CELL_SIZE);
-    return world[x][y];
+    return world_maze[x][y];
 }
 
-void *world_getAdjacent(Cell *(*world)[MAZE_SIZE], Cell *cell, Cell **adjacent)
+void *world_getAdjacent(Cell *cell, Cell **adjacent)
 {
     int x = cell->posX;
     int y = cell->posY;
 
     if (x > 0 && !cell->north)
     {
-        adjacent[0] = &world[x - 1][y]; // North
+        adjacent[0] = world_maze[x - 1][y]; // North
     }
     if (y < MAZE_SIZE - 1 && !cell->east)
     {
-        adjacent[1] = &world[x][y + 1]; // East
+        adjacent[1] = world_maze[x][y + 1]; // East
     }
     if (x < MAZE_SIZE - 1 && !cell->south)
     {
-        adjacent[2] = &world[x + 1][y]; // South
+        adjacent[2] = world_maze[x + 1][y]; // South
     }
     if (y > 0 && !cell->west)
     {
-        adjacent[3] = &world[x][y - 1]; // West
+        adjacent[3] = world_maze[x][y - 1]; // West
     }
 
     return adjacent;
 }
 
-void world_floodFill(Cell *(*world)[MAZE_SIZE], int goalX, int goalY)
+void world_floodFill(int goalX, int goalY)
 {
-    Queue queue;                      // Create a queue
-    initQueue(&queue);                // Initialize the queue
-    Cell *goal = world[goalX][goalY]; // Get the goal cell
-    goal->distance = 0;               // Set the distance to 0
-    goal->visited = true;             // Mark the goal cell as visited
-    enqueue(&queue, goal);            // Add the goal cell to the queue
+    Queue queue;                           // Create a queue
+    initQueue(&queue);                     // Initialize the queue
+    Cell *goal = world_maze[goalX][goalY]; // Get the goal cell
+    goal->distance = 0;                    // Set the distance to 0
+    goal->visited = true;                  // Mark the goal cell as visited
+    enqueue(&queue, goal);                 // Add the goal cell to the queue
 
-    while (isEmpty(&queue))
+    while (!isEmpty(&queue))
     {
         Cell *cell = dequeue(&queue);
         int distance = cell->distance;
 
         Cell *adjacent[4];
-        world_getAdjacent(world, cell, adjacent);
+        world_getAdjacent(cell, adjacent);
 
         for (int i = 0; i < 4; i++)
         {
@@ -194,7 +195,7 @@ void world_destroy(void)
     {
         for (int j = 0; j < MAZE_SIZE; j++)
         {
-            free(world[i][j]);
+            free(world_maze[i][j]);
         }
     }
 }

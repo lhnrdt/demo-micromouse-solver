@@ -42,6 +42,13 @@
 /* UART defines */
 #define UART_BAUD_RATE 115200 // Baud rate for UART1 [bytes/s]
 
+/* Serialize Character defines */
+#define UART_MAZE_PIN_CHAR "o"
+#define UART_MAZE_HWALL_CHARS "---"
+#define UART_MAZE_VWALL_CHARS "|"
+#define UART_MAZE_NO_HWALL_CHARS "   "
+#define UART_MAZE_NO_VWALL_CHARS " "
+
 /* Remapable pins */
 #define RP_U1_RX 8   // UART1 RX pin
 #define RP_QEI1_A 23 // QEI1 A input pin
