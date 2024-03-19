@@ -189,7 +189,7 @@ void transmitMaze(void)
 int main()
 {
     boot_setup();
-    __delay_ms(100);
+    // __delay_ms(100);
 
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
