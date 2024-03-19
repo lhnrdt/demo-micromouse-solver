@@ -1,7 +1,9 @@
 #ifndef WORLD_H
 #define WORLD_H
 #include "config.h"
-#include "stdbool.h"
+
+#include <stdbool.h>
+#include <stddef.h>
 
 typedef struct Cell
 {
@@ -30,10 +32,16 @@ void world_init(void);
 Cell *world_getCell(float xmm, float ymm);
 
 /**
+ * @brief Set the walls of a cell
+ *
+ */
+void world_setWalls(int x, int y, bool north, bool east, bool south, bool west);
+
+/**
  * @brief Get the adjacent cells of a cell
  *
  */
-void *world_getAdjacent(Cell *cell, Cell **adjacent);
+size_t world_getAdjacent(Cell *cell, Cell **adjacent);
 
 /**
  * @brief Flood fill the world

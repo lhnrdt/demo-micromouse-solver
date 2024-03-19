@@ -10,19 +10,6 @@
  *
  */
 
-#include "PLL.h"
-#include "QEI.h"
-#include "UART.h"
-#include "boot.h"
-#include "configBits.h"
-#include "math.h"
-#include "motors.h"
-#include "timers.h"
-#include "xc.h"
-#include <libpic30.h>
-#include <stdint.h>
-#include <stdio.h>
-
 #include "DMA.h"
 #include "IO.h"
 #include "PID.h"
@@ -31,16 +18,25 @@
 #include "QEI.h"
 #include "UART.h"
 #include "bluetooth.h"
+#include "boot.h"
 #include "config.h"
+#include "configBits.h"
 #include "globalTimer.h"
 #include "motors.h"
 #include "moveCommands.h"
 #include "movement.h"
 #include "sensors.h"
 #include "state.h"
-#include "stdbool.h"
 #include "switches.h"
+#include "timers.h"
 #include "world.h"
+
+#include <libpic30.h>
+#include <math.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <xc.h>
 
 CommandList commandList;
 
@@ -212,11 +208,20 @@ int main()
     // timers_registerTimerCallback(3, &sensorStream);
     // timers_startTimer(3);
 
+    UART_TX1String("New Program\n");
+
     world_init();
     world_floodFill(3, 3);
     UART_TX1World(world_maze);
 
-    while (1) {}
+    // set east wall of cell 0,0
+    world_setWalls(3, 3, true, true, true, true);
+
+    world_floodFill(3, 3);
+    UART_TX1World(world_maze);
+
+    __delay_ms(500);
+    // while (1) {}
 
     return 0;
 }

@@ -299,18 +299,18 @@ void UART_TX1UInt(unsigned int value)
 
 void UART_TX1World(Cell *(*world)[MAZE_SIZE])
 {
-    char lineBuffer[MAZE_SIZE * 4 + 3]; // Increased buffer size to accommodate newline character
+    char lineBuffer[MAZE_SIZE * 4 + 3]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the newline, plus 1 for the null terminator
 
     for (int y = 0; y < MAZE_SIZE; y++)
     {
         // First, handle the north walls for the current row of cells
         for (int x = 0; x < MAZE_SIZE; x++)
         {
-            lineBuffer[x * 4] = *UART_MAZE_PIN_CHAR;
+            lineBuffer[x * 4] = UART_MAZE_PIN_CHAR;
             lineBuffer[x * 4 + 1] = lineBuffer[x * 4 + 2] = lineBuffer[x * 4 + 3] =
                 world[y][x]->north ? *UART_MAZE_HWALL_CHARS : *UART_MAZE_NO_HWALL_CHARS;
         }
-        lineBuffer[MAZE_SIZE * 4] = *UART_MAZE_PIN_CHAR;
+        lineBuffer[MAZE_SIZE * 4] = UART_MAZE_PIN_CHAR;
         lineBuffer[MAZE_SIZE * 4 + 1] = '\n'; // Newline character for UART transmission
         lineBuffer[MAZE_SIZE * 4 + 2] = '\0'; // Null-terminate the string
         UART_TX1String(lineBuffer);
@@ -318,14 +318,15 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE])
         // Next, handle the west walls, the spaces, and the distance for the current row of cells
         for (int x = 0; x < MAZE_SIZE; x++)
         {
-            lineBuffer[x * 4] = world[y][x]->west ? *UART_MAZE_VWALL_CHARS : *UART_MAZE_NO_VWALL_CHARS;
+            lineBuffer[x * 4] = world[y][x]->west ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;
             if (world[y][x]->distance <= 999) {
                 sprintf(lineBuffer + x * 4 + 1, "%3u", world[y][x]->distance); // Use exactly 3 spaces for the number
             } else {
-                sprintf(lineBuffer + x * 4 + 1, "inf"); // Use " ∞" if distance is more than 999
+                sprintf(lineBuffer + x * 4 + 1, "inf");
             }
         }
-        lineBuffer[MAZE_SIZE * 4] = world[y][MAZE_SIZE - 1]->east ? *UART_MAZE_VWALL_CHARS : *UART_MAZE_NO_VWALL_CHARS;
+
+        lineBuffer[MAZE_SIZE * 4] = world[y][MAZE_SIZE - 1]->east ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;
         lineBuffer[MAZE_SIZE * 4 + 1] = '\n'; // Newline character for UART transmission
         lineBuffer[MAZE_SIZE * 4 + 2] = '\0'; // Null-terminate the string
         UART_TX1String(lineBuffer);
@@ -334,11 +335,11 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE])
     // Finally, handle the south walls for the last row
     for (int x = 0; x < MAZE_SIZE; x++)
     {
-        lineBuffer[x * 4] = *UART_MAZE_PIN_CHAR;
+        lineBuffer[x * 4] = UART_MAZE_PIN_CHAR;
         lineBuffer[x * 4 + 1] = lineBuffer[x * 4 + 2] = lineBuffer[x * 4 + 3] =
             world[MAZE_SIZE - 1][x]->south ? *UART_MAZE_HWALL_CHARS : *UART_MAZE_NO_HWALL_CHARS;
     }
-    lineBuffer[MAZE_SIZE * 4] = *UART_MAZE_PIN_CHAR;
+    lineBuffer[MAZE_SIZE * 4] = UART_MAZE_PIN_CHAR;
     lineBuffer[MAZE_SIZE * 4 + 1] = '\n'; // Newline character for UART transmission
     lineBuffer[MAZE_SIZE * 4 + 2] = '\0'; // Null-terminate the string
     UART_TX1String(lineBuffer);
