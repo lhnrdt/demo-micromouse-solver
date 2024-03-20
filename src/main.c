@@ -40,6 +40,7 @@
 #include "stdbool.h"
 #include "switches.h"
 #include "PID.h"
+#include "world.h"
 
 CommandList commandList;
 
@@ -89,7 +90,7 @@ int turn()
     return 0;
 }
 int wait(){
-    if (movement_waitInMS(1000.0))
+    if (movement_waitInMS(300.0))
     {
         timers_registerTimerCallback(1, &turn);
         return 1;
@@ -99,7 +100,7 @@ int wait(){
 
 int moveForward()
 {
-    if (movement_forwardUntilSpacing(100.0, 0, 0))
+    if (movement_forwardUntilSpacing(50.0, 0, 0))
     {
         timers_registerTimerCallback(1, &turn);
         return 1;
@@ -113,14 +114,12 @@ int sensorStream()
     float x, y, theta;
     state_get(&x, &y, &theta);
 
-    IO_LED1 = !IO_LED1;
-
     unsigned int intData[] = {
-        SENSOR_LEFT,
-        SENSOR_DIAG_LEFT,
-        SENSOR_FRONT,
-        SENSOR_DIAG_RIGHT,
-        SENSOR_RIGHT,
+        leftSensor,
+        diagonalLeftSensor,
+        frontSensor,
+        diagonalRightSensor,
+        rightSensor,
     };
     long longData[] = {
         ENCODER_LEFT,
@@ -195,7 +194,6 @@ int streamPosition()
     float x, y, theta;
     state_get(&x, &y, &theta);
 
-    IO_LED1 = !IO_LED1;
 
     float floatData[] = {
         x,
@@ -209,6 +207,11 @@ int streamPosition()
     return 0;
 }
 
+void toggleLED(unsigned int reg)
+{
+    IO_LED1 = !IO_LED1;
+}
+
 int main()
 {
     boot_setup();
@@ -219,8 +222,8 @@ int main()
 
     IO_LED1 = LEDOFF;
     IO_LED2 = LEDOFF;
-    IO_LED3 = LEDON;
-    IO_LED4 = LEDON;
+    IO_LED3 = LEDOFF;
+    IO_LED4 = LEDOFF;
 
     IO_LED_FRONT = LEDON;
 
