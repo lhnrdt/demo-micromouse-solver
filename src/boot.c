@@ -16,6 +16,7 @@
 #include "motors.h"
 #include "movement.h"
 #include "state.h"
+#include "world.h"
 
 /**
  * Calls all the setup functions for the system.
@@ -35,6 +36,7 @@ void boot_setup(void)
     UART_setup1();
     switches_setup();
     state_init();
+    world_init();
     // bluetooth_setup();
     // simulation_requestReset(&UART_TX1);
 }
