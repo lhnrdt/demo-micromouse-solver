@@ -37,6 +37,9 @@
         "tuple": "c",
         "type_traits": "c",
         "utility": "c",
-        "movement.h": "c"
+        "movement.h": "c",
+        "iosfwd": "c",
+        "__split_buffer": "c",
+        "vector": "c"
     },
 }

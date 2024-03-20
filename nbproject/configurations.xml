@@ -30,6 +30,8 @@
         <itemPath>inc/globalTimer.h</itemPath>
         <itemPath>inc/moveCommands.h</itemPath>
         <itemPath>inc/state.h</itemPath>
+        <itemPath>inc/transformation.h</itemPath>
+        <itemPath>inc/world.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -68,6 +70,8 @@
         <itemPath>src/globalTimer.c</itemPath>
         <itemPath>src/moveCommands.c</itemPath>
         <itemPath>src/state.c</itemPath>
+        <itemPath>src/transformation.c</itemPath>
+        <itemPath>src/world.c</itemPath>
       </logicalFolder>
     </logicalFolder>
   </logicalFolder>
