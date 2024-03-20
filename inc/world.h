@@ -3,17 +3,17 @@
 #include "stdbool.h"
 
 typedef struct{
-    bool up;
-    bool left;
-    bool down;
-    bool right;
+    bool north;
+    bool east;
+    bool south;
+    bool west;
 } Cell;
 
 /**
  * @brief Initialize the world
  * 
  */
-world_init(void);
+void world_init(void);
 
 
 /**
