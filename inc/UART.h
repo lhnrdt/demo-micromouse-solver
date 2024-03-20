@@ -34,7 +34,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <xc.h> // include processor files - each processor file is guarded.
-
+#include "world.h"
 #include "config.h"
 
 typedef void (*RXCallback)(unsigned int registerContent);
@@ -132,5 +132,10 @@ void UART_TX1UInt(unsigned int value);
  * @brief Sends a debug status through UART1
  */
 void UART_TX1SendDebugStatus(int8_t status);
+
+/**
+ * @brief Sends a debug status through UART1
+ */
+void UART_TX1World(Cell *(*world)[MAZE_SIZE]);
 
 #endif /* UART_H */

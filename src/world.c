@@ -1,51 +1,246 @@
 #include "world.h"
-#include <stdint.h>
+#include "UART.h"
 #include "config.h"
 #include "state.h"
 #include "stdlib.h"
 
-// TOP = 0b1000
-// RIGHT = 0b0100
-// BOTTOM = 0b0010
-// LEFT = 0b0001
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
 
-static Cell* world[MAZE_SIZE][MAZE_SIZE];
+Cell *world_maze[MAZE_SIZE][MAZE_SIZE];
+
+/**
+ * @brief A node in the queue
+ */
+typedef struct CellQueueNode
+{
+    Cell *cell;
+    struct CellQueueNode *next;
+} CellQueueNode;
+
+/**
+ * @brief A queue of cells
+ */
+typedef struct
+{
+    CellQueueNode *front;
+    CellQueueNode *rear;
+    int size;
+} Queue;
+
+/**
+ * @brief Initialize the queue
+ *
+ * @param queue The queue to initialize
+ */
+void initQueue(Queue *queue)
+{
+    queue->front = NULL;
+    queue->rear = NULL;
+    queue->size = 0;
+}
+
+/**
+ * @brief Check if the queue is empty
+ *
+ * @param queue The queue to check
+ * @return true If the queue is empty
+ * @return false If the queue is not empty
+ */
+bool isEmpty(Queue *queue)
+{
+    return queue->size == 0;
+}
+
+/**
+ * @brief Add a cell to the queue
+ *
+ * @param queue The queue to add to
+ * @param cell The cell to add
+ */
+void enqueue(Queue *queue, Cell *cell)
+{
+    CellQueueNode *newNode = malloc(sizeof(CellQueueNode));
+
+    if (newNode == NULL)
+    {
+        // Error allocating memory
+        while (1) {}
+    }
+
+    newNode->cell = cell;
+    newNode->next = NULL;
+
+    // If the queue is empty
+    if (queue->rear == NULL)
+    {
+        queue->front = newNode;
+    }
+    else // If the queue is not empty
+    {
+        queue->rear->next = newNode;
+    }
+
+    // Update the rear of the queue
+    queue->rear = newNode;
+    queue->size++;
+}
+
+/**
+ * @brief Remove a cell from the queue
+ *
+ * @param queue The queue to remove from
+ * @return Cell The cell that was removed
+ */
+Cell *dequeue(Queue *queue)
+{
+
+    CellQueueNode *temp = queue->front;
+    Cell *cell = temp->cell;
+
+    queue->front = queue->front->next;
+
+    if (queue->front == NULL)
+    {
+        queue->rear = NULL;
+    }
+
+    free(temp);
+    queue->size--;
+
+    return cell;
+}
 
 void world_init(void)
 {
-    // Allocate memory for the world
-    for(int i = 0; i < MAZE_SIZE; i++)
+    for (int y = 0; y < MAZE_SIZE; y++)
     {
-        for(int j = 0; j < MAZE_SIZE; j++)
+        for (int x = 0; x < MAZE_SIZE; x++)
         {
-            world[i][j] = (Cell*)malloc(sizeof(Cell));
-            world[i][j]->north = false;
-            world[i][j]->west = false;
-            world[i][j]->east = false;
-            world[i][j]->south = false;
+            world_maze[y][x] = malloc(sizeof(Cell));
+            world_maze[y][x]->north = y == 0;
+            world_maze[y][x]->east = x == MAZE_SIZE - 1;
+            world_maze[y][x]->south = y == MAZE_SIZE - 1;
+            world_maze[y][x]->west = x == 0;
+            world_maze[y][x]->visited = false;
+            world_maze[y][x]->distance = UINT16_MAX;
+            world_maze[y][x]->posX = y;
+            world_maze[y][x]->posY = x;
         }
-    }
-
-    // Set the border cells to have all walls
-    for(int i = 0; i < MAZE_SIZE; i++)
-    {
-        world[0][i]->north = true;
-        world[MAZE_SIZE-1][i]->south = true;
-        world[i][0]->west = true;
-        world[i][MAZE_SIZE-1]->east = true;
     }
 }
 
-Cell* world_getCell(float x, float y)
+Cell *world_getCell(float xmm, float ymm)
 {
-    int i = (x + MAZE_CELL_SIZE * 0.5) / MAZE_CELL_SIZE;
-    int j = (y + MAZE_CELL_SIZE * 0.5) / MAZE_CELL_SIZE;
+    int x = (int)(xmm / MAZE_CELL_SIZE);
+    int y = (int)(ymm / MAZE_CELL_SIZE);
+    return world_maze[x][y];
+}
 
-    if (i < 0 || i >= MAZE_SIZE || j < 0 || j >= MAZE_SIZE)
+void world_setWalls(int x, int y, bool north, bool east, bool south, bool west)
+{
+    world_maze[x][y]->north = north;
+    if (x > 0)
     {
-        return NULL;
+        world_maze[x - 1][y]->south = north;
     }
-    return world[i][j];
-} 
 
+    world_maze[x][y]->east = east;
+    if (y < MAZE_SIZE - 1)
+    {
+        world_maze[x][y + 1]->west = east;
+    }
 
+    world_maze[x][y]->south = south;
+    if (x < MAZE_SIZE - 1)
+    {
+        world_maze[x + 1][y]->north = south;
+    }
+
+    world_maze[x][y]->west = west;
+    if (y > 0)
+    {
+        world_maze[x][y - 1]->east = west;
+    }
+}
+
+size_t world_getAdjacent(Cell *cell, Cell **adjacent)
+{
+    size_t count = 0;
+    int x = cell->posX;
+    int y = cell->posY;
+
+    if (x > 0 && !cell->north)
+    {
+        adjacent[count++] = world_maze[x - 1][y]; // North
+    }
+    if (y < MAZE_SIZE - 1 && !cell->east)
+    {
+        adjacent[count++] = world_maze[x][y + 1]; // East
+    }
+    if (x < MAZE_SIZE - 1 && !cell->south)
+    {
+        adjacent[count++] = world_maze[x + 1][y]; // South
+    }
+    if (y > 0 && !cell->west)
+    {
+        adjacent[count++] = world_maze[x][y - 1]; // West
+    }
+    return count;
+}
+
+void world_floodFill(int goalX, int goalY)
+{
+    Queue queue;                           // Create a queue
+    initQueue(&queue);                     // Initialize the queue
+    Cell *goal = world_maze[goalX][goalY]; // Get the goal cell
+    goal->distance = 0;                    // Set the distance to 0
+    goal->visited = true;                  // Mark the goal cell as visited
+
+    // set all other cells distances to UINT16_MAX
+    for (int i = 0; i < MAZE_SIZE; i++)
+    {
+        for (int j = 0; j < MAZE_SIZE; j++)
+        {
+            if (world_maze[i][j] != goal)
+            {
+                world_maze[i][j]->distance = UINT16_MAX;
+                world_maze[i][j]->visited = false;
+            }
+        }
+    }
+
+    enqueue(&queue, goal); // Add the goal cell to the queue
+
+    while (!isEmpty(&queue))
+    {
+        Cell *cell = dequeue(&queue);
+        int distance = cell->distance;
+
+        Cell *adjacent[4];
+        size_t count = world_getAdjacent(cell, adjacent);
+
+        for (int i = 0; i < count; i++)
+        {
+            Cell *neighbor = adjacent[i];
+            if (!neighbor->visited)
+            {
+                neighbor->distance = distance + 1;
+                neighbor->visited = true;
+                enqueue(&queue, neighbor);
+            }
+        }
+    }
+}
+
+void world_destroy(void)
+{
+    for (int i = 0; i < MAZE_SIZE; i++)
+    {
+        for (int j = 0; j < MAZE_SIZE; j++)
+        {
+            free(world_maze[i][j]);
+        }
+    }
+}

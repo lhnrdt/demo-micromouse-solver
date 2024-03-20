@@ -42,6 +42,13 @@
 /* UART defines */
 #define UART_BAUD_RATE 115200 // Baud rate for UART1 [bytes/s]
 
+/* Serialize Character defines */
+#define UART_MAZE_PIN_CHAR 'o'
+#define UART_MAZE_HWALL_CHARS "---"
+#define UART_MAZE_VWALL_CHAR '|'
+#define UART_MAZE_NO_HWALL_CHARS "   "
+#define UART_MAZE_NO_VWALL_CHAR ' '
+
 /* Remapable pins */
 #define RP_U1_RX 8   // UART1 RX pin
 #define RP_QEI1_A 23 // QEI1 A input pin
@@ -142,7 +149,7 @@
 #define MOTORS_PID_RIGHT_ID 1
 #define MOTORS_PID_KP 0.012      // 0.025          // PID controller Gain constant
 #define MOTORS_PID_KI 1.2        // 1.2           // PID controller Integral constant
-#define MOTORS_PID_KD 0.0023          // 0.0023        // PID controller Derivative constant
+#define MOTORS_PID_KD 0.0023     // 0.0023        // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8 // Smoothing factor for the derivative error
 #define MOTORS_PID_MAX_ACC 500  // Max acceleration of the motors [RPM/s]
 
