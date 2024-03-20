@@ -4,7 +4,7 @@
 #include "QEI.h"
 #include "IO.h"
 
-static State state;
+static Transformation robotState;
 
 float wrapAngle(float angle)
 {
@@ -21,9 +21,9 @@ float wrapAngle(float angle)
 
 void state_init()
 {
-    state.x = 0.0;
-    state.y = 0.0;
-    state.theta = 0.0;
+    robotState.x = 0.0;
+    robotState.y = 0.0;
+    robotState.theta = 0.0;
 }
 
 
@@ -35,48 +35,73 @@ int state_predict()
     long leftEncoder = QEI_getEncoderTicksLeft();
     long rightEncoder = QEI_getEncoderTicksRight();
 
-    long deltaL = lastLeftEncoder - leftEncoder;
-    long deltaR = lastRightEncoder - rightEncoder;
+    long deltaL = leftEncoder - lastLeftEncoder;
+    long deltaR = rightEncoder - lastRightEncoder;
 
     lastLeftEncoder = leftEncoder;
     lastRightEncoder = rightEncoder;
     
     float deltaS = (deltaL + deltaR) / 2 * DELTA_TICKS_TO_DELTA_DIST;
-    float deltaTheta = (float)-(deltaR - deltaL) / ROBOT_WHEEL_SPACING * DELTA_TICKS_TO_DELTA_RAD * ROBOT_WHEEL_DIAMETER / 2.0;
+    float deltaTheta = (float)(deltaR - deltaL) / ROBOT_WHEEL_SPACING * DELTA_TICKS_TO_DELTA_RAD * ROBOT_WHEEL_DIAMETER / 2.0;
 
     if (deltaL == deltaR)
     {
-        state.x += deltaS * cos(state.theta);
-        state.y += deltaS * sin(state.theta);
+        robotState.x += deltaS * cos(robotState.theta);
+        robotState.y += deltaS * sin(robotState.theta);
     }
     else
     {
         float R = deltaS / deltaTheta;
-        state.x += R * (sin(state.theta + deltaTheta) - sin(state.theta));
-        state.y -= R * (cos(state.theta + deltaTheta) - cos(state.theta));
-        state.theta += deltaTheta;
-        state.theta = wrapAngle(state.theta);
+        robotState.x += R * (sin(robotState.theta + deltaTheta) - sin(robotState.theta));
+        robotState.y -= R * (cos(robotState.theta + deltaTheta) - cos(robotState.theta));
+        robotState.theta += deltaTheta;
+        robotState.theta = wrapAngle(robotState.theta);
     }
 
-    IO_LED2 = !IO_LED2;
     return 0;
 }
+void state_get(float* x, float* y, float* theta){
+    *x = robotState.x;
+    *y = robotState.y;
+    *theta = robotState.theta;
+}
 
-void state_get(float *x, float *y, float *theta)
+
+Vector2 state_getPosition()
 {
-    *x = state.x;
-    *y = state.y;
-    *theta = state.theta;
+    return (Vector2){robotState.x, robotState.y};
+}
+
+float state_getAngle()
+{
+    return robotState.theta;
+}
+
+Vector2 state_getSensorCenterPosition()
+{
+    Vector2 sensorCenter = {ROBOT_SENSOR_AXIS_OFFSET, 0};
+    transformation_transform(&sensorCenter, &robotState);
+    return sensorCenter;
 }
 
 void state_set(float x, float y, float theta)
 {
-    state.x = x;
-    state.y = y;
-    state.theta = theta;
+    robotState.x = x;
+    robotState.y = y;
+    robotState.theta = theta;
 }
 
 int state_update()
 {
     return state_predict();
+}
+
+void state_updateAngle(float angle){
+    
+}
+void state_updateOffset(float offset){
+    
+}
+void state_updatePosition(){
+    
 }
