@@ -11,6 +11,7 @@
 #include "timers.h"
 #include "world.h"
 #include "state.h"
+#include "transformation.h"
 
 #define COSINE_ANGLE 0.7071067
 #define SINE_ANGLE 0.7071067
@@ -21,6 +22,12 @@ PIDController offsetController;
 PIDController rotationControllerLeft;
 PIDController rotationControllerRight;
 
+uint8_t leftSensor = 0;
+uint8_t diagonalLeftSensor = 0;
+uint8_t frontSensor = 0;
+uint8_t diagonalRightSensor = 0;
+uint8_t rightSensor = 0;
+
 /**
  * @brief Calculates the angle of the robot using the side and diagonal sensors
  * @param sideSensor The reading of the side sensor
@@ -29,7 +36,7 @@ PIDController rotationControllerRight;
  */
 int calculateAngleError(int16_t sideSensor, int16_t diagonalSensor, float *angleError)
 {
-    if (sideSensor == SENSORS_MAX_GOOD_READING_MM || diagonalSensor == SENSORS_MAX_GOOD_READING_MM)
+    if (!sideSensor || !diagonalSensor)
     {
         return 0;
     }
@@ -58,7 +65,7 @@ int calculateAngleError(int16_t sideSensor, int16_t diagonalSensor, float *angle
  */
 int calculateOffset(int16_t sideSensor, float angle, float *offsetError)
 {
-    if (sideSensor == SENSORS_MAX_GOOD_READING_MM)
+    if (!sideSensor)
     {
         return 0;
     }
@@ -91,9 +98,123 @@ float clampCorrection(float correctionRPM, float desiredRPM)
     return correctionRPM;
 }
 
-float processMeasurments()
-{
+void preProcessSensors(){
 
+    // Define the struct for the cell readings
+    typedef struct
+    {
+        bool front;
+        bool right;
+        bool back;
+        bool left;
+    } CellReading;
+
+    leftSensor = 0;
+    diagonalLeftSensor = 0;
+    frontSensor = 0;
+    diagonalRightSensor = 0;
+    rightSensor = 0;
+    
+    Vector2 sensorCenter = state_getSensorCenterPosition(); // Get the position of the sensor center
+    float angle = state_getAngle(); // Get the angle of the robot
+
+    CellReading currentCellReading; // The current cell reading
+    CellReading nextCellReading; // The next cell reading
+
+    float cellX = sensorCenter.x / MAZE_CELL_SIZE; // The x coordinate of the cell
+    float cellY = sensorCenter.y / MAZE_CELL_SIZE; // The y coordinate of the cell
+
+    float cellPercent; // The percentage of the cell, that the robot is in - used for diagonal sensors
+
+
+    if (angle < M_PI / 4 || angle > 7 * M_PI / 4)
+    {
+        // Currently facing south
+        Cell* currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell* nextCell = world_getCell(sensorCenter.x + MAZE_CELL_SIZE, sensorCenter.y);
+
+
+        // Front - Right - Back - Left
+        // South - West - North - East
+        currentCellReading = (CellReading) {currentCell->south, currentCell->west, currentCell->north, currentCell->east};
+        nextCellReading = (CellReading) {nextCell->south, nextCell->west, nextCell->north, nextCell->east};
+
+        cellPercent = cellX - (int)cellX + 0.5;
+    }
+    else if (angle < 3 * M_PI / 4)
+    {
+        // Currently facing east
+        Cell* currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell* nextCell = world_getCell(sensorCenter.x, sensorCenter.y + MAZE_CELL_SIZE);
+
+        // Front - Right - Back - Left
+        // East - South - West - North
+        currentCellReading = (CellReading) {currentCell->east, currentCell->south, currentCell->west, currentCell->north};
+        nextCellReading = (CellReading) {nextCell->east, nextCell->south, nextCell->west, nextCell->north};
+
+        cellPercent = cellY - (int)cellY + 0.5;
+    }
+    else if (angle < 5 * M_PI / 4)
+    {
+        // Currently facing north
+        Cell* currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell* nextCell = world_getCell(sensorCenter.x - MAZE_CELL_SIZE, sensorCenter.y);
+
+        // Front - Right - Back - Left
+        // North - East - South - West
+        currentCellReading = (CellReading) {currentCell->north, currentCell->east, currentCell->south, currentCell->west};
+        nextCellReading = (CellReading) {nextCell->north, nextCell->east, nextCell->south, nextCell->west};
+
+        cellPercent = 1 - (cellX - (int)cellX + 0.5);
+    }
+    else
+    {
+        // Currently facing west
+        Cell* currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell* nextCell = world_getCell(sensorCenter.x, sensorCenter.y - MAZE_CELL_SIZE);
+
+        // Front - Right - Back - Left
+        // West - North - East - South
+        currentCellReading = (CellReading) {currentCell->west, currentCell->north, currentCell->east, currentCell->south};
+        nextCellReading = (CellReading) {nextCell->west, nextCell->north, nextCell->east, nextCell->south};
+
+        cellPercent = 1 - (cellY - (int)cellY + 0.5);
+    }
+
+    if (currentCellReading.left) {
+        leftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
+    }
+    if (currentCellReading.right) {
+        rightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
+    }
+    if (cellPercent < 0.6) {
+        diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
+        if (currentCellReading.left) {
+            diagonalLeftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
+        }
+        if (currentCellReading.right){
+            diagonalRightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
+        }
+    }
+    else {
+        if (!currentCellReading.front && nextCellReading.left) {
+            diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
+        }
+        if (!currentCellReading.front && nextCellReading.right) {
+            diagonalRightSensor = SENSOR_DIAG_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_RIGHT;
+        }
+    }
+    if (currentCellReading.front) {
+        frontSensor = SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
+    }
+
+    IO_LED1 = currentCellReading.front ? LEDON : LEDOFF;
+    IO_LED2 = currentCellReading.right ? LEDON : LEDOFF;
+    IO_LED3 = currentCellReading.back ? LEDON : LEDOFF;
+    IO_LED4 = currentCellReading.left ? LEDON : LEDOFF;
+}
+
+float calulateCorrection(){
     float angleCorrection = 0.0;  // The angle correction RPM
     float offsetCorrection = 0.0; // The offset correction RPM
 
@@ -102,8 +223,8 @@ float processMeasurments()
 
     float angleError = 0.0; // The combined angle error
 
-    int succesAngleLeft = calculateAngleError(SENSOR_LEFT, SENSOR_DIAG_LEFT, &angleErrorLeft);     // Calculate the angle error for the left sensor
-    int succesAngleRight = calculateAngleError(SENSOR_RIGHT, SENSOR_DIAG_RIGHT, &angleErrorRight); // Calculate the angle error for the right sensor
+    int succesAngleLeft = calculateAngleError(leftSensor, diagonalLeftSensor, &angleErrorLeft);     // Calculate the angle error for the left sensor
+    int succesAngleRight = calculateAngleError(rightSensor, diagonalRightSensor, &angleErrorRight); // Calculate the angle error for the right sensor
 
     // If the angle error is calculated for both sensors, calculate the combined angle error
     if (succesAngleLeft && succesAngleRight)
@@ -126,11 +247,12 @@ float processMeasurments()
     // If there is a succesful angle error from either sensor, calculate the offset error using the angle error
     if (succesAngleLeft || succesAngleRight)
     {
+
         float offsetErrorLeft = 0.0;  // The offset error for the left sensor
         float offsetErrorRight = 0.0; // The offset error for the right sensor
 
-        int succesOffsetLeft = calculateOffset(SENSOR_LEFT, angleErrorLeft, &offsetErrorLeft);     // Calculate the offset error for the left sensor
-        int succesOffsetRight = calculateOffset(SENSOR_RIGHT, angleErrorRight, &offsetErrorRight); // Calculate the offset error for the right sensor
+        int succesOffsetLeft = calculateOffset(leftSensor, angleErrorLeft, &offsetErrorLeft);     // Calculate the offset error for the left sensor
+        int succesOffsetRight = calculateOffset(rightSensor, angleErrorRight, &offsetErrorRight); // Calculate the offset error for the right sensor
 
         // If the offset error is calculated for both sensors, calculate the combined offset error
         if (succesOffsetLeft && succesOffsetRight)
@@ -150,21 +272,24 @@ float processMeasurments()
 
         angleCorrection = PID_update(&angleController, 0, angleError);
         offsetCorrection = PID_update(&offsetController, 0, offsetError);
+
+        state_updateAngle(angleError);
+        state_updateOffset(offsetError);
     }
     else
     {
-        if (SENSOR_LEFT != SENSORS_MAX_GOOD_READING_MM && SENSOR_RIGHT != SENSORS_MAX_GOOD_READING_MM)
+        if (leftSensor && rightSensor)
         {
-            offsetError = SENSOR_LEFT - SENSOR_RIGHT;
+            offsetError = leftSensor - rightSensor;
         }
-        else if (SENSOR_LEFT != SENSORS_MAX_GOOD_READING_MM)
+        else if (leftSensor)
         {
-            float offset = SENSOR_LEFT + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
+            float offset = leftSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
             offsetError = offset - (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
         }
-        else if (SENSOR_RIGHT != SENSORS_MAX_GOOD_READING_MM)
+        else if (rightSensor)
         {
-            float offset = SENSOR_RIGHT + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
+            float offset = rightSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
             offsetError = -offset + (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
         }
         PID_reset(&angleController);
@@ -172,6 +297,20 @@ float processMeasurments()
     }
 
     return angleCorrection + offsetCorrection;
+}
+
+float processMeasurments()
+{
+    //preProcessSensors();
+
+    leftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
+    diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
+    frontSensor = SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
+    diagonalRightSensor = SENSOR_DIAG_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_RIGHT;
+    rightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
+
+    float correction = calulateCorrection();
+    return correction;
 }
 
 int checkMinDistance(long leftEncoderAtStart, long rightEncoderAtStart, int minDistance)
@@ -209,9 +348,6 @@ int movement_forwardUntilSpacing(float desiredRPM, int mode, int spacings)
         static long rightEncoderAtStart = 0;
         int isSpacing = (mode == 1) ? (SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM) : (SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM);
 
-        IO_LED1 = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? LEDON : LEDOFF;
-        IO_LED2 = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? LEDON : LEDOFF;
-
         if (goalReached)
         {
             goalReached = 0;
@@ -224,6 +360,7 @@ int movement_forwardUntilSpacing(float desiredRPM, int mode, int spacings)
             spacingsReached++;
             leftEncoderAtStart = ENCODER_LEFT;
             rightEncoderAtStart = ENCODER_RIGHT;
+            state_updatePosition();
         }
         else if (!isSpacing && spacingActive)
         {

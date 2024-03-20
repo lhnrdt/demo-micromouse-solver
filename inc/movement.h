@@ -8,12 +8,19 @@
 #ifndef MOVEMENT_H
 #define MOVEMENT_H
 #include "PID.h"
+#include "stdint.h"
 
 extern PIDController angleController;
 extern PIDController offsetController;
 
 extern PIDController rotationControllerLeft;
 extern PIDController rotationControllerRight;
+
+extern uint8_t leftSensor;
+extern uint8_t diagonalLeftSensor;
+extern uint8_t frontSensor;
+extern uint8_t diagonalRightSensor;
+extern uint8_t rightSensor;
 
 /**
  * Initializes the movement module
