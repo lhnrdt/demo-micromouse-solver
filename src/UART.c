@@ -247,7 +247,6 @@ void UART_sendVisualizerPacket(uint8_t *bytes, size_t len)
     {
         while (U1STAbits.UTXBF) {} /* wait if the buffer is full */
         U1TXREG = *bytes++;        /* transfer data word to TX reg */
-        IO_LED2 = !IO_LED2;
     }
 }
 
