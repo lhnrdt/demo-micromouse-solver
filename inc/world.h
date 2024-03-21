@@ -1,6 +1,7 @@
 #ifndef WORLD_H
 #define WORLD_H
 #include "config.h"
+#include "state.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -11,6 +12,7 @@ typedef struct Cell
     bool east;
     bool south;
     bool west;
+    bool explored;
     bool visited;
     unsigned int distance;
     int posX;
@@ -54,5 +56,7 @@ void world_floodFill(int goalX, int goalY);
  *
  */
 void world_destroy(void);
+
+Direction world_getNextDirection(Cell *cell);
 
 #endif // WORLD_H

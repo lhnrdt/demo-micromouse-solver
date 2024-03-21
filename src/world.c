@@ -123,6 +123,7 @@ void world_init(void)
             world_maze[y][x]->east = x == MAZE_SIZE - 1;
             world_maze[y][x]->south = y == MAZE_SIZE - 1;
             world_maze[y][x]->west = x == 0;
+            world_maze[y][x]->explored = false;
             world_maze[y][x]->visited = false;
             world_maze[y][x]->distance = UINT16_MAX;
             world_maze[y][x]->posX = y;
@@ -140,28 +141,50 @@ Cell *world_getCell(float xmm, float ymm)
 
 void world_setWalls(int x, int y, bool north, bool east, bool south, bool west)
 {
-    world_maze[x][y]->north = north;
+    world_maze[x][y]->north = (world_maze[x][y]->north || north);
     if (x > 0)
     {
-        world_maze[x - 1][y]->south = north;
+        world_maze[x - 1][y]->south = world_maze[x][y]->north;
     }
 
-    world_maze[x][y]->east = east;
+    world_maze[x][y]->east = (world_maze[x][y]->east || east);
     if (y < MAZE_SIZE - 1)
     {
-        world_maze[x][y + 1]->west = east;
+        world_maze[x][y + 1]->west = world_maze[x][y]->east;
     }
 
-    world_maze[x][y]->south = south;
+    world_maze[x][y]->south = (world_maze[x][y]->south || south);
     if (x < MAZE_SIZE - 1)
     {
-        world_maze[x + 1][y]->north = south;
+        world_maze[x + 1][y]->north = world_maze[x][y]->south;
     }
 
-    world_maze[x][y]->west = west;
+    world_maze[x][y]->west = (world_maze[x][y]->west || west);
     if (y > 0)
     {
-        world_maze[x][y - 1]->east = west;
+        world_maze[x][y - 1]->east = world_maze[x][y]->west;
+    }
+}
+
+void world_updateWalls(Cell *cell, Direction direction, bool left, bool front, bool right)
+{
+    int x = cell->posX;
+    int y = cell->posY;
+
+    switch (direction)
+    {
+    case NORTH:
+        world_setWalls(x, y, front, right, false, left);
+        break;
+    case EAST:
+        world_setWalls(x, y, left, front, right, false);
+        break;
+    case SOUTH:
+        world_setWalls(x, y, false, left, front, right);
+        break;
+    case WEST:
+        world_setWalls(x, y, right, false, left, front);
+        break;
     }
 }
 
@@ -188,6 +211,40 @@ size_t world_getAdjacent(Cell *cell, Cell **adjacent)
         adjacent[count++] = world_maze[x][y - 1]; // West
     }
     return count;
+}
+
+Direction world_getNextDirection(Cell *cell){
+    Cell* adjacent[4];
+    size_t count = world_getAdjacent(cell, adjacent);
+
+    uint16_t minDistance = UINT16_MAX;
+    Cell* minCell = NULL;
+
+    for (int i = 0; i < count; i++)
+        {
+            Cell *neighbor = adjacent[i];
+            if (neighbor->distance < minDistance)
+            {
+                minDistance = neighbor->distance;
+                minCell = neighbor;
+            }
+        }
+    if (minCell->posX == cell->posX - 1)
+    {
+        return NORTH;
+    }
+    else if (minCell->posY == cell->posY + 1)
+    {
+        return EAST;
+    }
+    else if (minCell->posX == cell->posX + 1)
+    {
+        return SOUTH;
+    }
+    else if (minCell->posY == cell->posY - 1)
+    {
+        return WEST;
+    }
 }
 
 void world_floodFill(int goalX, int goalY)

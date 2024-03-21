@@ -18,7 +18,7 @@
 /* Interrupt Priorities*/
 #define TIMER1_PRIORITY 4
 #define TIMER2_PRIORITY 5
-#define TIMER3_PRIORITY 3
+#define TIMER3_PRIORITY 6
 
 #define TIMER_GLOBAL_PRIORITY 7
 
@@ -179,6 +179,8 @@
 #define MAZE_SIZE 6              // Number of rows and columns in the maze
 #define MAZE_CELL_SIZE 180.0     // Size of the cells [mm]
 #define MAZE_WALL_THICKNESS 12.0 // Thickness of the walls [mm]
+#define MAZE_GOAL_X 2            // X coordinate of the goal cell
+#define MAZE_GOAL_Y 2            // Y coordinate of the goal cell
 
 /* Constants*/
 #define ENCODER_RESOLUTION (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE)
