@@ -1,10 +1,22 @@
 #include "state.h"
-#include "config.h"
-#include <math.h>   
-#include "QEI.h"
 #include "IO.h"
+#include "QEI.h"
+#include "config.h"
+#include <math.h>
+#include "sensors.h"
+
+#define ANGLE_TOLERANCE 3.0 * M_PI / 180.0
+#define POS_TOLERANCE 20
 
 static Transformation robotState;
+static Direction movingDirection = NORTH;
+
+static float estimatedAngle = 0.0;
+
+float getEstimatedAngle()
+{
+    return estimatedAngle;
+}
 
 float wrapAngle(float angle)
 {
@@ -19,13 +31,31 @@ float wrapAngle(float angle)
     return angle;
 }
 
+Direction getMovingDirection()
+{
+    if (robotState.theta < M_PI / 4 || robotState.theta > 7 * M_PI / 4)
+    {
+        return SOUTH;
+    }
+    else if (robotState.theta < 3 * M_PI / 4)
+    {
+        return EAST;
+    }
+    else if (robotState.theta < 5 * M_PI / 4)
+    {
+        return NORTH;
+    }
+    else 
+        return WEST;
+}
+
 void state_init()
 {
     robotState.x = 0.0;
     robotState.y = 0.0;
     robotState.theta = 0.0;
+    movingDirection = getMovingDirection();
 }
-
 
 int state_predict()
 {
@@ -40,9 +70,9 @@ int state_predict()
 
     lastLeftEncoder = leftEncoder;
     lastRightEncoder = rightEncoder;
-    
+
     float deltaS = (deltaL + deltaR) / 2 * DELTA_TICKS_TO_DELTA_DIST;
-    float deltaTheta = (float)(deltaR - deltaL) / ROBOT_WHEEL_SPACING * DELTA_TICKS_TO_DELTA_RAD * ROBOT_WHEEL_DIAMETER / 2.0;
+    float deltaTheta = (float)(deltaR - deltaL) / ROTATION_TO_WHEEL_FACTOR * DELTA_TICKS_TO_DELTA_RAD / 2.0;
 
     if (deltaL == deltaR)
     {
@@ -58,14 +88,21 @@ int state_predict()
         robotState.theta = wrapAngle(robotState.theta);
     }
 
+    movingDirection = getMovingDirection();
+
     return 0;
 }
-void state_get(float* x, float* y, float* theta){
+void state_get(float *x, float *y, float *theta)
+{
     *x = robotState.x;
     *y = robotState.y;
     *theta = robotState.theta;
 }
 
+Direction state_getDirection()
+{
+    return movingDirection;
+}
 
 Vector2 state_getPosition()
 {
@@ -96,12 +133,67 @@ int state_update()
     return state_predict();
 }
 
-void state_updateAngle(float angle){
-    
+void state_updateAngle(float angle)
+{
+    estimatedAngle = angle + movingDirection * M_PI / 2;
+
+    // Check if we are relativly close to a straight angle
+
+    float currentAngle = robotState.theta - movingDirection * M_PI / 2;
+
+    if (SENSOR_FRONT > 100)
+    {
+        robotState.theta = estimatedAngle;
+    }
 }
-void state_updateOffset(float offset){
-    
+
+void state_updateOffset(float offset)
+{
+
+    // switch (movingDirection)
+    // {
+    // case NORTH:
+    // {
+    //     float robotPos = robotState.y / MAZE_CELL_SIZE;
+    //     float delta = offset - robotPos;
+    //     if (delta < POS_TOLERANCE)
+    //     {
+    //         robotState.y -= delta;
+    //     }
+    //     break;
+    // }
+    // case EAST:
+    // {
+    //     float robotPos = robotState.x / MAZE_CELL_SIZE;
+    //     float delta = offset - robotPos;
+    //     if (delta < POS_TOLERANCE)
+    //     {
+    //         robotState.x += delta;
+    //     }
+    //     break;
+    // }
+    // case SOUTH:
+    // {
+    //     float robotPos = robotState.y / MAZE_CELL_SIZE;
+    //     float delta = offset - robotPos;
+    //     if (delta < POS_TOLERANCE)
+    //     {
+    //         robotState.y += delta;
+    //     }
+    //     break;
+    // }
+    // case WEST:
+    // {
+    //     float robotPos = robotState.x / MAZE_CELL_SIZE;
+    //     float delta = offset - robotPos;
+    //     if (delta < POS_TOLERANCE)
+    //     {
+    //         robotState.x -= delta;
+    //     }
+    //     break;
+    // }
+    // }
 }
-void state_updatePosition(){
-    
+void state_updatePosition()
+{
 }

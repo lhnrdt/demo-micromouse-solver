@@ -3,6 +3,18 @@
 
 #include "transformation.h"
 
+typedef enum
+{
+    SOUTH,
+    EAST,
+    NORTH,
+    WEST
+} Direction;
+
+Direction state_getDirection();
+
+float getEstimatedAngle();
+
 void state_init();
 
 Vector2 state_getPosition();
