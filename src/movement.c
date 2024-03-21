@@ -12,6 +12,7 @@
 #include "world.h"
 #include "state.h"
 #include "transformation.h"
+#include <stdlib.h>
 
 #define COSINE_ANGLE 0.7071067
 #define SINE_ANGLE 0.7071067
@@ -22,11 +23,15 @@ PIDController offsetController;
 PIDController rotationControllerLeft;
 PIDController rotationControllerRight;
 
+PIDController distanceController;
+
 uint8_t leftSensor = 0;
 uint8_t diagonalLeftSensor = 0;
 uint8_t frontSensor = 0;
 uint8_t diagonalRightSensor = 0;
 uint8_t rightSensor = 0;
+
+float targetRPM = 100;
 
 /**
  * @brief Calculates the angle of the robot using the side and diagonal sensors
@@ -86,13 +91,13 @@ int calculateOffset(int16_t sideSensor, float angle, float *offsetError)
  * @param desiredRPM The desired RPM
  * @return The clamped correction RPM
  */
-float clampCorrection(float correctionRPM, float desiredRPM)
+float clampCorrection(float correctionRPM)
 {
     // Check if the correction RPM is greater than the maximum RPM
-    if (fabs(correctionRPM) + fabs(desiredRPM) > MOTORS_MAX_RPM)
+    if (fabs(correctionRPM) + fabs(targetRPM) > MOTORS_MAX_RPM)
     {
         // Limit the correction RPM to the maximum RPM minus the desired RPM and multiply by -1 if the desired RPM is negative else by 1
-        float clampedCorrectionRPM = (MOTORS_MAX_RPM - fabs(desiredRPM)) * (correctionRPM < 0 ? -1 : 1);
+        float clampedCorrectionRPM = (MOTORS_MAX_RPM - fabs(targetRPM)) * (correctionRPM < 0 ? -1 : 1);
         return clampedCorrectionRPM;
     }
     return correctionRPM;
@@ -230,6 +235,10 @@ float calulateCorrection(){
     if (succesAngleLeft && succesAngleRight)
     {
         angleError = (angleErrorLeft - angleErrorRight) / 2;
+        if (fabs(angleErrorLeft + angleErrorRight) < 0.2)
+        {
+            state_updateAngle(angleError);
+        }
     }
     // If the angle error is calculated for the left sensor, use the left angle error
     else if (succesAngleLeft)
@@ -272,9 +281,6 @@ float calulateCorrection(){
 
         angleCorrection = PID_update(&angleController, 0, angleError);
         offsetCorrection = PID_update(&offsetController, 0, offsetError);
-
-        state_updateAngle(angleError);
-        state_updateOffset(offsetError);
     }
     else
     {
@@ -294,6 +300,8 @@ float calulateCorrection(){
         }
         PID_reset(&angleController);
         offsetCorrection = PID_update(&offsetController, 0, offsetError);
+
+        state_updateOffset(offsetError);
     }
 
     return angleCorrection + offsetCorrection;
@@ -313,6 +321,41 @@ float processMeasurments()
     return correction;
 }
 
+void movement_forwardControl(float desiredRPM)
+{
+    
+    if (fabs(desiredRPM) > MOTORS_MAX_RPM * MOVEMENT_FORWARD_MAX_RPM_FACTOR)
+    {
+        // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
+        desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
+    }
+
+    float correctionRPM = processMeasurments();
+
+    // Clamp the correction RPM, so that the maximum RPM is not exceeded
+    float clampedCorrectionRPM = clampCorrection(correctionRPM);
+
+    float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
+    float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
+
+    // if (SENSOR_FRONT < 80)
+    // {
+
+    //     float factor = (float)(SENSOR_FRONT - 10) / 70.0;
+    //     if (factor < 0)
+    //     {
+    //         factor = 0;
+    //     }
+    //     desiredRPMLeft *= factor;
+    //     desiredRPMRight *= factor;
+    // }
+
+
+    // Drive the motors
+    motors_driveLeft(desiredRPMLeft);
+    motors_driveRight(desiredRPMRight);
+}
+
 int checkMinDistance(long leftEncoderAtStart, long rightEncoderAtStart, int minDistance)
 {
     int distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
@@ -326,13 +369,57 @@ void movement_init()
 
     PID_init(&rotationControllerLeft, MOVEMENT_PID_ROTATION_LEFT_ID, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_ACC, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT);
     PID_init(&rotationControllerRight, MOVEMENT_PID_ROTATION_RIGHT_ID, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_ACC, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT);
+
+    PID_init(&distanceController, MOVEMENT_PID_DISTANCE_ID, MOVEMENT_PID_DISTANCE_KP, MOVEMENT_PID_DISTANCE_KI, MOVEMENT_PID_DISTANCE_KD, MOVEMENT_PID_DISTANCE_SMOOTHING, MOVEMENT_PID_DISTANCE_MAX_ACC, targetRPM, -targetRPM);
 }
 
-int movement_forwardUntilSpacing(float desiredRPM, int mode, int spacings)
+void movement_setRPM(float desiredRPM)
 {
-    if (mode == 0)
+    if (fabs(desiredRPM) > MOTORS_MAX_RPM * MOVEMENT_FORWARD_MAX_RPM_FACTOR)
     {
-        if (SENSOR_FRONT < 40)
+        // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
+        desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
+    }
+    targetRPM = desiredRPM;
+    distanceController.maxOutput = targetRPM;
+    distanceController.minOutput = -targetRPM;
+}
+
+int movement_forwardUntilDistance(int distance){
+    static long leftEncoderAtStart = 0;
+    static long rightEncoderAtStart = 0;
+    static int goalReached = 1;
+
+    if (goalReached)
+    {
+        leftEncoderAtStart = ENCODER_LEFT;
+        rightEncoderAtStart = ENCODER_RIGHT;
+        goalReached = 0;
+        distanceController.setPoint = 0;
+    }
+
+    if (SENSOR_FRONT < 20)
+    {
+        motors_stop();
+        return 1;
+    }
+
+    if (checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, distance))
+    {
+        motors_stop();
+        goalReached = 1;
+        return 1;
+    }
+    
+    movement_forwardControl(targetRPM);
+    return 0;
+}
+
+int movement_forwardUntilSpacing(int spacings)
+{
+    if (spacings == 0)
+    {
+        if (SENSOR_FRONT < 20)
         {
             motors_stop();
             return 1;
@@ -346,7 +433,7 @@ int movement_forwardUntilSpacing(float desiredRPM, int mode, int spacings)
 
         static long leftEncoderAtStart = 0;
         static long rightEncoderAtStart = 0;
-        int isSpacing = (mode == 1) ? (SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM) : (SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM);
+        int isSpacing = (spacings <= 0) ? (SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM) : (SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM);
 
         if (goalReached)
         {
@@ -371,40 +458,24 @@ int movement_forwardUntilSpacing(float desiredRPM, int mode, int spacings)
             spacingActive = 0;
         }
 
-        if (spacingsReached == spacings && checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 90))
+        if (SENSOR_FRONT < 20)
+        {
+            motors_stop();
+            return 1;
+        }
+
+        if (spacingsReached == abs(spacings) && checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 90))
         {
             goalReached = 1;
             motors_stop();
             return 1;
         }
     }
-    movement_forward(desiredRPM);
+    movement_forwardControl(targetRPM);
     return 0;
 }
 
-void movement_forward(float desiredRPM)
-{
-
-    if (fabs(desiredRPM) > MOTORS_MAX_RPM * MOVEMENT_FORWARD_MAX_RPM_FACTOR)
-    {
-        // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
-        desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
-    }
-
-    float correctionRPM = processMeasurments();
-
-    // Clamp the correction RPM, so that the maximum RPM is not exceeded
-    float clampedCorrectionRPM = clampCorrection(correctionRPM, desiredRPM);
-
-    float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
-    float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
-
-    // Drive the motors
-    motors_driveLeft(desiredRPMLeft);
-    motors_driveRight(desiredRPMRight);
-}
-
-int movement_TurnClockwise(float angle)
+int movement_TurnClockwise(int angle)
 {
     static int goalReached = 1;     // 1 if the goal is reached, 0 otherwise
     static long goalAngleLeft = 0;  // The goal angle for the left motor
@@ -414,15 +485,12 @@ int movement_TurnClockwise(float angle)
     if (goalReached)
     {
         goalReached = 0;                                                           // Set the goalReached flag to 0
-        goalAngleLeft = ENCODER_LEFT + (long)(angle * ROTATION_TO_WHEEL_FACTOR);   // Calculate the goal angle for the left motor
-        goalAngleRight = ENCODER_RIGHT - (long)(angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the right motor
+        goalAngleLeft = ENCODER_LEFT + (long)((float)angle * ROTATION_TO_WHEEL_FACTOR);   // Calculate the goal angle for the left motor
+        goalAngleRight = ENCODER_RIGHT - (long)((float)angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the right motor
 
         // Reset the PID controllers
         PID_reset(&rotationControllerLeft);  // Reset the integrator for the left motor
         PID_reset(&rotationControllerRight); // Reset the integrator for the right motor
-
-        motors_resetIntegralLeft();  // Reset the integrator for the left motor
-        motors_resetIntegralRight(); // Reset the integrator for the right motor
     }
 
     float currentErrorLeft = (ENCODER_LEFT - goalAngleLeft);    // Calculate the current error for the left motor
@@ -433,22 +501,20 @@ int movement_TurnClockwise(float angle)
     {
         goalReached = 1;
         motors_stop();
+        return 1;
     }
-    else
-    {
-        // Update the PID controllers
-        float desiredRPMLeft = PID_update(&rotationControllerLeft, 0.0, currentErrorLeft);
-        float desiredRPMRight = PID_update(&rotationControllerRight, 0.0, currentErrorRight);
+    // Update the PID controllers
+    float desiredRPMLeft = PID_update(&rotationControllerLeft, 0.0, currentErrorLeft);
+    float desiredRPMRight = PID_update(&rotationControllerRight, 0.0, currentErrorRight);
 
-        // Drive the motors
-        motors_driveLeft(desiredRPMLeft);
-        motors_driveRight(desiredRPMRight);
-    }
+    // Drive the motors
+    motors_driveLeft(desiredRPMLeft);
+    motors_driveRight(desiredRPMRight);
 
-    return goalReached;
+    return 0;
 }
 
-int movement_waitInMS(float timeInMs)
+int movement_waitInMS(int timeInMs)
 {
     static unsigned long startTime = 0; // The start time of the wait
     static int goalReached = 1;         // 1 if the goal is reached, 0 otherwise

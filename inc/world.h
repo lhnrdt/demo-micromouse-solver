@@ -58,5 +58,6 @@ void world_floodFill(int goalX, int goalY);
 void world_destroy(void);
 
 Direction world_getNextDirection(Cell *cell);
+void world_updateWalls(Cell *cell, Direction direction, bool left, bool front, bool right);
 
 #endif // WORLD_H

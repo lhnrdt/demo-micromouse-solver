@@ -2,15 +2,20 @@
 #define MOVECOMMANDS_H
 #include <stddef.h>
 
-#define MOVE_FORWARD 0
-#define TURN 1
-#define WAIT 2
+#define MOVE_FORWARD_DISTANCE(X) &movement_forwardUntilDistance, X
+#define MOVE_FORWARD_WALL &movement_forwardUntilSpacing, 0
+#define MOVE_FORWARD_SPACINGS_LEFT(X) &movement_forwardUntilSpacing, -X
+#define MOVE_FORWARD_SPACINGS_RIGHT(X) &movement_forwardUntilSpacing, X
+#define TURN_LEFT &movement_TurnClockwise, -90
+#define TURN_RIGHT &movement_TurnClockwise, 90
+#define TURN_AROUND &movement_TurnClockwise, 180
+#define WAIT_MS(X) &movement_waitInMS, X
+
+typedef int (*MovementCallback)(int);
 
 typedef struct {
-    int commandType;
-    float argument_1;
-    int argument_2;
-    int argument_3;
+    MovementCallback movement;
+    int argument;
 } Command;
 
 typedef struct {
@@ -22,7 +27,7 @@ typedef struct {
 
 void moveCommands_init(CommandList* list);
 
-void moveCommands_append(CommandList* list, int commandType, float argument_1, int argument_2, int argument_3);
+void moveCommands_append(CommandList* list, MovementCallback movement, int argument);
 
 void moveCommands_free(CommandList* list);
 

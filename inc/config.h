@@ -133,8 +133,15 @@
 #define MOVEMENT_PID_ROTATION_KI 0.0
 #define MOVEMENT_PID_ROTATION_KD 0.0
 #define MOVEMENT_PID_ROTATION_SMOOTHING 0.0
-#define MOVEMENT_PID_ROTATION_MAX_ACC 6000
+#define MOVEMENT_PID_ROTATION_MAX_ACC -1
 #define MOVEMENT_PID_ROTATION_MAX_OUTPUT (MOTORS_MAX_RPM * 0.3)
+
+#define MOVEMENT_PID_DISTANCE_ID 6
+#define MOVEMENT_PID_DISTANCE_KP 2
+#define MOVEMENT_PID_DISTANCE_KI 0
+#define MOVEMENT_PID_DISTANCE_KD 0
+#define MOVEMENT_PID_DISTANCE_SMOOTHING 0.0
+#define MOVEMENT_PID_DISTANCE_MAX_ACC -1
 
 /* Motors config */
 #define MOTORS_GEAR_RATIO 33                         // Gear ratio of the motors  [gear ratio:1]
@@ -151,7 +158,7 @@
 #define MOTORS_PID_KI 1.2        // 1.2           // PID controller Integral constant
 #define MOTORS_PID_KD 0.0023     // 0.0023        // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8 // Smoothing factor for the derivative error
-#define MOTORS_PID_MAX_ACC 500  // Max acceleration of the motors [RPM/s]
+#define MOTORS_PID_MAX_ACC 200  // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0    // Distance from the side sensors to the center of the robot [mm]

@@ -28,30 +28,42 @@ extern uint8_t rightSensor;
 void movement_init();
 
 /**
- * Moves the robot forward with a given rpm 
+ * Sets the desired speed in rpm
  * @param desiredRPM the desired speed in rpm
  */
-void movement_forward(float desiredRPM);
+void movement_setRPM(float desiredRPM);
+
+/**
+ * Moves the robot forward with a given rpm 
+ */
+void movement_forwardControl(float desiredRPM);
 
 /**
  * Turns the robot clockwise by a given angle
  * @param angle in degrees
  */
-int movement_TurnClockwise(float angle);
+int movement_TurnClockwise(int angle);
 
 
 /**
  * Moves the robot forward until it detects the i-th spacing on the left or right side
- * @param desiredRPM the desired speed in rpm
- * @param mode 0: Front Sensot, 1: Left Sensor, 2: Right Sensor
- * @param spacings the i-th spacing
+ * @param spacings the i-th spacing - positive for right, negative for left, 0 for front
 */
-int movement_forwardUntilSpacing(float desiredRPM, int mode, int spacings);
+int movement_forwardUntilSpacing(int spacings);
+
+/**
+ * Moves the robot forward for a given distance#
+ * @param distance the distance in mm
+*/
+int movement_forwardUntilDistance(int distance);
 
 /**
  * Waits for a given amount of time
  * @param time in milliseconds
  */
-int movement_waitInMS(float timeInMs);
+int movement_waitInMS(int timeInMs);
+
+
+
 
 #endif /* MOVEMENT_H */

@@ -126,8 +126,23 @@ void __attribute__((interrupt, no_auto_psv)) _U1TXInterrupt(void)
     IFS0bits.U1TXIF = 0;
 }
 
+void UART_TX1ClearScreen(){
+    UART_TX1(ASCI_FRAME_START);
+    UART_TX1Int(1);
+    UART_TX1(0x7F);
+    UART_TX1(ASCI_FRAME_END);
+}
+
 void UART_TX1String(char *buffer)
 {
+    UART_TX1(ASCI_FRAME_START); // Start of frame
+
+    // Calculate the size of the buffer
+    unsigned int size = 0;
+    while (*(buffer + size) != '\0') size++;
+
+    UART_TX1UInt(size);
+
     char *temp_ptr = (char *)buffer;
 
     /* transmit till NULL character is encountered */
@@ -148,6 +163,7 @@ void UART_TX1String(char *buffer)
             U1TXREG = *temp_ptr++;     /* transfer data byte to TX reg */
         }
     }
+    UART_TX1(ASCI_FRAME_END);
 }
 
 void UART1_TXsensorReading(int8_t sensorId, size_t sensorType, int value)
@@ -296,7 +312,7 @@ void UART_TX1UInt(unsigned int value)
     }
 }
 
-void UART_TX1World(Cell *(*world)[MAZE_SIZE])
+void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction)
 {
     char lineBuffer[MAZE_SIZE * 4 + 3]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the newline, plus 1 for the null terminator
 
@@ -318,11 +334,31 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE])
         for (int x = 0; x < MAZE_SIZE; x++)
         {
             lineBuffer[x * 4] = world[y][x]->west ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;
+            if (y == cellX && x == cellY)
+            {
+                switch (direction)
+                {
+                case NORTH:
+                    sprintf(lineBuffer + x * 4 + 1, " ^ ");
+                    break;
+                case EAST:
+                    sprintf(lineBuffer + x * 4 + 1, " > ");
+                    break;
+                case SOUTH:
+                    sprintf(lineBuffer + x * 4 + 1, " v ");
+                    break;
+                case WEST:
+                    sprintf(lineBuffer + x * 4 + 1, " < ");
+                    break;
+                }
+                continue;   
+            }
             if (world[y][x]->distance <= 999) {
                 sprintf(lineBuffer + x * 4 + 1, "%3u", world[y][x]->distance); // Use exactly 3 spaces for the number
             } else {
                 sprintf(lineBuffer + x * 4 + 1, "inf");
             }
+
         }
 
         lineBuffer[MAZE_SIZE * 4] = world[y][MAZE_SIZE - 1]->east ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;

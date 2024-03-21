@@ -7,6 +7,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 Cell *world_maze[MAZE_SIZE][MAZE_SIZE];
 
@@ -60,7 +61,7 @@ bool isEmpty(Queue *queue)
  * @param cell The cell to add
  */
 void enqueue(Queue *queue, Cell *cell)
-{
+{   
     CellQueueNode *newNode = malloc(sizeof(CellQueueNode));
 
     if (newNode == NULL)
@@ -134,8 +135,8 @@ void world_init(void)
 
 Cell *world_getCell(float xmm, float ymm)
 {
-    int x = (int)(xmm / MAZE_CELL_SIZE);
-    int y = (int)(ymm / MAZE_CELL_SIZE);
+    int x = (int)((xmm + 0.5 * MAZE_CELL_SIZE) / MAZE_CELL_SIZE);
+    int y = (int)((ymm + 0.5 * MAZE_CELL_SIZE) / MAZE_CELL_SIZE);
     return world_maze[x][y];
 }
 
@@ -241,7 +242,7 @@ Direction world_getNextDirection(Cell *cell){
     {
         return SOUTH;
     }
-    else if (minCell->posY == cell->posY - 1)
+    else
     {
         return WEST;
     }
@@ -267,9 +268,9 @@ void world_floodFill(int goalX, int goalY)
             }
         }
     }
-
     enqueue(&queue, goal); // Add the goal cell to the queue
 
+    // char buffer[100];
     while (!isEmpty(&queue))
     {
         Cell *cell = dequeue(&queue);
@@ -279,16 +280,44 @@ void world_floodFill(int goalX, int goalY)
         size_t count = world_getAdjacent(cell, adjacent);
 
         for (int i = 0; i < count; i++)
-        {
+        {   
+            // print i / count
+            // sprintf(buffer, "i: %d, count: %d\n", i, count);
+            // UART_TX1String(buffer);
+
+            // UART_TX1String("Getting i-th Neighbour\n");
             Cell *neighbor = adjacent[i];
+            // UART_TX1String("Got i-th Neighbour\n");
+            if (neighbor == NULL)
+            {
+                UART_TX1String("Neighbor is NULL\n");
+            }
+            else
+            {
+                UART_TX1String("Neighbor is not NULL\n");
+            }
+
+            neighbor->visited;
+            // UART_TX1String("Checking if visited\n");
+
+
             if (!neighbor->visited)
             {
+                // UART_TX1String("Not Visited\n");
                 neighbor->distance = distance + 1;
                 neighbor->visited = true;
                 enqueue(&queue, neighbor);
             }
+            else
+            {
+                // UART_TX1String("Visitied\n");
+            }
+
+            // UART_TX1String("End i-th Loop\n");
         }
     }
+
+    // sprintf(buffer, "Flood Fill Done\n");
 }
 
 void world_destroy(void)

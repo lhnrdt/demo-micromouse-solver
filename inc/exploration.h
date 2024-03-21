@@ -12,6 +12,6 @@
 #ifndef EXPLORATION_H
 #define EXPLORATION_H
 
-int exploration_exploreMaze();
+void exploration_exploreMaze();
 
 #endif /* EXPLORATION_H */

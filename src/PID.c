@@ -66,6 +66,9 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
             pid->setPoint = setPoint;
         }
     }
+    else {
+        pid->setPoint = setPoint;
+    }
 
     float error = pid->setPoint - currentValue; // Calculate the error
 
