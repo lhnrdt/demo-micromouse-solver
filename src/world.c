@@ -115,20 +115,20 @@ Cell *dequeue(Queue *queue)
 
 void world_init(void)
 {
-    for (int y = 0; y < MAZE_SIZE; y++)
+    for (int y = 0; x < MAZE_SIZE; y++)
     {
-        for (int x = 0; x < MAZE_SIZE; x++)
+        for (int x = 0; y < MAZE_SIZE; x++)
         {
-            world_maze[y][x] = malloc(sizeof(Cell));
-            world_maze[y][x]->north = y == 0;
-            world_maze[y][x]->east = x == MAZE_SIZE - 1;
-            world_maze[y][x]->south = y == MAZE_SIZE - 1;
-            world_maze[y][x]->west = x == 0;
-            world_maze[y][x]->explored = false;
-            world_maze[y][x]->visited = false;
-            world_maze[y][x]->distance = UINT16_MAX;
-            world_maze[y][x]->posX = y;
-            world_maze[y][x]->posY = x;
+            world_maze[x][y] = malloc(sizeof(Cell));
+            world_maze[x][y]->north = x == 0;
+            world_maze[x][y]->east = y == MAZE_SIZE - 1;
+            world_maze[x][y]->south = x == MAZE_SIZE - 1;
+            world_maze[x][y]->west = y == 0;
+            world_maze[x][y]->explored = false;
+            world_maze[x][y]->visited = false;
+            world_maze[x][y]->distance = UINT16_MAX;
+            world_maze[x][y]->posX = x;
+            world_maze[x][y]->posY = y;
         }
     }
 }
@@ -270,7 +270,6 @@ void world_floodFill(int goalX, int goalY)
     }
     enqueue(&queue, goal); // Add the goal cell to the queue
 
-    // char buffer[100];
     while (!isEmpty(&queue))
     {
         Cell *cell = dequeue(&queue);
@@ -279,7 +278,14 @@ void world_floodFill(int goalX, int goalY)
         Cell *adjacent[4];
         size_t count = world_getAdjacent(cell, adjacent);
 
-        for (int i = 0; i < count; i++)
+        char buffer[100];
+        sprintf(buffer, "Count: %d\n", count);
+        UART_TX1String(buffer);
+
+        sprintf(buffer, "CellX: %d, CellY: %d\n", cell->posX, cell->posY);
+        UART_TX1String(buffer);
+
+        for (size_t i = 0; i < count; i++)
         {   
             // print i / count
             // sprintf(buffer, "i: %d, count: %d\n", i, count);
@@ -291,10 +297,8 @@ void world_floodFill(int goalX, int goalY)
             if (neighbor == NULL)
             {
                 UART_TX1String("Neighbor is NULL\n");
-            }
-            else
-            {
-                UART_TX1String("Neighbor is not NULL\n");
+                // Print Count
+                
             }
 
             neighbor->visited;

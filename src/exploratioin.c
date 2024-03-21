@@ -18,6 +18,7 @@
 CommandList commands;
 
 int addNextMove(){
+    UART_TX1String("Adding next move\n");
     Vector2 position = state_getPosition();
     Direction direction = state_getDirection();
 
@@ -44,6 +45,8 @@ int addNextMove(){
 
     }
     Direction nextDirection = world_getNextDirection(currentCell);
+
+    UART_TX1String("Next direction: ");
 
     if (nextDirection == direction){
         moveCommands_append(&commands, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE));
