@@ -13,23 +13,47 @@
 
 typedef int (*MovementCallback)(int);
 
+/**
+ * @brief CommandNode struct
+ */
 typedef struct CommandNode
 {
-    MovementCallback movement;
-    int argument;
-    struct CommandNode *next;
+    MovementCallback movement; // Function pointer to the movement function
+    int argument;              // Argument to the movement function
+    struct CommandNode *next;  // Pointer to the next command
 } CommandNode;
 
+/**
+ * @brief CommandList struct
+ */
 typedef struct
 {
-    CommandNode *head;
-    CommandNode *tail;
+    CommandNode *head; // Pointer to the first command
+    CommandNode *tail; // Pointer to the last command
 } CommandList;
 
+/**
+ * @brief Initialize a CommandList
+ * @param list_ptr Pointer to the CommandList pointer
+ * @return 0 on success, 1 on failure
+ */
 int moveCommands_init(CommandList **list);
 
+/**
+ * @brief Append a command to the CommandList
+ * @param list Pointer to the CommandList
+ * @param movement Function pointer to the movement function
+ * @param argument Argument to the movement function
+ * @return 0 on success, 1 on failure
+ */
 int moveCommands_append(CommandList *list, MovementCallback movement, int argument);
 
+/**
+ * @brief Executes the command list and removes the executed commands
+ * @param list Pointer to the CommandList
+ * @return 0 if unfinished, 1 if finished
+ *
+ */
 int moveCommands_executeAll(CommandList *list);
 
 #endif // MOVECOMMANDS_H

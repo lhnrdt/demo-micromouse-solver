@@ -6,51 +6,49 @@
 
 int moveCommands_init(CommandList **list_ptr)
 {
-    *list_ptr = malloc(sizeof(CommandList));
-    if (*list_ptr == NULL)
-    {
-        return 1;
-    }
-    (*list_ptr)->head = NULL;
-    (*list_ptr)->tail = NULL;
-    return 0;
+    *list_ptr = malloc(sizeof(CommandList)); // Allocate memory for the list
+    if (*list_ptr == NULL) return 1;         // Check if the allocation was successful
+
+    (*list_ptr)->head = NULL; // Initialize the head pointer
+    (*list_ptr)->tail = NULL; // Initialize the tail pointer
+
+    return 0; // Return 0 on success
 }
 
 int moveCommands_append(CommandList *list, MovementCallback movement, int argument)
 {
-    CommandNode *newCommand = malloc(sizeof(CommandNode));
-    if (newCommand == NULL)
-    {
-        return 1;
-    }
-    newCommand->movement = movement;
-    newCommand->argument = argument;
-    newCommand->next = NULL;
+    CommandNode *newCommand = malloc(sizeof(CommandNode)); // Allocate memory for the new command
+    if (newCommand == NULL) return 1;                      // Check if the allocation was successful
+
+    newCommand->movement = movement; // Set the movement function
+    newCommand->argument = argument; // Set the argument
+    newCommand->next = NULL;         // Set the next pointer to NULL
+
     if (list->head == NULL)
-    {
-        list->head = newCommand;
-        list->tail = newCommand;
+    {                            // If the list is empty
+        list->head = newCommand; // Set the head to the new command
+        list->tail = newCommand; // Set the tail to the new command
     }
     else
-    {
-        list->tail->next = newCommand;
-        list->tail = newCommand;
+    {                                  // If the list is not empty
+        list->tail->next = newCommand; // Set the next pointer of the current tail to the new command
+        list->tail = newCommand;       // Set the tail to the new command
     }
     return 0;
 }
 
-void removeCommand(CommandList *list, CommandNode *command)
+// Helper function to remove the head of the list
+void removeHead(CommandList *list, CommandNode *command)
 {
-    CommandNode *next = command->next;
-    free(command);
-    list->head = next;
+    CommandNode *next = command->next; // Save the next pointer
+    free(command);                     // Free the memory of the command
+    list->head = next;                 // Set the head to the next command
 }
 
-int moveCommands_executeAll(CommandList *list)
-{
+int moveCommands_executeAll(CommandList* list){
 
     if (list == NULL) return 1;
-    CommandNode *current = list->head;
+    CommandNode* current = list->head;
     if (current == NULL) return 1;
     if (current->movement(current->argument)) removeCommand(list, current);
     return 0;
