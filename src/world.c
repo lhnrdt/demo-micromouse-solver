@@ -304,24 +304,10 @@ void world_floodFill(int goalX, int goalY)
 
         Cell *adjacent[4];
         size_t count = world_getAdjacent(cell, adjacent);
-        
-        char buffer[100];
-        sprintf(buffer, "Count: %d\n", count);
-        UART_TX1String(buffer);
-
-        sprintf(buffer, "CellX: %d, CellY: %d\n", cell->posX, cell->posY);
-        UART_TX1String(buffer);
 
         for (size_t i = 0; i < count; i++)
-        {
+        {   
             Cell *neighbor = adjacent[i];
-            if (neighbor == NULL)
-            {
-                sprintf(buffer, "Neighbor at cell %d, %d is NULL\n", cell->posX, cell->posY);
-                UART_TX1String(buffer);
-                UART_TX1World(world_maze, cell->posX, cell->posY, NORTH);
-            }
-
             if (!neighbor->visited)
             {
                 neighbor->distance = distance + 1;
@@ -330,12 +316,6 @@ void world_floodFill(int goalX, int goalY)
             }
         }
     }
-
-    // UART_TX1String("End i-th Loop\n");
-        }
-    }
-
-    // sprintf(buffer, "Flood Fill Done\n");
 }
 
 void world_destroy(void)

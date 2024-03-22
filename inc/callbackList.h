@@ -12,32 +12,33 @@
 
 #include "timers.h"
 
-typedef struct CallbackList
+typedef struct CallbackNode
 {
-    TimerCallback *callbacks; // Dynamic array of callbacks
-    size_t size;              // Number of registered callbacks
-    size_t capacity;          // Current capacity of the array
+    TimerCallback callback; // Dynamic array of callbacks
+    struct CallbackNode *next; // Pointer to the next callback
+    struct CallbackNode *prev; // Pointer to the previous callback
+} CallbackNode;
+
+typedef struct
+{
+    CallbackNode *head; // Pointer to the first callback
+    CallbackNode *tail; // Pointer to the last callback
 } CallbackList;
 
 /**
  * Initializes a CallbackList
  */
-void callbackList_init(CallbackList *list);
+int callbackList_init(CallbackList** list_ptr);
 
 /**
  * Appends a callback to the list
  */
-void callbackList_append(CallbackList *list, TimerCallback callback);
+int callbackList_append(CallbackList *list, TimerCallback callback);
 
 /**
  * Executes all callbacks in the list
  * @return 1 if the stop flag was set by any callback, 0 otherwise
  */
 int callbackList_executeAll(CallbackList *list);
-
-/**
- * Frees the memory of the list
- */
-void callbackList_free(CallbackList *list);
 
 #endif /* CALLBACKLIST_H */

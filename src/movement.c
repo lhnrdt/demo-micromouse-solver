@@ -212,11 +212,6 @@ void preProcessSensors(){
     if (currentCellReading.front) {
         frontSensor = SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
     }
-
-    IO_LED1 = currentCellReading.front ? LEDON : LEDOFF;
-    IO_LED2 = currentCellReading.right ? LEDON : LEDOFF;
-    IO_LED3 = currentCellReading.back ? LEDON : LEDOFF;
-    IO_LED4 = currentCellReading.left ? LEDON : LEDOFF;
 }
 
 float calulateCorrection(){
