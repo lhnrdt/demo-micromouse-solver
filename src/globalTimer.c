@@ -1,6 +1,6 @@
-#include <xc.h>
 #include "globalTimer.h"
 #include "config.h"
+#include <xc.h>
 
 volatile int minutesSinceStart = 0;
 
@@ -29,8 +29,8 @@ void globalTimer_startGlobalTimekeeping()
     PR4 = 0b1010001100000000; //  Load 32-bit period value (lsw)
 
     IPC7bits.T5IP = TIMER_GLOBAL_PRIORITY; // Set Timer5 interrupt priority level to 1
-    IFS1bits.T5IF = 0;    // Reset Timer5 interrupt flag
-    IEC1bits.T5IE = 1;    // Enable Timer5 interrupt
+    IFS1bits.T5IF = 0;                     // Reset Timer5 interrupt flag
+    IEC1bits.T5IE = 1;                     // Enable Timer5 interrupt
 
     T4CONbits.TON = 1; // Start 32-bit Timer
 }
@@ -57,10 +57,3 @@ unsigned long globalTimer_getTimeInUS()
     // 60e6us per minute
     return minutesSinceStart * 60e6 + usSinceFullMinute;
 }
-
-
-
-
-
-
-

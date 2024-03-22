@@ -21,6 +21,7 @@
 #include "boot.h"
 #include "config.h"
 #include "configBits.h"
+#include "exploration.h"
 #include "globalTimer.h"
 #include "motors.h"
 #include "moveCommands.h"
@@ -30,7 +31,6 @@
 #include "switches.h"
 #include "timers.h"
 #include "world.h"
-#include "exploration.h"
 
 #include <libpic30.h>
 #include <math.h>
@@ -39,7 +39,7 @@
 #include <stdio.h>
 #include <xc.h>
 
-CommandList* commandList;
+CommandList *commandList;
 
 int SpinTest()
 {
@@ -95,7 +95,7 @@ int sensorStream()
     UART_sendVisualizerPacket((uint8_t *)intData, sizeof(intData));
     UART_TX1((uint8_t)direction);
     UART_TX1Float(estimatedAngle);
-    //UART_sendVisualizerPacket((uint8_t *)longData, sizeof(longData));
+    // UART_sendVisualizerPacket((uint8_t *)longData, sizeof(longData));
 
     UART_TX1(VISUALIZER_FRAME_END);
     return 0;
@@ -129,7 +129,6 @@ int streamPosition()
     float x, y, theta;
     state_get(&x, &y, &theta);
 
-
     float floatData[] = {
         x,
         y,
@@ -150,13 +149,12 @@ int streamPosition()
     return 0;
 }
 
-
 int main()
 {
     boot_setup();
     // __delay_ms(100);
-   
-    //UART_TX1ClearScreen();
+
+    // UART_TX1ClearScreen();
 
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
@@ -174,9 +172,8 @@ int main()
     timers_registerTimerCallback(2, &QEI_updateRPM);
     timers_registerTimerCallback(2, &state_update);
     timers_startTimer(2);
-    
+
     UART_TX1String("Hello World");
-    
 
     // timers_initTimerInMS(3, 40);
     // timers_registerTimerCallback(3, &sensorStream);

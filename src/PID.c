@@ -66,7 +66,8 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
             pid->setPoint = setPoint;
         }
     }
-    else {
+    else
+    {
         pid->setPoint = setPoint;
     }
 
@@ -74,7 +75,8 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
 
     float dError = 0;
     float iError = 0;
-    if (deltaTime < PID_MAX_DELTA_T) {
+    if (deltaTime < PID_MAX_DELTA_T)
+    {
         // Calculate the derivative error with smoothing
         dError = pid->lastDError * pid->smoothing + (1 - pid->smoothing) * (error - pid->lastError) / deltaSeconds;
         // Calculate the integral error
@@ -108,8 +110,8 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
         }
     }
 
-    // Store 
-        pid->lastError = error;   // Update the last control value
+    // Store
+    pid->lastError = error;   // Update the last control value
     pid->lastDError = dError; // Update the last derivative error
 
     return output;

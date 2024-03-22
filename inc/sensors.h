@@ -11,9 +11,9 @@
 #define SENSORS_H
 #include "DMA.h"
 #include "config.h"
+#include "transformation.h"
 #include <stddef.h>
 #include <stdint.h>
-#include "transformation.h"
 
 /**
  * @brief Converts the sensor reading to distance in mm
@@ -38,6 +38,5 @@ uint8_t sensors_to_distance_mm(unsigned int value12Bit);
 #endif
 
 extern const Vector2 sensorCenter;
-
 
 #endif /* SENSORS_H */

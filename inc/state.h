@@ -23,7 +23,7 @@ float state_getAngle();
 
 Vector2 state_getSensorCenterPosition();
 
-void state_get(float* x, float* y, float* theta);
+void state_get(float *x, float *y, float *theta);
 
 void state_set(float x, float y, float theta);
 

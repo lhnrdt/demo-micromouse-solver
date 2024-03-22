@@ -223,19 +223,19 @@ size_t world_getAdjacent(Cell *cell, Cell *adjacent[4])
     if (x > 0 && !cell->north)
     {
         adjacent[count++] = world_maze[x - 1][y]; // North
-            }
+    }
     if (y < MAZE_SIZE - 1 && !cell->east)
     {
         adjacent[count++] = world_maze[x][y + 1]; // East
-            }
+    }
     if (x < MAZE_SIZE - 1 && !cell->south)
     {
         adjacent[count++] = world_maze[x + 1][y]; // South
-            }
+    }
     if (y > 0 && !cell->west)
     {
         adjacent[count++] = world_maze[x][y - 1]; // West
-            }
+    }
 
     return count;
 }
@@ -299,20 +299,20 @@ void world_floodFill(int goalX, int goalY)
 
     while (!isEmpty(&queue))
     {
-                Cell *cell = dequeue(&queue);
-                int distance = cell->distance;
+        Cell *cell = dequeue(&queue);
+        int distance = cell->distance;
 
         Cell *adjacent[4];
         size_t count = world_getAdjacent(cell, adjacent);
 
         for (size_t i = 0; i < count; i++)
-        {   
+        {
             Cell *neighbor = adjacent[i];
             if (!neighbor->visited)
             {
                 neighbor->distance = distance + 1;
                 neighbor->visited = true;
-                                enqueue(&queue, neighbor);
+                enqueue(&queue, neighbor);
             }
         }
     }

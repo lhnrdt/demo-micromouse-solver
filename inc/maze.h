@@ -49,7 +49,7 @@ exploration_MazeNode maze_getNodeFromPosition(int x, int y);
 /**
  * Visualizes the maze
  * [1, 0, 3], [1, 1, 2]
- * 
+ *
  * TODO: Implement
  */
 void maze_serializeMaze();

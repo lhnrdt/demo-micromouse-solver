@@ -73,7 +73,7 @@
         <itemPath>src/state.c</itemPath>
         <itemPath>src/transformation.c</itemPath>
         <itemPath>src/world.c</itemPath>
-        <itemPath>src/exploratioin.c</itemPath>
+        <itemPath>src/exploration.c</itemPath>
       </logicalFolder>
     </logicalFolder>
   </logicalFolder>

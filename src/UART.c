@@ -126,7 +126,8 @@ void __attribute__((interrupt, no_auto_psv)) _U1TXInterrupt(void)
     IFS0bits.U1TXIF = 0;
 }
 
-void UART_TX1ClearScreen(){
+void UART_TX1ClearScreen()
+{
     UART_TX1(ASCI_FRAME_START);
     UART_TX1Int(1);
     UART_TX1(0x7F);
@@ -351,20 +352,27 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction di
                     sprintf(lineBuffer + x * 4 + 1, " < ");
                     break;
                 }
-                continue;   
+                continue;
             }
-            if (world[y][x]->distance <= 999) {
-                if (world[y][x]->distance < 10) {
+            if (world[y][x]->distance <= 999)
+            {
+                if (world[y][x]->distance < 10)
+                {
                     sprintf(lineBuffer + x * 4 + 1, " %u ", world[y][x]->distance); // Use exactly 3 spaces for the number
-                } else if (world[y][x]->distance < 100) {
+                }
+                else if (world[y][x]->distance < 100)
+                {
                     sprintf(lineBuffer + x * 4 + 1, " %u", world[y][x]->distance); // Use exactly 3 spaces for the number
-                } else {
+                }
+                else
+                {
                     sprintf(lineBuffer + x * 4 + 1, "%u", world[y][x]->distance); // Use exactly 3 spaces for the number
                 }
-            } else {
+            }
+            else
+            {
                 sprintf(lineBuffer + x * 4 + 1, "inf");
             }
-
         }
 
         lineBuffer[MAZE_SIZE * 4] = world[y][MAZE_SIZE - 1]->east ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;

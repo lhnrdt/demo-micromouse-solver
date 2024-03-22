@@ -7,11 +7,11 @@
 #include "math.h"
 #include "motors.h"
 #include "sensors.h"
+#include "state.h"
 #include "stdint.h"
 #include "timers.h"
-#include "world.h"
-#include "state.h"
 #include "transformation.h"
+#include "world.h"
 #include <stdlib.h>
 
 #define COSINE_ANGLE 0.7071067
@@ -103,7 +103,8 @@ float clampCorrection(float correctionRPM)
     return correctionRPM;
 }
 
-void preProcessSensors(){
+void preProcessSensors()
+{
 
     // Define the struct for the cell readings
     typedef struct
@@ -119,102 +120,110 @@ void preProcessSensors(){
     frontSensor = 0;
     diagonalRightSensor = 0;
     rightSensor = 0;
-    
+
     Vector2 sensorCenter = state_getSensorCenterPosition(); // Get the position of the sensor center
-    float angle = state_getAngle(); // Get the angle of the robot
+    float angle = state_getAngle();                         // Get the angle of the robot
 
     CellReading currentCellReading; // The current cell reading
-    CellReading nextCellReading; // The next cell reading
+    CellReading nextCellReading;    // The next cell reading
 
     float cellX = sensorCenter.x / MAZE_CELL_SIZE; // The x coordinate of the cell
     float cellY = sensorCenter.y / MAZE_CELL_SIZE; // The y coordinate of the cell
 
     float cellPercent; // The percentage of the cell, that the robot is in - used for diagonal sensors
 
-
     if (angle < M_PI / 4 || angle > 7 * M_PI / 4)
     {
         // Currently facing south
-        Cell* currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
-        Cell* nextCell = world_getCell(sensorCenter.x + MAZE_CELL_SIZE, sensorCenter.y);
-
+        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell *nextCell = world_getCell(sensorCenter.x + MAZE_CELL_SIZE, sensorCenter.y);
 
         // Front - Right - Back - Left
         // South - West - North - East
-        currentCellReading = (CellReading) {currentCell->south, currentCell->west, currentCell->north, currentCell->east};
-        nextCellReading = (CellReading) {nextCell->south, nextCell->west, nextCell->north, nextCell->east};
+        currentCellReading = (CellReading){currentCell->south, currentCell->west, currentCell->north, currentCell->east};
+        nextCellReading = (CellReading){nextCell->south, nextCell->west, nextCell->north, nextCell->east};
 
         cellPercent = cellX - (int)cellX + 0.5;
     }
     else if (angle < 3 * M_PI / 4)
     {
         // Currently facing east
-        Cell* currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
-        Cell* nextCell = world_getCell(sensorCenter.x, sensorCenter.y + MAZE_CELL_SIZE);
+        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell *nextCell = world_getCell(sensorCenter.x, sensorCenter.y + MAZE_CELL_SIZE);
 
         // Front - Right - Back - Left
         // East - South - West - North
-        currentCellReading = (CellReading) {currentCell->east, currentCell->south, currentCell->west, currentCell->north};
-        nextCellReading = (CellReading) {nextCell->east, nextCell->south, nextCell->west, nextCell->north};
+        currentCellReading = (CellReading){currentCell->east, currentCell->south, currentCell->west, currentCell->north};
+        nextCellReading = (CellReading){nextCell->east, nextCell->south, nextCell->west, nextCell->north};
 
         cellPercent = cellY - (int)cellY + 0.5;
     }
     else if (angle < 5 * M_PI / 4)
     {
         // Currently facing north
-        Cell* currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
-        Cell* nextCell = world_getCell(sensorCenter.x - MAZE_CELL_SIZE, sensorCenter.y);
+        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell *nextCell = world_getCell(sensorCenter.x - MAZE_CELL_SIZE, sensorCenter.y);
 
         // Front - Right - Back - Left
         // North - East - South - West
-        currentCellReading = (CellReading) {currentCell->north, currentCell->east, currentCell->south, currentCell->west};
-        nextCellReading = (CellReading) {nextCell->north, nextCell->east, nextCell->south, nextCell->west};
+        currentCellReading = (CellReading){currentCell->north, currentCell->east, currentCell->south, currentCell->west};
+        nextCellReading = (CellReading){nextCell->north, nextCell->east, nextCell->south, nextCell->west};
 
         cellPercent = 1 - (cellX - (int)cellX + 0.5);
     }
     else
     {
         // Currently facing west
-        Cell* currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
-        Cell* nextCell = world_getCell(sensorCenter.x, sensorCenter.y - MAZE_CELL_SIZE);
+        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell *nextCell = world_getCell(sensorCenter.x, sensorCenter.y - MAZE_CELL_SIZE);
 
         // Front - Right - Back - Left
         // West - North - East - South
-        currentCellReading = (CellReading) {currentCell->west, currentCell->north, currentCell->east, currentCell->south};
-        nextCellReading = (CellReading) {nextCell->west, nextCell->north, nextCell->east, nextCell->south};
+        currentCellReading = (CellReading){currentCell->west, currentCell->north, currentCell->east, currentCell->south};
+        nextCellReading = (CellReading){nextCell->west, nextCell->north, nextCell->east, nextCell->south};
 
         cellPercent = 1 - (cellY - (int)cellY + 0.5);
     }
 
-    if (currentCellReading.left) {
+    if (currentCellReading.left)
+    {
         leftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
     }
-    if (currentCellReading.right) {
+    if (currentCellReading.right)
+    {
         rightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
     }
-    if (cellPercent < 0.6) {
+    if (cellPercent < 0.6)
+    {
         diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
-        if (currentCellReading.left) {
+        if (currentCellReading.left)
+        {
             diagonalLeftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
         }
-        if (currentCellReading.right){
+        if (currentCellReading.right)
+        {
             diagonalRightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
         }
     }
-    else {
-        if (!currentCellReading.front && nextCellReading.left) {
+    else
+    {
+        if (!currentCellReading.front && nextCellReading.left)
+        {
             diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
         }
-        if (!currentCellReading.front && nextCellReading.right) {
+        if (!currentCellReading.front && nextCellReading.right)
+        {
             diagonalRightSensor = SENSOR_DIAG_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_RIGHT;
         }
     }
-    if (currentCellReading.front) {
+    if (currentCellReading.front)
+    {
         frontSensor = SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
     }
 }
 
-float calulateCorrection(){
+float calulateCorrection()
+{
     float angleCorrection = 0.0;  // The angle correction RPM
     float offsetCorrection = 0.0; // The offset correction RPM
 
@@ -304,7 +313,7 @@ float calulateCorrection(){
 
 float processMeasurments()
 {
-    //preProcessSensors();
+    // preProcessSensors();
 
     leftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
     diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
@@ -318,7 +327,7 @@ float processMeasurments()
 
 void movement_forwardControl(float desiredRPM)
 {
-    
+
     if (fabs(desiredRPM) > MOTORS_MAX_RPM * MOVEMENT_FORWARD_MAX_RPM_FACTOR)
     {
         // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
@@ -344,7 +353,6 @@ void movement_forwardControl(float desiredRPM)
     //     desiredRPMLeft *= factor;
     //     desiredRPMRight *= factor;
     // }
-
 
     // Drive the motors
     motors_driveLeft(desiredRPMLeft);
@@ -380,7 +388,8 @@ void movement_setRPM(float desiredRPM)
     distanceController.minOutput = -targetRPM;
 }
 
-int movement_forwardUntilDistance(int distance){
+int movement_forwardUntilDistance(int distance)
+{
     static long leftEncoderAtStart = 0;
     static long rightEncoderAtStart = 0;
     static int goalReached = 1;
@@ -405,7 +414,7 @@ int movement_forwardUntilDistance(int distance){
         goalReached = 1;
         return 1;
     }
-    
+
     movement_forwardControl(targetRPM);
     return 0;
 }
@@ -479,7 +488,7 @@ int movement_TurnClockwise(int angle)
     // If the goal is reached, this is the first time the function is called
     if (goalReached)
     {
-        goalReached = 0;                                                           // Set the goalReached flag to 0
+        goalReached = 0;                                                                  // Set the goalReached flag to 0
         goalAngleLeft = ENCODER_LEFT + (long)((float)angle * ROTATION_TO_WHEEL_FACTOR);   // Calculate the goal angle for the left motor
         goalAngleRight = ENCODER_RIGHT - (long)((float)angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the right motor
 

@@ -13,23 +13,23 @@
 
 typedef int (*MovementCallback)(int);
 
-typedef struct CommandNode{
+typedef struct CommandNode
+{
     MovementCallback movement;
     int argument;
-    struct CommandNode* next;
+    struct CommandNode *next;
 } CommandNode;
 
-typedef struct {
-    CommandNode* head;
-    CommandNode* tail;
+typedef struct
+{
+    CommandNode *head;
+    CommandNode *tail;
 } CommandList;
 
+int moveCommands_init(CommandList **list);
 
-int moveCommands_init(CommandList** list);
+int moveCommands_append(CommandList *list, MovementCallback movement, int argument);
 
-int moveCommands_append(CommandList* list, MovementCallback movement, int argument);
-
-int moveCommands_executeAll(CommandList* list);
-
+int moveCommands_executeAll(CommandList *list);
 
 #endif // MOVECOMMANDS_H

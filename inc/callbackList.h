@@ -14,7 +14,7 @@
 
 typedef struct CallbackNode
 {
-    TimerCallback callback; // Dynamic array of callbacks
+    TimerCallback callback;    // Dynamic array of callbacks
     struct CallbackNode *next; // Pointer to the next callback
     struct CallbackNode *prev; // Pointer to the previous callback
 } CallbackNode;
@@ -28,7 +28,7 @@ typedef struct
 /**
  * Initializes a CallbackList
  */
-int callbackList_init(CallbackList** list_ptr);
+int callbackList_init(CallbackList **list_ptr);
 
 /**
  * Appends a callback to the list

@@ -4,7 +4,7 @@
 /**
  * Initializes a CallbackList
  */
-int callbackList_init(CallbackList** list_ptr)
+int callbackList_init(CallbackList **list_ptr)
 {
     *list_ptr = malloc(sizeof(CallbackList));
     if (*list_ptr == NULL)
@@ -19,12 +19,13 @@ int callbackList_init(CallbackList** list_ptr)
 /**
  * Appends a callback to the list
  */
-int callbackList_append(CallbackList* list, TimerCallback callback)
+int callbackList_append(CallbackList *list, TimerCallback callback)
 {
-    if (list == NULL) {
+    if (list == NULL)
+    {
         return 1;
     }
-    CallbackNode* newCallback = malloc(sizeof(CallbackNode));
+    CallbackNode *newCallback = malloc(sizeof(CallbackNode));
     if (newCallback == NULL)
     {
         return 1;
@@ -46,7 +47,7 @@ int callbackList_append(CallbackList* list, TimerCallback callback)
     return 0;
 }
 
-int removeCallback(CallbackList* list, CallbackNode* callback)
+int removeCallback(CallbackList *list, CallbackNode *callback)
 {
     if (list == NULL) return 1;
 
@@ -73,18 +74,19 @@ int removeCallback(CallbackList* list, CallbackNode* callback)
  * Executes all callbacks in the list
  * @return 1 if the list is empty, 0 otherwise
  */
-int callbackList_executeAll(CallbackList* list)
+int callbackList_executeAll(CallbackList *list)
 {
     if (list == NULL) return 1;
 
-    CallbackNode* current = list->head;
-    CallbackNode* next = NULL;
+    CallbackNode *current = list->head;
+    CallbackNode *next = NULL;
 
     if (current == NULL) return 1;
     while (current != NULL)
     {
         next = current->next;
-        if(current->callback()){
+        if (current->callback())
+        {
             if (removeCallback(list, current)) return 1;
         }
         current = next;

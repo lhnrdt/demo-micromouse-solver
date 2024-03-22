@@ -1,10 +1,10 @@
 #include "QEI.h"
 #include "IO.h"
 #include "config.h"
+#include "globalTimer.h"
 #include "math.h"
 #include "motors.h"
 #include "sensors.h"
-#include "globalTimer.h"
 #include <stddef.h>
 #include <xc.h>
 
@@ -114,9 +114,9 @@ int QEI_updateRPM(void)
 {
     // Update Function Header
 
-    static long lastPositionLeft = 0;               // Static variables to keep track of the last position of the left motor (in Degrees)
-    static long lastPositionRight = 0;              // Static variables to keep track of the last position of the right motor (in Degrees)
-    static unsigned long lastTimeStamp = 0;         // Static variable to keep track of the last time the function was called
+    static long lastPositionLeft = 0;                    // Static variables to keep track of the last position of the left motor (in Degrees)
+    static long lastPositionRight = 0;                   // Static variables to keep track of the last position of the right motor (in Degrees)
+    static unsigned long lastTimeStamp = 0;              // Static variable to keep track of the last time the function was called
     unsigned long timeStamp = globalTimer_getTimeInUS(); // Get the current time in microseconds
 
     // Update Function Body

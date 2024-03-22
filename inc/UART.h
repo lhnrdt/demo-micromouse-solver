@@ -31,12 +31,12 @@
 #ifndef UART_H
 #define UART_H
 
+#include "config.h"
+#include "state.h"
+#include "world.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <xc.h> // include processor files - each processor file is guarded.
-#include "world.h"
-#include "config.h"
-#include "state.h"
 
 typedef void (*RXCallback)(unsigned int registerContent);
 extern int UART_completeIntReceived;
@@ -141,7 +141,6 @@ void UART_TX1SendDebugStatus(int8_t status);
  * @brief Sends a debug status through UART1
  */
 void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction);
-
 
 /**
  * @brief Sends a clear screen command through UART1

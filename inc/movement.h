@@ -34,7 +34,7 @@ void movement_init();
 void movement_setRPM(float desiredRPM);
 
 /**
- * Moves the robot forward with a given rpm 
+ * Moves the robot forward with a given rpm
  */
 void movement_forwardControl(float desiredRPM);
 
@@ -44,17 +44,16 @@ void movement_forwardControl(float desiredRPM);
  */
 int movement_TurnClockwise(int angle);
 
-
 /**
  * Moves the robot forward until it detects the i-th spacing on the left or right side
  * @param spacings the i-th spacing - positive for right, negative for left, 0 for front
-*/
+ */
 int movement_forwardUntilSpacing(int spacings);
 
 /**
  * Moves the robot forward for a given distance#
  * @param distance the distance in mm
-*/
+ */
 int movement_forwardUntilDistance(int distance);
 
 /**
@@ -62,8 +61,5 @@ int movement_forwardUntilDistance(int distance);
  * @param time in milliseconds
  */
 int movement_waitInMS(int timeInMs);
-
-
-
 
 #endif /* MOVEMENT_H */

@@ -1,23 +1,23 @@
 
 #include <stddef.h>
-#include <stdlib.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <xc.h>
 
 #include "IO.h"
+#include "PLL.h"
 #include "UART.h"
 #include "callbackList.h"
 #include "config.h"
 #include "timers.h"
-#include "PLL.h"
 
 int timer1StopFlag = 0;
 int timer2StopFlag = 0;
 
 // Timer callback lists
-CallbackList* timer1Callbacks;
-CallbackList* timer2Callbacks;
-CallbackList* timer3Callbacks;
+CallbackList *timer1Callbacks;
+CallbackList *timer2Callbacks;
+CallbackList *timer3Callbacks;
 
 static void initTimer1(unsigned int period, int prescaleBits)
 {
@@ -46,8 +46,8 @@ static void initTimer2(unsigned int period, int prescaleBits)
     callbackList_init(&timer2Callbacks);
     T2CON = 0; // ensure Timer 2 is in reset state
     T2CONbits.TCKPS = prescaleBits;
-    T2CONbits.TCS = 0;   // select internal FCY clock source
-    T2CONbits.TGATE = 0; // gated time accumulation disabled
+    T2CONbits.TCS = 0;               // select internal FCY clock source
+    T2CONbits.TGATE = 0;             // gated time accumulation disabled
     TMR2 = 0;                        // Clear timer register
     PR2 = period;                    // set Timer 2 period register ()
     IFS0bits.T2IF = 0;               // reset Timer 2 interrupt flag
@@ -67,8 +67,8 @@ static void initTimer3(unsigned int period, int prescaleBits)
     callbackList_init(&timer3Callbacks);
     T3CON = 0; // ensure Timer 3 is in reset state
     T3CONbits.TCKPS = prescaleBits;
-    T3CONbits.TCS = 0;   // select internal FCY clock source
-    T3CONbits.TGATE = 0; // gated time accumulation disabled
+    T3CONbits.TCS = 0;               // select internal FCY clock source
+    T3CONbits.TGATE = 0;             // gated time accumulation disabled
     TMR3 = 0x00;                     // Clear timer register
     PR3 = period;                    // set Timer 1 period register ()
     IFS0bits.T3IF = 0;               // reset Timer 1 interrupt flag
@@ -122,7 +122,7 @@ void timers_startTimer(size_t timerNumber)
         break;
     case 3:
         T3CONbits.TON = 1;
-        break;      
+        break;
     default:
         return; // Invalid timer number
     }
@@ -155,7 +155,7 @@ void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS)
 
     unsigned long period = 0;
     int prescaleBits = 0;
-    
+
     for (int i = 0; i < 4; i++)
     {
         period = 1e6 * timeInMS / (TCY * prescaleValues[i]);

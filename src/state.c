@@ -2,8 +2,8 @@
 #include "IO.h"
 #include "QEI.h"
 #include "config.h"
-#include <math.h>
 #include "sensors.h"
+#include <math.h>
 
 #define ANGLE_TOLERANCE 3.0 * M_PI / 180.0
 #define POS_TOLERANCE 20
@@ -45,7 +45,7 @@ Direction getMovingDirection()
     {
         return NORTH;
     }
-    else 
+    else
         return WEST;
 }
 
