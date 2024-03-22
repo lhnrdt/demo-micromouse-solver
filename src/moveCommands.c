@@ -17,6 +17,7 @@ void moveCommands_init(CommandList* list){
     if (list->commands == NULL)
     {
         // Memory allocation failed (not enough space on heap)
+        UART_TX1String("Error: Memory allocation failed in moveCommands::init\n");
         while (1) {
         }
     }
@@ -31,7 +32,7 @@ void moveCommands_ensureCapacity(CommandList* list)
         if (list->commands == NULL)
         {
             // Memory allocation failed (not enough space on heap)
-            UART_TX1String("Memory allocation failed (not enough space on heap)\n");
+            UART_TX1String("Error: Memory reallocation failed in moveCommands::ensureCapacity\n");
             while (1) {
             }
         }
@@ -55,7 +56,7 @@ int moveCommands_executeAll(CommandList* list)
     }
     currentCommand = 0;
     moveCommands_free(list);
-    return 1;
+        return 1;
 }
 
 void moveCommands_free(CommandList* list)

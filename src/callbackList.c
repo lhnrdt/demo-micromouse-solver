@@ -19,6 +19,7 @@ void callbackList_init(CallbackList *list)
     if (list->callbacks == NULL)
     {
         // Memory allocation failed (not enough space on heap)
+        UART_TX1String("Error: Memory allocation failed in callbackList::init\n");
         while (1) {}
     }
 }
@@ -32,6 +33,13 @@ void callbackList_ensureCapacity(CallbackList *list)
     {
         list->capacity *= 2; // Double the capacity
         list->callbacks = realloc(list->callbacks, list->capacity * sizeof(TimerCallback));
+
+        if (list->callbacks == NULL)
+        {
+            // Memory allocation failed (not enough space on heap)
+            UART_TX1String("Error: Memory reallocation failed in callbackList::ensureCapacity\n");
+            while (1) {}
+        }
     }
 }
 
