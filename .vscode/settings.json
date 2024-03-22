@@ -1,6 +1,7 @@
 {
     "files.associations": {
         "state.h": "c",
-        "config.h": "c"
+        "config.h": "c",
+        "movement.h": "c"
     }
 }

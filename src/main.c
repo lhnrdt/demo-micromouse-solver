@@ -39,7 +39,7 @@
 #include <stdio.h>
 #include <xc.h>
 
-CommandList commandList;
+CommandList* commandList;
 
 int SpinTest()
 {
@@ -52,7 +52,7 @@ int SpinTest()
 
 int executeMoveCommands()
 {
-    return moveCommands_executeAll(&commandList);
+    return moveCommands_executeAll(commandList);
 }
 
 int sensorStream()
@@ -68,10 +68,10 @@ int sensorStream()
         SENSOR_DIAG_RIGHT,
         SENSOR_RIGHT,
     };
-    long longData[] = {
-        ENCODER_LEFT,
-        ENCODER_RIGHT,
-    };
+    // long longData[] = {
+    //     ENCODER_LEFT,
+    //     ENCODER_RIGHT,
+    // };
     float floatData[] = {
         // RPM_LEFT,
         // RPM_RIGHT,
@@ -101,20 +101,18 @@ int sensorStream()
     return 0;
 }
 
-void initCommandList()
+void addCommands()
 {
     moveCommands_init(&commandList);
-    moveCommands_append(&commandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE));
-    moveCommands_append(&commandList, WAIT_MS(1000));
-    moveCommands_append(&commandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE));
-    moveCommands_append(&commandList, WAIT_MS(1000));
-    moveCommands_append(&commandList, TURN_LEFT);
-
+    moveCommands_append(commandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE));
+    moveCommands_append(commandList, WAIT_MS(1000));
+    moveCommands_append(commandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE));
+    moveCommands_append(commandList, WAIT_MS(1000));
+    moveCommands_append(commandList, TURN_LEFT);
 }
 
 void startProgram()
 {
-
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
 
@@ -152,22 +150,6 @@ int streamPosition()
     return 0;
 }
 
-void transmitMaze(void)
-{
-    // UART_TX1String("Hello World\n");
-}
-
-int toggleLED1(unsigned int reg)
-{
-    IO_LED1 = !IO_LED1;
-    return 0;
-}
-
-int toggleLED2(unsigned int reg)
-{
-    IO_LED2 = !IO_LED2;
-    return 0;
-}
 
 int main()
 {
@@ -188,7 +170,6 @@ int main()
 
     switches_registerSW1Callback(&startProgram);
 
-
     timers_initTimerInMS(2, 5);
     timers_registerTimerCallback(2, &QEI_updateRPM);
     timers_registerTimerCallback(2, &state_update);
@@ -196,21 +177,19 @@ int main()
     
     UART_TX1String("Hello World");
     
-    
 
-
-    timers_initTimerInMS(3, 40);
-    timers_registerTimerCallback(3, &sensorStream);
-    timers_startTimer(3);
+    // timers_initTimerInMS(3, 40);
+    // timers_registerTimerCallback(3, &sensorStream);
+    // timers_startTimer(3);
 
     // UART_TX1String("New Program\n");
 
     // world_init();
     // world_floodFill(3, 3);
-    Vector2 position = state_getPosition();
-    Cell* cell = world_getCell(position.x, position.y);
-    Direction direction = state_getDirection();
-    UART_TX1World(world_maze, cell->posX, cell->posY, direction);
+    // Vector2 position = state_getPosition();
+    // Cell* cell = world_getCell(position.x, position.y);
+    // Direction direction = state_getDirection();
+    // UART_TX1World(world_maze, cell->posX, cell->posY, direction);
 
     // // set east wall of cell 0,0
     // world_setWalls(3, 3, true, true, true, true);
