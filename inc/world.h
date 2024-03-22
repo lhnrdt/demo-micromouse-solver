@@ -43,7 +43,7 @@ void world_setWalls(int x, int y, bool north, bool east, bool south, bool west);
  * @brief Get the adjacent cells of a cell
  *
  */
-size_t world_getAdjacent(Cell *cell, Cell **adjacent);
+size_t world_getAdjacent(Cell *cell, Cell *adjacent[4]);
 
 /**
  * @brief Flood fill the world

@@ -6,8 +6,8 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 Cell *world_maze[MAZE_SIZE][MAZE_SIZE];
 
@@ -61,13 +61,16 @@ bool isEmpty(Queue *queue)
  * @param cell The cell to add
  */
 void enqueue(Queue *queue, Cell *cell)
-{   
+{
     CellQueueNode *newNode = malloc(sizeof(CellQueueNode));
 
     if (newNode == NULL)
     {
         // Error allocating memory
-        while (1) {}
+        UART_TX1String("Error: Memory allocation failed in world::enqueue\n");
+        while (1)
+        {
+        }
     }
 
     newNode->cell = cell;
@@ -92,16 +95,23 @@ void enqueue(Queue *queue, Cell *cell)
  * @brief Remove a cell from the queue
  *
  * @param queue The queue to remove from
- * @return Cell The cell that was removed
+ * @return Cell The cell pointer that was removed
  */
 Cell *dequeue(Queue *queue)
 {
+    if (isEmpty(queue))
+    {
+        // Error: Queue is empty
+        UART_TX1String("Error: Queue is empty in world::dequeue\n");
+        while (1)
+        {
+        }
+    }
 
     CellQueueNode *temp = queue->front;
     Cell *cell = temp->cell;
 
     queue->front = queue->front->next;
-
     if (queue->front == NULL)
     {
         queue->rear = NULL;
@@ -120,6 +130,16 @@ void world_init(void)
         for (int x = 0; x < MAZE_SIZE; x++)
         {
             world_maze[x][y] = malloc(sizeof(Cell));
+
+            if (world_maze[x][y] == NULL)
+            {
+                // Error allocating memory
+                UART_TX1String("Error: Memory allocation failed in world::init\n");
+                while (1)
+                {
+                }
+            }
+
             world_maze[x][y]->north = x == 0;
             world_maze[x][y]->east = y == MAZE_SIZE - 1;
             world_maze[x][y]->south = x == MAZE_SIZE - 1;
@@ -189,7 +209,12 @@ void world_updateWalls(Cell *cell, Direction direction, bool left, bool front, b
     }
 }
 
-size_t world_getAdjacent(Cell *cell, Cell **adjacent)
+bool world_contains(unsigned int x, unsigned int y)
+{
+    return x >= 0 && x < MAZE_SIZE && y >= 0 && y < MAZE_SIZE;
+}
+
+size_t world_getAdjacent(Cell *cell, Cell *adjacent[4])
 {
     size_t count = 0;
     int x = cell->posX;
@@ -198,38 +223,40 @@ size_t world_getAdjacent(Cell *cell, Cell **adjacent)
     if (x > 0 && !cell->north)
     {
         adjacent[count++] = world_maze[x - 1][y]; // North
-    }
+            }
     if (y < MAZE_SIZE - 1 && !cell->east)
     {
         adjacent[count++] = world_maze[x][y + 1]; // East
-    }
+            }
     if (x < MAZE_SIZE - 1 && !cell->south)
     {
         adjacent[count++] = world_maze[x + 1][y]; // South
-    }
+            }
     if (y > 0 && !cell->west)
     {
         adjacent[count++] = world_maze[x][y - 1]; // West
-    }
+            }
+
     return count;
 }
 
-Direction world_getNextDirection(Cell *cell){
-    Cell* adjacent[4];
+Direction world_getNextDirection(Cell *cell)
+{
+    Cell *adjacent[4];
     size_t count = world_getAdjacent(cell, adjacent);
 
-    uint16_t minDistance = UINT16_MAX;
-    Cell* minCell = NULL;
+    unsigned int minDistance = UINT16_MAX;
+    Cell *minCell = NULL;
 
     for (int i = 0; i < count; i++)
+    {
+        Cell *neighbor = adjacent[i];
+        if (neighbor->distance < minDistance)
         {
-            Cell *neighbor = adjacent[i];
-            if (neighbor->distance < minDistance)
-            {
-                minDistance = neighbor->distance;
-                minCell = neighbor;
-            }
+            minDistance = neighbor->distance;
+            minCell = neighbor;
         }
+    }
     if (minCell->posX == cell->posX - 1)
     {
         return NORTH;
@@ -272,8 +299,8 @@ void world_floodFill(int goalX, int goalY)
 
     while (!isEmpty(&queue))
     {
-        Cell *cell = dequeue(&queue);
-        int distance = cell->distance;
+                Cell *cell = dequeue(&queue);
+                int distance = cell->distance;
 
         Cell *adjacent[4];
         size_t count = world_getAdjacent(cell, adjacent);
@@ -285,7 +312,7 @@ void world_floodFill(int goalX, int goalY)
             {
                 neighbor->distance = distance + 1;
                 neighbor->visited = true;
-                enqueue(&queue, neighbor);
+                                enqueue(&queue, neighbor);
             }
         }
     }

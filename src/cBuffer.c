@@ -4,6 +4,14 @@
 cBuffer *cBuffer_create(size_t size)
 {
     cBuffer *buffer = (cBuffer *)malloc(sizeof(cBuffer) + size * sizeof(int));
+
+    if (buffer == NULL)
+    {
+        UART_TX1String("Error: Memory allocation failed in cBuffer::create\n");
+        while (1)
+        {
+        }
+    }
     buffer->size = size;
     buffer->head = 0;
     buffer->tail = 0;
