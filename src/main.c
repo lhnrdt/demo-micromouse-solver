@@ -26,6 +26,7 @@
 #include "motors.h"
 #include "moveCommands.h"
 #include "movement.h"
+#include "protocol.h"
 #include "sensors.h"
 #include "state.h"
 #include "switches.h"
@@ -100,6 +101,11 @@ void startProgram()
     exploration_exploreMaze();
 }
 
+void toggleLED()
+{
+    IO_LED_YELLOW = !IO_LED_YELLOW;
+}
+
 int main()
 {
     boot_setup();
@@ -126,6 +132,8 @@ int main()
     timers_initTimerInMS(3, 40);
     timers_registerTimerCallback(3, &sensorStream);
     timers_startTimer(3);
+
+    protocol_registerCommand("move", (ProtocolFunction *)&toggleLED);
 
     while (1) {}
 

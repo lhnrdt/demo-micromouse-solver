@@ -8,21 +8,19 @@
 #include "UART.h"
 #include "bluetooth.h"
 #include "globalTimer.h"
-#include "simulation.h"
-#include "switches.h"
-
 #include "hBridge.h"
 #include "motors.h"
 #include "movement.h"
+#include "protocol.h"
 #include "state.h"
+#include "switches.h"
 #include "world.h"
 #include <xc.h>
 
 /**
  * Calls all the setup functions for the system.
  */
-void boot_setup(void)
-{
+void boot_setup(void) {
     PLL_setup();
     globalTimer_startGlobalTimekeeping();
     IO_setup();
@@ -37,7 +35,7 @@ void boot_setup(void)
     switches_setup();
     state_init();
     world_init();
+    protocol_init();
     UART_TX1String("\n\n\n--- BOOTING --\n");
     // bluetooth_setup();
-    // simulation_requestReset(&UART_TX1);
 }

@@ -4,7 +4,6 @@
 #include "PLL.h"
 #include "config.h"
 #include "protocol.h"
-#include "simulation.h"
 #include "world.h"
 
 #include <libpic30.h>
@@ -79,10 +78,9 @@ void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 
     if (UART_RXbufferIndex < UART_RXBUFFER_SIZE)
     {
-        if (rxChar == '\0')
+        if (rxChar == '\n' || rxChar == '\r')
         { // complete command received
-            IO_LED_BACK = !IO_LED_BACK;
-            protocol_processCommand(UART_RXbuffer);
+            protocol_executeCommand(UART_RXbuffer);
             UART_RXbufferIndex = 0;
         }
         else

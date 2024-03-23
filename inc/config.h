@@ -40,8 +40,12 @@
 #define QEI_MAX_DELTA_T 1e6          // Max time between updates [us]
 
 /* UART defines */
-#define UART_BAUD_RATE 115200 // Baud rate for UART1 [bytes/s]
-#define UART_RXBUFFER_SIZE 128    // Size of the UART1 receive buffer [bytes]
+#define UART_BAUD_RATE 115200   // Baud rate for UART1 [bytes/s]
+#define UART_RXBUFFER_SIZE 1024 // Size of the UART1 receive buffer [bytes]
+
+/* Protocl defines */
+#define PROTOCOL_HASH_TABLE_SIZE 64
+#define PROTOCOL_MAX_ARGC 10
 
 /* Serialize Character defines */
 #define UART_MAZE_PIN_CHAR 'o'
@@ -86,14 +90,14 @@
 #define HB_STB LATBbits.LATB13    // H-Bridge Standby pin
 
 /* LED defines */
-#define IO_LED_FRONT LATAbits.LATA4 // Front LED pin
-#define IO_LED_BACK LATBbits.LATB9  // Back LED pin
-#define IO_LED_AMBER LATAbits.LATA9      // LED1 pin
-#define IO_LED_GREEN LATCbits.LATC3      // LED2 pin
-#define IO_LED_YELLOW LATCbits.LATC4      // LED3 pin
-#define IO_LED_RED LATCbits.LATC5      // LED4 pin
-#define LEDON 1                     // LED is on when the pin is low
-#define LEDOFF 0                    // LED is off when the pin is high
+#define IO_LED_FRONT LATAbits.LATA4  // Front LED pin
+#define IO_LED_BACK LATBbits.LATB9   // Back LED pin
+#define IO_LED_AMBER LATAbits.LATA9  // LED1 pin
+#define IO_LED_GREEN LATCbits.LATC3  // LED2 pin
+#define IO_LED_YELLOW LATCbits.LATC4 // LED3 pin
+#define IO_LED_RED LATCbits.LATC5    // LED4 pin
+#define LEDON 1                      // LED is on when the pin is low
+#define LEDOFF 0                     // LED is off when the pin is high
 
 /* Bluetooth defines */
 #define IO_BT_ST_1 PORTBbits.RB5 // Bluetooth status pin 1
@@ -170,19 +174,7 @@
 #define ROBOT_WHEEL_DIAMETER 60.0               // Diameter of the wheels [mm]
 #define ROBOT_WHEEL_SPACING 94.0                // Distance between the wheels [mm]
 #define ROBOT_SENSOR_AXIS_OFFSET 35.0           // Length of the robot [mm]
-#define BRAKING_DISTANCE 5.0                   // Distance to stop the robot [mm]
-
-/*  Simulation defines */
-#define SIM_SIMULATION_MODE 0        // Simulation mode enabled
-#define SIM_SIMULATION_ACTUATOR_ID 0 // The actuator ID for the simulation controller
-#define SIM_MOTORLEFT_ACTUATOR_ID 1  // The actuator ID for the left motor
-#define SIM_MOTORRIGHT_ACTUATOR_ID 2 // The actuator ID for the right motor
-#define SIM_SENSOR_ACTUATOR_ID 3     // The actuator ID for the sensor controller
-#define ENABLE_ALL_SENSORS 0x02      // Enable all sensors message [byte]
-#define DISABLE_ALL_SENSORS 0x03     // Disable all sensors message [byte]
-#define ENABLE_TX 0x01               // Enable transmission of sensor data message [byte]
-#define DISABLE_TX 0x00              // Disable transmission of sensor data message [byte]
-#define REQUEST_RESET 0xab           // Reset message byte
+#define BRAKING_DISTANCE 5.0                    // Distance to stop the robot [mm]
 
 /* Maze Defines */
 #define MAZE_SIZE 6              // Number of rows and columns in the maze
