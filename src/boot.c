@@ -6,9 +6,16 @@
 #include "PWM.h"
 #include "QEI.h"
 #include "UART.h"
+#include "bluetooth.h"
+#include "globalTimer.h"
 #include "simulation.h"
 #include "switches.h"
-#include "timers.h"
+
+#include "hBridge.h"
+#include "motors.h"
+#include "movement.h"
+#include "state.h"
+#include "world.h"
 #include <xc.h>
 
 /**
@@ -17,14 +24,20 @@
 void boot_setup(void)
 {
     PLL_setup();
-    timers_startGlobalTimekeeping();
+    globalTimer_startGlobalTimekeeping();
     IO_setup();
-    // DMA_initADC1toDMA();
-    DMA_initUARTtoDMA();
+    DMA_initADC1toDMA();
+    // DMA_initUARTtoDMA();
+    motors_init();
+    movement_init();
     ADC_setup1();
-    PWM_setup();
+    hBridge_setup();
     QEI_setup();
     UART_setup1();
     switches_setup();
-    simulation_requestReset(&UART_TX1);
+    state_init();
+    world_init();
+    UART_TX1String("\n\n\n--- BOOTING --\n");
+    // bluetooth_setup();
+    // simulation_requestReset(&UART_TX1);
 }

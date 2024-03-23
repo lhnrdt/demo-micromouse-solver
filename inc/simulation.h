@@ -11,14 +11,6 @@
 #include "config.h"
 #include <stdint.h>
 
-#define SIM_SENSOR_LEFT simulation_getSensorReading(0)       // left sensor reading
-#define SIM_SENSOR_DIAG_LEFT simulation_getSensorReading(1)  // left diagonal sensor reading
-#define SIM_SENSOR_FRONT simulation_getSensorReading(2)      // front sensor reading
-#define SIM_SENSOR_DIAG_RIGHT simulation_getSensorReading(3) // right diagonal sensor reading
-#define SIM_SENSOR_RIGHT simulation_getSensorReading(4)      // right sensor reading
-#define SIM_ENCODER_LEFT simulation_getSensorReading(5)      // left encoder reading
-#define SIM_ENCODER_RIGHT simulation_getSensorReading(6)     // right encoder reading
-
 /**
  *
  */

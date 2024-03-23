@@ -1,37 +1,93 @@
 #include "PID.h"
+#include "config.h"
+#include "globalTimer.h"
 
-void PID_init(PIDController *pid, float Kp, float Ki, float Kd, float maxOutput, float minOutput)
+float basicFeedForward(float setPoint, float currentValue)
 {
+    return 0.0;
+}
+
+void PID_init(PIDController *pid, int ID, float Kp, float Ki, float Kd, float smoothing, float maxSetPointChangePerSecond, float maxOutput, float minOutput)
+{
+    pid->ID = ID;
+
     pid->Kp = Kp;
     pid->Ki = Ki;
     pid->Kd = Kd;
 
-    pid->errorSum = 0;
+    pid->smoothing = smoothing;
 
-    pid->lastError = 0;
-    pid->lastTimeInMicroseconds = 0;
+    pid->maxSetPointChangePerSecond = maxSetPointChangePerSecond;
+    pid->setPoint = 0.0;
+
+    pid->lastTimeStamp = globalTimer_getTimeInUS();
+    pid->lastError = 0.0;
+    pid->lastDError = 0.0;
+    pid->errorSum = 0.0;
+
+    pid->maxIntegral = maxOutput / Ki * PID_INTEGRAL_MAX_FACTOR;
+    pid->minIntegral = minOutput / Ki * PID_INTEGRAL_MAX_FACTOR;
 
     pid->maxOutput = maxOutput;
     pid->minOutput = minOutput;
+
+    pid->feedForward = &basicFeedForward;
 }
 
-float PID_update(PIDController *pid, float setPoint, float currentValue, unsigned long timeStampInMicroseconds)
+float PID_update(PIDController *pid, float setPoint, float currentValue)
 {
-    float error = setPoint - currentValue;
 
-    float deltaTime = (timeStampInMicroseconds - pid->lastTimeInMicroseconds) / 1000000.0;
-    pid->lastTimeInMicroseconds = timeStampInMicroseconds;
+    unsigned long timeStamp = globalTimer_getTimeInUS(); // Get the current time in microseconds
+    long deltaTime = timeStamp - pid->lastTimeStamp;     // Calculate the time difference in seconds
+    pid->lastTimeStamp = timeStamp;                      // Update the last time stamp
 
-    if (deltaTime <= 0)
+    // Avoid division by zero
+    if (deltaTime <= 0.0)
     {
         return 0;
     }
 
-    float dError = (error - pid->lastError) / deltaTime;
-    pid->lastError = error;
+    float deltaSeconds = (float)deltaTime * US_TO_SEC;
 
-    float output = pid->Kp * error + pid->Ki * pid->errorSum + pid->Kd * dError;
+    if (pid->maxSetPointChangePerSecond > 0)
+    {
+        // Limit the maximum change in set point
+        float maxChange = pid->maxSetPointChangePerSecond * deltaSeconds; // Calculate the maximum change in set point
+        if (setPoint - pid->setPoint > maxChange)
+        {
+            pid->setPoint += maxChange;
+        }
+        else if (setPoint - pid->setPoint < -maxChange)
+        {
+            pid->setPoint -= maxChange;
+        }
+        else
+        {
+            pid->setPoint = setPoint;
+        }
+    }
+    else
+    {
+        pid->setPoint = setPoint;
+    }
 
+    float error = pid->setPoint - currentValue; // Calculate the error
+
+    float dError = 0;
+    float iError = 0;
+    if (deltaTime < PID_MAX_DELTA_T)
+    {
+        // Calculate the derivative error with smoothing
+        dError = pid->lastDError * pid->smoothing + (1 - pid->smoothing) * (error - pid->lastError) / deltaSeconds;
+        // Calculate the integral error
+        iError = pid->errorSum + error * deltaSeconds;
+    }
+
+    float feedForward = pid->feedForward(pid->setPoint, currentValue); // Calculate the feed forward
+
+    float output = feedForward + pid->Kp * error + pid->Ki * iError + pid->Kd * dError; // Calculate the output
+
+    // Limit the output
     if (output > pid->maxOutput)
     {
         output = pid->maxOutput;
@@ -42,12 +98,45 @@ float PID_update(PIDController *pid, float setPoint, float currentValue, unsigne
     }
     else
     {
-        pid->errorSum += error * deltaTime;
+        // Update the integral error if the output is within the limits
+        pid->errorSum = iError;
+        if (pid->errorSum > pid->maxIntegral)
+        {
+            pid->errorSum = pid->maxIntegral;
+        }
+        else if (pid->errorSum < pid->minIntegral)
+        {
+            pid->errorSum = pid->minIntegral;
+        }
     }
+
+    // Store
+    pid->lastError = error;   // Update the last control value
+    pid->lastDError = dError; // Update the last derivative error
+
     return output;
 }
 
 void PID_resetIntegrator(PIDController *pid)
 {
     pid->errorSum = 0;
+}
+
+void PID_resetDerivative(PIDController *pid)
+{
+    pid->lastError = 0;
+    pid->lastDError = 0;
+}
+
+void PID_reset(PIDController *pid)
+{
+    PID_resetIntegrator(pid);
+    PID_resetDerivative(pid);
+    pid->lastTimeStamp = globalTimer_getTimeInUS(); // Reset the last time stamp
+    pid->setPoint = 0.0;
+}
+
+void PID_setFeedForward(PIDController *pid, FeedForward feedForward)
+{
+    pid->feedForward = feedForward;
 }

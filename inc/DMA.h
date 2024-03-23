@@ -72,7 +72,7 @@
 typedef void (*DMA_interruptCallback)(void);
 
 // ADC data buffer
-extern unsigned int DMA_adcData[32] __attribute__((space(dma)));
+extern unsigned int DMA_adcData[SENSORS_N] __attribute__((space(dma)));
 
 // two buffers for ping-pong operation
 // this is needed so there is always one buffer that can be read from savely

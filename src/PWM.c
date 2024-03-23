@@ -41,6 +41,8 @@ void PWM_setDC(size_t channel, float dutyCycle)
     if (dutyCycle < 0.0) dutyCycle = 0.0;
     P1TCONbits.PTEN = 1; // Switch on PWM generator
 
+    dutyCycle = 1 - dutyCycle; // invert duty cycle, because we are using high side PWM
+
     switch (channel)
     {
     case 1:

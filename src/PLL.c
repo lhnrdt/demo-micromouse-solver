@@ -51,7 +51,7 @@ void PLL_setup()
     ---------------------------------------------------------------------***/
     PLLFBDbits.PLLDIV = 22;    // set PPL to M=24 (22+2)
     CLKDIVbits.PLLPRE = 1;     // N1 = input/3
-    CLKDIVbits.PLLPOST = 0b00; // N2 = output/2
+    CLKDIVbits.PLLPOST = 0b00; // N2 = output/2#
 #endif
     // SEVEN_MEG_OSC == 0
 

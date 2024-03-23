@@ -10,8 +10,22 @@
 
 #include "config.h"
 
+#if SIM_SIMULATION_MODE == 1
+#define ENCODER_LEFT simulation_getSensorReading(5)  // left encoder reading
+#define ENCODER_RIGHT simulation_getSensorReading(6) // right encoder readingxs
+#else
+#define ENCODER_LEFT QEI_getAngleLeft()
+#define ENCODER_RIGHT QEI_getAngleRight()
+#endif
 
-typedef void (*QEICallback)(void); // Typedef for a callback function used in Quadrature Encoder Interface (QEI) module.
+#define RPM_LEFT QEI_getRPMLeft()
+#define RPM_RIGHT QEI_getRPMRight()
+
+typedef struct
+{
+    long fullRotations; // Full rotations
+    float RPM;          // Last calculated RPM
+} QEIState;
 
 /**
  * @brief Sets up the Quadrature Encoder Interface (QEI).
@@ -21,44 +35,16 @@ typedef void (*QEICallback)(void); // Typedef for a callback function used in Qu
  */
 void QEI_setup(void);
 
-/**
- * Registers a callback function for QEI1.
- *
- * @param callback The callback function to be registered.
- */
-void QEI_registerQEI1Callback(QEICallback callback);
+long QEI_getEncoderTicksLeft(void);
 
-/**
- * Registers a callback function for QEI2.
- *
- * @param callback The callback function to be registered.
- */
-void QEI_registerQEI2Callback(QEICallback callback);
-
-/**
- * @brief Removes the specified callback function from the QEI1 module.
- *
- * This function removes the specified callback function from the QEI1 module.
- *
- * @param callback The callback function to be removed.
- */
-void QEI_removeQEI1Callback(QEICallback callback);
-
-/**
- * @brief Removes the specified callback function from the QEI2 module.
- *
- * This function removes the specified callback function from the QEI2 module.
- *
- * @param callback The callback function to be removed.
- */
-void QEI_removeQEI2Callback(QEICallback callback);
+long QEI_getEncoderTicksRight(void);
 
 /**
  * @brief Get the absolute angle in degrees for QEI1.
  *
  * @return The absolute angle in degrees.
  */
-long QEI_getAbsolteAngleDegrees1(void);
+long QEI_getAngleLeft(void);
 
 /**
  * @brief Get the absolute angle in degrees.
@@ -67,7 +53,7 @@ long QEI_getAbsolteAngleDegrees1(void);
  *
  * @return The absolute angle in degrees.
  */
-long QEI_getAbsolteAngleDegrees2(void);
+long QEI_getAngleRight(void);
 
 /**
  * @brief Interrupt service routine for QEI1 interrupt.
@@ -86,31 +72,24 @@ void __attribute__((interrupt, no_auto_psv)) _QEI1Interrupt(void);
 void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void);
 
 /**
- * @brief Updates the RPM (Rotations Per Minute) for QEI1. This function should be called periodically to update the RPM value.
- *
- * @return 0 for timer repeat
- */
-int QEI_updateRPM1(void);
-
-/**
  * @brief Updates the RPM (Rotations Per Minute) for QEI2. This function should be called periodically to update the RPM value.
  *
  * @return 0 for timer repeat
  **/
-int QEI_updateRPM2(void);
+int QEI_updateRPM(void);
 
 /**
  * @brief Get the RPM (Rotations Per Minute) for QEI1.
  *
  * @return The RPM value.
  */
-float QEI_getRPMMotor1(void);
+float QEI_getRPMLeft(void);
 
 /**
  * @brief Get the RPM (Rotations Per Minute) for QEI2.
  *
  * @return The RPM value.
  */
-float QEI_getRPMMotor2(void);
+float QEI_getRPMRight(void);
 
 #endif /* QEI_H */

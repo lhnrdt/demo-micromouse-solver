@@ -1,31 +1,16 @@
 #include "QEI.h"
 #include "IO.h"
+#include "config.h"
+#include "globalTimer.h"
+#include "math.h"
 #include "motors.h"
 #include "sensors.h"
 #include <stddef.h>
 #include <xc.h>
-#include "timers.h"
 
-QEICallback QEI1Callback = NULL;
-QEICallback QEI2Callback = NULL;
+static QEIState qeiStateLeft;
+static QEIState qeiStateRight;
 
-int fullRotations1 = 0; // Full rotations of motor 1
-int fullRotations2 = 0; // Full rotations of motor 2
-
-int lastMeasuredPosition1 = 0;       // Last measured position of motor 1 - used to calculate RPM
-unsigned long lastMeasuredTime1 = 0; // Last measured time of motor 1 - used to calculate RPM
-float lastMeasuredRPM1 = 0;          // Last calculated RPM of motor 1
-
-int lastMeasuredPosition2 = 0;       // Last measured position of motor 2 - used to calculate RPM
-unsigned long lastMeasuredTime2 = 0; // Last measured time of motor 2 - used to calculate RPM
-float lastMeasuredRPM2 = 0;          // Last calculated RPM of motor 2
-
-/**
- * @brief Sets up the Quadrature Encoder Interface (QEI).
- *
- * This function initializes the QEI module and configures its settings.
- * It should be called before using any QEI-related functionality.
- */
 void QEI_setup(void)
 {
     // QEI1 Control bits
@@ -40,8 +25,11 @@ void QEI_setup(void)
     DFLT1CONbits.QECK = 0b000; // 1:1 clock divide
     DFLT1CONbits.QEOUT = 0;    // Digital filter output is disabled
 
-    IEC3bits.QEI1IE = 0; // Disable QEI1 interrupt
+    IEC3bits.QEI1IE = 1; // Enable QEI1 interrupt
     IFS3bits.QEI1IF = 0; // Clear QEI1 interrupt flag
+
+    // interrupt priority
+    IPC14bits.QEI1IP = QEI_PRIORITY; // set the QEI1 interrupt priority
 
     MAX1CNT = SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
 
@@ -50,193 +38,128 @@ void QEI_setup(void)
     QEI2CONbits.QEISIDL = 0;                           // Continue in idle mode
     QEI2CONbits.UPDN = 1;                              // Position counter direction 1 = positive; 0 = negative
     QEI2CONbits.QEIM = QEI_XMODE == 4 ? 0b111 : 0b101; // Quadrature Encoder Interface enabled (x4 mode) with position counter reset by match
-    QEI2CONbits.SWPAB = 0;                             // Channel A/B not swapped
+    QEI2CONbits.SWPAB = 1;                             // Channel A/B not swapped
     QEI2CONbits.PCDOUT = 0;                            // Position counter direction status output is disabled (normal I/O pin operation
     QEI2CONbits.POSRES = 0;                            // Position Counter Reset Enable bit
 
     DFLT2CONbits.QECK = 0b000; // 1:1 clock divide
     DFLT2CONbits.QEOUT = 0;    // Digital filter output is disabled
 
-    IEC4bits.QEI2IE = 0; // Disable QEI2 interrupt
+    IEC4bits.QEI2IE = 1; // Enable QEI2 interrupt
     IFS4bits.QEI2IF = 0; // Clear QEI2 interrupt flag
 
+    // interrupt priority
+    IPC18bits.QEI2IP = QEI_PRIORITY; // set the QEI2 interrupt priority
+
     MAX2CNT = SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
+
+    qeiStateLeft.fullRotations = 0;
+    qeiStateLeft.RPM = 0.0;
+
+    qeiStateRight.fullRotations = 0;
+    qeiStateRight.RPM = 0.0;
 }
 
-/**
- * Registers a callback function for QEI1.
- *
- * @param callback The callback function to be registered.
- */
-void QEI_registerQEI1Callback(QEICallback callback)
+long QEI_getEncoderTicksLeft(void)
 {
-    IEC3bits.QEI1IE = 1; // Enable QEI1 interrupt
-    QEI1Callback = callback;
+    unsigned int posCount = POS1CNT;
+    long totalTicks = qeiStateLeft.fullRotations * MAX1CNT + posCount;
+    return totalTicks;
 }
 
-/**
- * Registers a callback function for QEI2.
- *
- * @param callback The callback function to be registered.
- */
-void QEI_registerQEI2Callback(QEICallback callback)
+long QEI_getEncoderTicksRight(void)
 {
-    IEC4bits.QEI2IE = 1; // Enable QEI2 interrupt
-    QEI2Callback = callback;
+    unsigned int posCount = POS2CNT;
+    long totalTicks = qeiStateRight.fullRotations * MAX2CNT + posCount;
+    return totalTicks;
 }
 
-/**
- * @brief Removes the specified callback function from the QEI1 module.
- *
- * This function removes the specified callback function from the QEI1 module.
- *
- * @param callback The callback function to be removed.
- */
-void QEI_removeQEI1Callback(QEICallback callback)
+long QEI_getAngleLeft(void)
 {
-    IEC3bits.QEI1IE = 0; // Disable QEI1 interrupt
-    QEI1Callback = NULL;
+    unsigned int posCount = POS1CNT;
+    float fracRotation = (float)posCount / MAX1CNT;
+    return qeiStateLeft.fullRotations * 360 + fracRotation * 360;
 }
 
-/**
- * @brief Removes the specified callback function from the QEI2 module.
- *
- * This function removes the specified callback function from the QEI2 module.
- *
- * @param callback The callback function to be removed.
- */
-void QEI_removeQEI2Callback(QEICallback callback)
+long QEI_getAngleRight(void)
 {
-    IEC4bits.QEI2IE = 0; // Disable QEI2 interrupt
-    QEI2Callback = NULL;
+    unsigned int posCount = POS2CNT;
+    float fracRotation = (float)posCount / MAX2CNT;
+    return qeiStateRight.fullRotations * 360 + fracRotation * 360;
 }
 
-/**
- * @brief Get the absolute angle in degrees for QEI1.
- *
- * @return The absolute angle in degrees.
- */
-long QEI_getAbsolteAngleDegrees1(void)
-{
-    float fracRotation = (float)POS1CNT / MAX1CNT;
-    return fullRotations1 * 360 + fracRotation * 360;
-}
-
-/**
- * @brief Get the absolute angle in degrees.
- *
- * This function returns the absolute angle in degrees.
- *
- * @return The absolute angle in degrees.
- */
-long QEI_getAbsolteAngleDegrees2(void)
-{
-    float fracRotation = (float)POS2CNT / MAX2CNT;
-    return fullRotations2 * 360 + fracRotation * 360;
-}
-
-/**
- * @brief Interrupt service routine for QEI1 interrupt.
- *
- * This function is called when the QEI1 interrupt occurs. It is an interrupt service routine (ISR)
- * that handles the interrupt and performs the necessary actions.
- */
 void __attribute__((interrupt, no_auto_psv)) _QEI1Interrupt(void)
 {
-
-    if (POS1CNT < MAX1CNT / 2)
-        fullRotations1++;
-    else
-        fullRotations1--;
-
     IFS3bits.QEI1IF = 0; // Clear QEI1 interrupt flag
 
-    if (QEI1Callback != NULL)
-    {
-        QEI1Callback();
-    }
+    unsigned int posCount = POS1CNT;
+    if (posCount < MAX1CNT / 2)
+        qeiStateLeft.fullRotations++;
+    else
+        qeiStateLeft.fullRotations--;
 }
 
-/**
- * @brief Interrupt service routine for QEI2 interrupt.
- *
- * This function is called when the QEI2 interrupt occurs. It is an interrupt service routine (ISR)
- * that handles the interrupt and performs the necessary actions.
- */
 void __attribute__((interrupt, no_auto_psv)) _QEI2Interrupt(void)
 {
 
-    if (POS2CNT < MAX2CNT / 2)
-        fullRotations2++;
-    else
-        fullRotations2--;
-
     IFS4bits.QEI2IF = 0; // Clear QEI2 interrupt flag
+    unsigned int posCount = POS2CNT;
+    if (posCount < MAX2CNT / 2)
+        qeiStateRight.fullRotations++;
+    else
+        qeiStateRight.fullRotations--;
+}
 
-    if (QEI2Callback != NULL)
+int QEI_updateRPM(void)
+{
+    // Update Function Header
+
+    static long lastPositionLeft = 0;                    // Static variables to keep track of the last position of the left motor (in Degrees)
+    static long lastPositionRight = 0;                   // Static variables to keep track of the last position of the right motor (in Degrees)
+    static unsigned long lastTimeStamp = 0;              // Static variable to keep track of the last time the function was called
+    unsigned long timeStamp = globalTimer_getTimeInUS(); // Get the current time in microseconds
+
+    // Update Function Body
+
+    long deltaTimeUS = timeStamp - lastTimeStamp;          // Calculate the time difference in microseconds
+    lastTimeStamp = timeStamp;                             // Update the last time stamp
+    if (deltaTimeUS <= 0 || deltaTimeUS > QEI_MAX_DELTA_T) // Avoid division by zero and limit the maximum time difference
     {
-        QEI2Callback();
+        return 0;
     }
+
+    long currentPosLeft = QEI_getEncoderTicksLeft();   // Get the current position of the left motor
+    long currentPosRight = QEI_getEncoderTicksRight(); // Get the current position of the right motor
+
+    long deltaPositionLeft = currentPosLeft - lastPositionLeft;    // Calculate the change in position of the left motor
+    long deltaPositionRight = currentPosRight - lastPositionRight; // Calculate the change in position of the right motor
+
+    lastPositionLeft = currentPosLeft;   // Update the last position of the left motor
+    lastPositionRight = currentPosRight; // Update the last position of the right motor
+
+    float RPMLeft = (float)deltaPositionLeft / deltaTimeUS * TICKS_PER_US_TO_RPM_FACTOR;   // Calculate the RPM of the left motor
+    float RPMRight = (float)deltaPositionRight / deltaTimeUS * TICKS_PER_US_TO_RPM_FACTOR; // Calculate the RPM of the right motor
+
+    if (fabs(RPMLeft) < MOTORS_MAX_RPM * 1.5) // Limit the maximum RPM
+    {
+        qeiStateLeft.RPM *= QEI_RPM_SMOOTHING_FACTOR;                 // Smooth the RPM
+        qeiStateLeft.RPM += RPMLeft * (1 - QEI_RPM_SMOOTHING_FACTOR); // Smooth the RPM
+    }
+    if (fabs(RPMRight) < MOTORS_MAX_RPM * 1.5) // Limit the maximum RPM
+    {
+        qeiStateRight.RPM *= QEI_RPM_SMOOTHING_FACTOR;                  // Smooth the RPM
+        qeiStateRight.RPM += RPMRight * (1 - QEI_RPM_SMOOTHING_FACTOR); // Smooth the RPM
+    }
+
+    return 0; // Return 0 to indicate that the function was executed successfully
 }
 
-/**
- * @brief Updates the RPM (Rotations Per Minute) for QEI1. This function should be called periodically to update the RPM value.
- *
- * @return 0 for timer repeat
- */
-int QEI_updateRPM1(void)
+float QEI_getRPMLeft(void)
 {
-    long currentPosition = QEI_getAbsolteAngleDegrees1();
-    long currentTime = timers_getTimeInUS();
-
-    int deltaPosition = currentPosition - lastMeasuredPosition1;
-    int deltaTime = currentTime - lastMeasuredTime1;
-
-    lastMeasuredPosition1 = currentPosition;
-    lastMeasuredTime1 = currentTime;
-
-    lastMeasuredRPM1 = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
-
-    return 0;
+    return qeiStateLeft.RPM;
 }
 
-/**
- * @brief Updates the RPM (Rotations Per Minute) for QEI2. This function should be called periodically to update the RPM value.
- *
- * @return 0 for timer repeat
- **/
-int QEI_updateRPM2(void)
+float QEI_getRPMRight(void)
 {
-    long currentPosition = QEI_getAbsolteAngleDegrees2();
-    long currentTime = timers_getTimeInUS();
-
-    int deltaPosition = currentPosition - lastMeasuredPosition2;
-    int deltaTime = currentTime - lastMeasuredTime2;
-
-    lastMeasuredPosition2 = currentPosition;
-    lastMeasuredTime2 = currentTime;
-
-    lastMeasuredRPM2 = (float)deltaPosition / deltaTime * 1000000 * 60 / 360;
-
-    return 0;
-}
-
-/**
- * @brief Get the RPM (Rotations Per Minute) for QEI1.
- *
- * @return The RPM value.
- */
-float QEI_getRPMMotor1(void)
-{
-    return lastMeasuredRPM1;
-}
-
-/**
- * @brief Get the RPM (Rotations Per Minute) for QEI2.
- *
- * @return The RPM value.
- */
-float QEI_getRPMMotor2(void)
-{
-    return lastMeasuredRPM2;
+    return qeiStateRight.RPM;
 }

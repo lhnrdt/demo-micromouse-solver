@@ -10,94 +10,124 @@
  *
  */
 
-#include "boot.h"
-#include "configBits.h"
-#include "xc.h"
-#include <stdio.h>
-
 #include "DMA.h"
 #include "IO.h"
+#include "PID.h"
 #include "PLL.h"
+#include "PWM.h"
 #include "QEI.h"
 #include "UART.h"
+#include "bluetooth.h"
+#include "boot.h"
+#include "config.h"
+#include "configBits.h"
+#include "exploration.h"
+#include "globalTimer.h"
 #include "motors.h"
+#include "moveCommands.h"
+#include "movement.h"
 #include "sensors.h"
-#include "simulation.h"
+#include "state.h"
 #include "switches.h"
 #include "timers.h"
+#include "world.h"
+
 #include <libpic30.h>
+#include <math.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <xc.h>
 
-volatile int waitForStart = 1;
+CommandList *commandList;
 
-/**
- * @brief Clears the wait flag
- */
-void clearWaitFlag()
+int sensorStream()
 {
-    waitForStart = 0;
-}
+    // to start: ble-serial -d 40:84:32:50:91:0F -r 49535343-1e4d-4bd9-ba61-23c647249616 -w 49535343-8841-43f4-a8d4-ecbe34729bb3
+    float x, y, theta;
+    state_get(&x, &y, &theta);
 
-void countDown(int ms)
-{
+    uint8_t intData[] = {
+        SENSOR_LEFT,
+        SENSOR_DIAG_LEFT,
+        SENSOR_FRONT,
+        SENSOR_DIAG_RIGHT,
+        SENSOR_RIGHT,
+    };
+    // long longData[] = {
+    //     ENCODER_LEFT,
+    //     ENCODER_RIGHT,
+    // };
+    float floatData[] = {
+        // RPM_LEFT,
+        // RPM_RIGHT,
+        // hBridge_motor1Voltage,
+        // hBridge_motor2Voltage,
+        // motorLeftPID.setPoint,
+        // motorRightPID.setPoint,
+        x,
+        y,
+        theta,
+        // offsetController.lastError,
+        // angleController.lastError,
+    };
 
-    __delay_ms(ms / 4);
-    IO_LED4 = LEDOFF;
-    __delay_ms(ms / 4);
-    IO_LED5 = LEDOFF;
-    __delay_ms(ms / 4);
-    IO_LED6 = LEDOFF;
-    __delay_ms(ms / 4);
-}
+    float estimatedAngle = state_getEstimatedAngle();
 
-int driveToWall(void)
-{
+    Direction direction = state_getDirection();
 
-    if (SIM_SENSOR_FRONT > 4000)
-    {
-        simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, 0, &UART_TX1);
-        simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, 0, &UART_TX1);
-        return 1;
-    }
+    UART_TX1(FRAME_MARKER);
+    UART_TX1(VISUALIZER_FRAME_START);
+    UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
+    UART_sendVisualizerPacket((uint8_t *)intData, sizeof(intData));
+    UART_TX1((uint8_t)direction);
+    UART_TX1Float(estimatedAngle);
+    // UART_sendVisualizerPacket((uint8_t *)longData, sizeof(longData));
+
+    UART_TX1(FRAME_END_MARKER);
     return 0;
 }
 
-int toggleLED(void)
+void startProgram()
 {
-    IO_LED4 = !IO_LED4;
-    IO_LED5 = !IO_LED5;
-    IO_LED6 = !IO_LED6;
-    return 0;
+    // turn the sensors on
+    SENSORS_ACTIVATE_DIAGONAL = SENSORON;
+    SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
+
+    __delay_ms(500);
+
+    IO_LED_RED = LEDOFF;
+    exploration_exploreMaze();
 }
 
 int main()
 {
     boot_setup();
 
-    // register the callback for the switch
-    switches_registerSW1Callback(&clearWaitFlag);
+    UART_TX1ClearTerminal();
+    UART_TX1ClearVisualizer();
 
-    // turn on all the LEDs
-    IO_LED4 = LEDON;
-    IO_LED5 = LEDON;
-    IO_LED6 = LEDON;
+    SENSORS_ACTIVATE_DIAGONAL = SENSORON;
+    SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
 
-    // wait for the simulator to be ready
-    while (waitForStart) {}
+    IO_LED_AMBER = LEDOFF;
+    IO_LED_GREEN = LEDOFF;
+    IO_LED_YELLOW = LEDOFF;
+    IO_LED_RED = LEDON;
+    IO_LED_FRONT = LEDON;
 
-    simulation_requestEnableAllSensors(1, &UART_TX1);
-    simulation_requestEnableTXSensors(1, &UART_TX1);
+    switches_registerSW1Callback(&startProgram);
 
-    countDown(1000);
+    timers_initTimerInMS(2, 5);
+    timers_registerTimerCallback(2, &QEI_updateRPM);
+    timers_registerTimerCallback(2, &state_update);
+    timers_startTimer(2);
 
-    simulation_setMotorVoltage(SIM_MOTORLEFT_ACTUATOR_ID, .1, &UART_TX1);
-    simulation_setMotorVoltage(SIM_MOTORRIGHT_ACTUATOR_ID, .1, &UART_TX1);
-
-    timers_initTimerInMS(1, 100);
-    timers_registerTimer1Callback(&toggleLED);
-    timers_startTimer(1);
+    timers_initTimerInMS(3, 40);
+    timers_registerTimerCallback(3, &sensorStream);
+    timers_startTimer(3);
 
     while (1) {}
 
-    timers_clearTimer1Callbacks();
     return 0;
 }

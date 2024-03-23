@@ -7,40 +7,59 @@
 
 #ifndef MOVEMENT_H
 #define MOVEMENT_H
+#include "PID.h"
+#include "stdint.h"
 
-#include "motors.h"
-#include "sensors.h"
+extern PIDController angleController;
+extern PIDController offsetController;
 
-/**
- * Moves Robot Forward
- * @param speed in m/s
- * TODO: implement
- */
-void movement_forward(float speed);
+extern PIDController rotationControllerLeft;
+extern PIDController rotationControllerRight;
 
-/**
- * Moves Robot Backwards
- * @param speed in m/s
- * TODO: implement
- */
-void movement_backward(float speed);
+extern uint8_t leftSensor;
+extern uint8_t diagonalLeftSensor;
+extern uint8_t frontSensor;
+extern uint8_t diagonalRightSensor;
+extern uint8_t rightSensor;
 
 /**
- * Performs a 90 degree left turn
- * TODO: implement
+ * Initializes the movement module
  */
-void movement_left();
+void movement_init();
 
 /**
- * Performs a 90 degree right turn
- * TODO: implement
+ * Sets the desired speed in rpm
+ * @param desiredRPM the desired speed in rpm
  */
-void movement_right();
+void movement_setRPM(float desiredRPM);
 
 /**
- * Performs a 180 degree turn
- * TODO: implement
+ * Moves the robot forward with a given rpm
  */
-void movement_180();
+void movement_forwardControl(float desiredRPM);
+
+/**
+ * Turns the robot clockwise by a given angle
+ * @param angle in degrees
+ */
+int movement_TurnClockwise(int angle);
+
+/**
+ * Moves the robot forward until it detects the i-th spacing on the left or right side
+ * @param spacings the i-th spacing - positive for right, negative for left, 0 for front
+ */
+int movement_forwardUntilSpacing(int spacings);
+
+/**
+ * Moves the robot forward for a given distance#
+ * @param distance the distance in mm
+ */
+int movement_forwardUntilDistance(int distance);
+
+/**
+ * Waits for a given amount of time
+ * @param time in milliseconds
+ */
+int movement_waitInMS(int timeInMs);
 
 #endif /* MOVEMENT_H */

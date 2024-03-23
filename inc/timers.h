@@ -36,58 +36,31 @@
 
 /**
  * Timer callback function
- * @return 0 if the timer should be stopped, 1 if it should continue
+ * @return 0 if the callback should be stopped, 1 if it should continue
  */
 typedef int (*TimerCallback)(void);
 
 /**
- * Registers a callback function for Timer 1
+ * Registers a callback function for the Timer
+ * @param timerNumber timer number
  */
-void timers_registerTimer1Callback(TimerCallback callback);
+void timers_registerTimerCallback(size_t timerNumber, TimerCallback callback);
 
 /**
- * Registers a callback function for Timer 2
+ * Clears all registered callbacks for the Timer
+ * @param timerNumber timer number
  */
-void timers_registerTimer2Callback(TimerCallback callback);
-
-/**
- * Clears all registered callbacks for Timer 1
- */
-void timers_clearTimer1Callbacks();
-
-/**
- * Clears all registered callbacks for Timer 2
- */
-void timers_clearTimer2Callbacks();
-
-/**
- * Starts the global timekeeping in us
- */
-void timers_startGlobalTimekeeping();
-
-/**
- * Initializes Timer 1
- * @param period in ticks
- * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
- * @param func callback function
- */
-void timers_initTimer1(unsigned int period, int prescaleBits);
-
-/**
- * Initializes Timer 2
- * @param period in ticks
- * @param prescaleBits 0b00: 1:1, 0b01: 1:8, 0b10: 1:64, 0b11: 1:256
- * @param func callback function
- */
-void timers_initTimer2(unsigned int period, int prescaleBits);
+void timers_clearTimerCallbacks(size_t timerNumber);
 
 /**
  * Starts Timer
+ * @param timerNumber timer number
  */
 void timers_startTimer(size_t timerNumber);
 
 /**
  * Stops Timer
+ * @param timerNumber timer number
  */
 void timers_stopTimer(size_t timerNumber);
 
@@ -98,10 +71,5 @@ void timers_stopTimer(size_t timerNumber);
  * @param func        callback function
  */
 void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS);
-
-/**
- * Returns the time in microseconds since the program started
- **/
-unsigned long timers_getTimeInUS();
 
 #endif /* XC_HEADER_TEMPLATE_H */

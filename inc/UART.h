@@ -31,14 +31,20 @@
 #ifndef UART_H
 #define UART_H
 
+#include "config.h"
+#include "state.h"
+#include "world.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <xc.h> // include processor files - each processor file is guarded.
 
-#include "config.h"
-
 typedef void (*RXCallback)(unsigned int registerContent);
 extern int UART_completeIntReceived;
+
+#define FRAME_MARKER 0x03
+#define FRAME_END_MARKER ~FRAME_MARKER
+#define VISUALIZER_FRAME_START 0x4C
+#define ASCII_FRAME_START 0xF4
 
 /**
  * @brief Initializes UART1 for communication with the PC
@@ -94,5 +100,55 @@ int UART_printDMABuffer(size_t UARTDMAbufferSize, unsigned short *DMA_UARTwriteB
  * @brief Prints the sensor data to the UART
  */
 void UART_printSensorData(void);
+
+/**
+ * @brief Sends a packet to the visualizer
+ */
+void UART_sendVisualizerPacket(uint8_t *bytes, size_t len);
+
+/**
+ * @brief Sends a long value through UART1
+ */
+void UART_TX1ULong(unsigned long value);
+
+/**
+ * @brief Sends a long value through UART1
+ */
+void UART_TX1Long(long value);
+
+/**
+ * @brief Sends a float value through UART1
+ */
+void UART_TX1Float(float value);
+
+/**
+ * @brief Sends an int value through UART1
+ */
+void UART_TX1Int(int value);
+
+/**
+ * @brief Sends an unsigned int value through UART1
+ */
+void UART_TX1UInt(unsigned int value);
+
+/**
+ * @brief Sends a debug status through UART1
+ */
+void UART_TX1SendDebugStatus(int8_t status);
+
+/**
+ * @brief Sends a debug status through UART1
+ */
+void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction);
+
+/**
+ * @brief Sends a clear screen command through UART1
+ */
+void UART_TX1ClearTerminal();
+
+/**
+ * @brief Sends a clear screen command through UART1
+ */
+void UART_TX1ClearVisualizer();
 
 #endif /* UART_H */
