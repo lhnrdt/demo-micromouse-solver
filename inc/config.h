@@ -41,6 +41,7 @@
 
 /* UART defines */
 #define UART_BAUD_RATE 115200 // Baud rate for UART1 [bytes/s]
+#define UART_RXBUFFER_SIZE 128    // Size of the UART1 receive buffer [bytes]
 
 /* Serialize Character defines */
 #define UART_MAZE_PIN_CHAR 'o'
