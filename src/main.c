@@ -90,6 +90,7 @@ int sensorStream()
 
     Direction direction = state_getDirection();
 
+    UART_TX1(FRAME_MARKER);
     UART_TX1(VISUALIZER_FRAME_START);
     UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
     UART_sendVisualizerPacket((uint8_t *)intData, sizeof(intData));
@@ -97,7 +98,7 @@ int sensorStream()
     UART_TX1Float(estimatedAngle);
     // UART_sendVisualizerPacket((uint8_t *)longData, sizeof(longData));
 
-    UART_TX1(VISUALIZER_FRAME_END);
+    UART_TX1(FRAME_END_MARKER);
     return 0;
 }
 
@@ -142,10 +143,11 @@ int streamPosition()
         cell->posY,
     };
 
+    UART_TX1(FRAME_MARKER);
     UART_TX1(VISUALIZER_FRAME_START);
     UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
     UART_sendVisualizerPacket((uint8_t *)intData, sizeof(intData));
-    UART_TX1(VISUALIZER_FRAME_END);
+    UART_TX1(FRAME_END_MARKER);
     return 0;
 }
 
@@ -154,7 +156,8 @@ int main()
     boot_setup();
     // __delay_ms(100);
 
-    // UART_TX1ClearScreen();
+    UART_TX1ClearTerminal();
+    UART_TX1ClearVisualizer();
 
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
@@ -173,13 +176,9 @@ int main()
     timers_registerTimerCallback(2, &state_update);
     timers_startTimer(2);
 
-    UART_TX1String("Hello World");
-
-    // timers_initTimerInMS(3, 40);
-    // timers_registerTimerCallback(3, &sensorStream);
-    // timers_startTimer(3);
-
-    // UART_TX1String("New Program\n");
+    timers_initTimerInMS(3, 40);
+    timers_registerTimerCallback(3, &sensorStream);
+    timers_startTimer(3);
 
     // world_init();
     // world_floodFill(3, 3);

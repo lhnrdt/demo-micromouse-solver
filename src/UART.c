@@ -126,23 +126,34 @@ void __attribute__((interrupt, no_auto_psv)) _U1TXInterrupt(void)
     IFS0bits.U1TXIF = 0;
 }
 
-void UART_TX1ClearScreen()
+void UART_TX1ClearTerminal()
 {
-    UART_TX1(ASCI_FRAME_START);
+    UART_TX1(FRAME_MARKER);
+    UART_TX1(ASCII_FRAME_START);
+    UART_TX1Int(1);
+    UART_TX1(0x7E);
+    UART_TX1(FRAME_END_MARKER);
+}
+
+void UART_TX1ClearVisualizer()
+{
+    UART_TX1(FRAME_MARKER);
+    UART_TX1(ASCII_FRAME_START);
     UART_TX1Int(1);
     UART_TX1(0x7F);
-    UART_TX1(ASCI_FRAME_END);
+    UART_TX1(FRAME_END_MARKER);
 }
 
 void UART_TX1String(char *buffer)
 {
-    UART_TX1(ASCI_FRAME_START); // Start of frame
+    UART_TX1(FRAME_MARKER);      // Start of frame
+    UART_TX1(ASCII_FRAME_START); // Type of frame
 
     // Calculate the size of the buffer
     unsigned int size = 0;
     while (*(buffer + size) != '\0') size++;
 
-    UART_TX1UInt(size);
+    UART_TX1UInt(size); // Size of transmission
 
     char *temp_ptr = (char *)buffer;
 
@@ -164,7 +175,7 @@ void UART_TX1String(char *buffer)
             U1TXREG = *temp_ptr++;     /* transfer data byte to TX reg */
         }
     }
-    UART_TX1(ASCI_FRAME_END);
+    UART_TX1(FRAME_END_MARKER); // End of frame
 }
 
 void UART1_TXsensorReading(int8_t sensorId, size_t sensorType, int value)
@@ -315,83 +326,82 @@ void UART_TX1UInt(unsigned int value)
 
 void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction)
 {
-    char lineBuffer[MAZE_SIZE * 4 + 3]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the newline, plus 1 for the null terminator
+    char stringBuffer[(MAZE_SIZE * 4 + 2) * (MAZE_SIZE * 4 + 2)]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the newline, plus 1 for the null terminator
+    size_t writePos = 0;
 
     for (int y = 0; y < MAZE_SIZE; y++)
     {
         // First, handle the north walls for the current row of cells
         for (int x = 0; x < MAZE_SIZE; x++)
         {
-            lineBuffer[x * 4] = UART_MAZE_PIN_CHAR;
-            lineBuffer[x * 4 + 1] = lineBuffer[x * 4 + 2] = lineBuffer[x * 4 + 3] =
-                world[y][x]->north ? *UART_MAZE_HWALL_CHARS : *UART_MAZE_NO_HWALL_CHARS;
+            stringBuffer[writePos++] = UART_MAZE_PIN_CHAR;
+            sprintf(stringBuffer + writePos, world[y][x]->north ? UART_MAZE_HWALL_CHARS : UART_MAZE_NO_HWALL_CHARS);
+            writePos += 3;
         }
-        lineBuffer[MAZE_SIZE * 4] = UART_MAZE_PIN_CHAR;
-        lineBuffer[MAZE_SIZE * 4 + 1] = '\n'; // Newline character for UART transmission
-        lineBuffer[MAZE_SIZE * 4 + 2] = '\0'; // Null-terminate the string
-        UART_TX1String(lineBuffer);
+        stringBuffer[writePos++] = UART_MAZE_PIN_CHAR;
+        stringBuffer[writePos++] = '\n'; // Newline character for UART transmission
 
         // Next, handle the west walls, the spaces, and the distance for the current row of cells
         for (int x = 0; x < MAZE_SIZE; x++)
         {
-            lineBuffer[x * 4] = world[y][x]->west ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;
+            stringBuffer[writePos++] = world[y][x]->west ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;
             if (y == cellX && x == cellY)
             {
                 switch (direction)
                 {
-                case NORTH:
-                    sprintf(lineBuffer + x * 4 + 1, " ^ ");
+                case NORTH: 
+                    sprintf(stringBuffer + writePos, " ^ ");
                     break;
                 case EAST:
-                    sprintf(lineBuffer + x * 4 + 1, " > ");
+                    sprintf(stringBuffer + writePos, " > ");
                     break;
                 case SOUTH:
-                    sprintf(lineBuffer + x * 4 + 1, " v ");
+                    sprintf(stringBuffer + writePos, " v ");
                     break;
                 case WEST:
-                    sprintf(lineBuffer + x * 4 + 1, " < ");
+                    sprintf(stringBuffer + writePos, " < ");
                     break;
                 }
+                writePos += 3;
                 continue;
             }
             if (world[y][x]->distance <= 999)
             {
                 if (world[y][x]->distance < 10)
                 {
-                    sprintf(lineBuffer + x * 4 + 1, " %u ", world[y][x]->distance); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, " %u ", world[y][x]->distance); // Use exactly 3 spaces for the number
                 }
                 else if (world[y][x]->distance < 100)
                 {
-                    sprintf(lineBuffer + x * 4 + 1, " %u", world[y][x]->distance); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, " %u", world[y][x]->distance); // Use exactly 3 spaces for the number
                 }
                 else
                 {
-                    sprintf(lineBuffer + x * 4 + 1, "%u", world[y][x]->distance); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, "%u", world[y][x]->distance); // Use exactly 3 spaces for the number
                 }
             }
             else
             {
-                sprintf(lineBuffer + x * 4 + 1, "inf");
+                sprintf(stringBuffer + writePos, "inf"); // Use exactly 3 spaces for the number
             }
+            writePos += 3;
         }
 
-        lineBuffer[MAZE_SIZE * 4] = world[y][MAZE_SIZE - 1]->east ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;
-        lineBuffer[MAZE_SIZE * 4 + 1] = '\n'; // Newline character for UART transmission
-        lineBuffer[MAZE_SIZE * 4 + 2] = '\0'; // Null-terminate the string
-        UART_TX1String(lineBuffer);
+        stringBuffer[writePos++] = world[y][MAZE_SIZE - 1]->east ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;
+        stringBuffer[writePos++] = '\n'; // Newline character for UART transmission
     }
 
     // Finally, handle the south walls for the last row
     for (int x = 0; x < MAZE_SIZE; x++)
     {
-        lineBuffer[x * 4] = UART_MAZE_PIN_CHAR;
-        lineBuffer[x * 4 + 1] = lineBuffer[x * 4 + 2] = lineBuffer[x * 4 + 3] =
-            world[MAZE_SIZE - 1][x]->south ? *UART_MAZE_HWALL_CHARS : *UART_MAZE_NO_HWALL_CHARS;
+        stringBuffer[writePos++] = UART_MAZE_PIN_CHAR;
+        sprintf(stringBuffer + writePos, world[MAZE_SIZE - 1][x]->south ? UART_MAZE_HWALL_CHARS : UART_MAZE_NO_HWALL_CHARS);
+        writePos += 3;
     }
-    lineBuffer[MAZE_SIZE * 4] = UART_MAZE_PIN_CHAR;
-    lineBuffer[MAZE_SIZE * 4 + 1] = '\n'; // Newline character for UART transmission
-    lineBuffer[MAZE_SIZE * 4 + 2] = '\0'; // Null-terminate the string
-    UART_TX1String(lineBuffer);
+    stringBuffer[writePos++] = UART_MAZE_PIN_CHAR;
+    stringBuffer[writePos++] = '\n'; // Newline character for UART transmission
+    stringBuffer[writePos++] = '\0'; // Null-terminate the string
+    UART_TX1String(stringBuffer);
 }
 
 void UART_TX1SendDebugStatus(int8_t status)
