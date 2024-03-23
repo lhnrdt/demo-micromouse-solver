@@ -14,12 +14,13 @@
 #include "PLL.h"
 #include <libpic30.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 CommandList *commmandList;
 
 int addNextMove()
 {
-    IO_LED1 = !IO_LED1;
+    IO_LED_AMBER = !IO_LED_AMBER;
     UART_TX1String("Adding next move\n");
     Vector2 position = state_getPosition();
     Direction direction = state_getDirection();
@@ -31,7 +32,7 @@ int addNextMove()
 
     if ((currentCell->posX == MAZE_GOAL_X || currentCell->posX == (MAZE_SIZE - 1 - MAZE_GOAL_X)) && (currentCell->posY == MAZE_GOAL_Y || currentCell->posY == (MAZE_SIZE - 1 - MAZE_GOAL_Y)))
     {
-        IO_LED2 = LEDON;
+        IO_LED_GREEN = LEDON;
         UART_TX1String("-- Goal reached --\n");
         return 1;
     }
@@ -70,7 +71,7 @@ int addNextMove()
     char buffer[64];
     sprintf(buffer, "Moving %d mm in direction %d from (%f,%f)\n", (int)MAZE_CELL_SIZE - distance_correction, nextDirection, (double)position.x, (double)position.y);
     UART_TX1String(buffer);
-    
+
     if (nextDirection == direction)
     {
         moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction));

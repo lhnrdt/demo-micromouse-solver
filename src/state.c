@@ -137,9 +137,6 @@ void state_updateAngle(float angle)
 {
     estimatedAngle = angle + movingDirection * M_PI / 2;
 
-    // Check if we are relativly close to a straight angle
-    float currentAngle = robotState.theta - movingDirection * M_PI / 2;
-
     if (SENSOR_FRONT > 100)
     {
         robotState.theta = estimatedAngle;

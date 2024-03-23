@@ -41,20 +41,6 @@
 
 CommandList *commandList;
 
-int SpinTest()
-{
-    if (movement_TurnClockwise(90) == 1)
-    {
-        __delay_ms(1500);
-    }
-    return 0;
-}
-
-int executeMoveCommands()
-{
-    return moveCommands_executeAll(commandList);
-}
-
 int sensorStream()
 {
     // to start: ble-serial -d 40:84:32:50:91:0F -r 49535343-1e4d-4bd9-ba61-23c647249616 -w 49535343-8841-43f4-a8d4-ecbe34729bb3
@@ -86,7 +72,7 @@ int sensorStream()
         // angleController.lastError,
     };
 
-    float estimatedAngle = getEstimatedAngle();
+    float estimatedAngle = state_getEstimatedAngle();
 
     Direction direction = state_getDirection();
 
@@ -102,59 +88,21 @@ int sensorStream()
     return 0;
 }
 
-void addCommands()
-{
-    moveCommands_init(&commandList);
-    moveCommands_append(commandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE));
-    moveCommands_append(commandList, WAIT_MS(1000));
-    moveCommands_append(commandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE));
-    moveCommands_append(commandList, WAIT_MS(1000));
-    moveCommands_append(commandList, TURN_LEFT);
-}
-
 void startProgram()
 {
+    // turn the sensors on
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
 
     __delay_ms(500);
 
-    IO_LED4 = LEDOFF;
-
+    IO_LED_RED = LEDOFF;
     exploration_exploreMaze();
-}
-
-int streamPosition()
-{
-
-    float x, y, theta;
-    state_get(&x, &y, &theta);
-
-    float floatData[] = {
-        x,
-        y,
-        theta,
-    };
-
-    Cell *cell = world_getCell(x, y);
-
-    int intData[] = {
-        cell->posX,
-        cell->posY,
-    };
-
-    UART_TX1(FRAME_MARKER);
-    UART_TX1(VISUALIZER_FRAME_START);
-    UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
-    UART_sendVisualizerPacket((uint8_t *)intData, sizeof(intData));
-    UART_TX1(FRAME_END_MARKER);
-    return 0;
 }
 
 int main()
 {
     boot_setup();
-    // __delay_ms(100);
 
     UART_TX1ClearTerminal();
     UART_TX1ClearVisualizer();
@@ -162,11 +110,10 @@ int main()
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
 
-    IO_LED1 = LEDOFF;
-    IO_LED2 = LEDOFF;
-    IO_LED3 = LEDOFF;
-    IO_LED4 = LEDON;
-
+    IO_LED_AMBER = LEDOFF;
+    IO_LED_GREEN = LEDOFF;
+    IO_LED_YELLOW = LEDOFF;
+    IO_LED_RED = LEDON;
     IO_LED_FRONT = LEDON;
 
     switches_registerSW1Callback(&startProgram);

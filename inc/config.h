@@ -87,10 +87,10 @@
 /* LED defines */
 #define IO_LED_FRONT LATAbits.LATA4 // Front LED pin
 #define IO_LED_BACK LATBbits.LATB9  // Back LED pin
-#define IO_LED1 LATAbits.LATA9      // LED1 pin
-#define IO_LED2 LATCbits.LATC3      // LED2 pin
-#define IO_LED3 LATCbits.LATC4      // LED3 pin
-#define IO_LED4 LATCbits.LATC5      // LED4 pin
+#define IO_LED_AMBER LATAbits.LATA9      // LED1 pin
+#define IO_LED_GREEN LATCbits.LATC3      // LED2 pin
+#define IO_LED_YELLOW LATCbits.LATC4      // LED3 pin
+#define IO_LED_RED LATCbits.LATC5      // LED4 pin
 #define LEDON 1                     // LED is on when the pin is low
 #define LEDOFF 0                    // LED is off when the pin is high
 
