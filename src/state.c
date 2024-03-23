@@ -146,49 +146,49 @@ void state_updateAngle(float angle)
 void state_updateOffset(float offset)
 {
 
-    switch (movingDirection)
-    {
-    case NORTH:
-    {
-        float robotPos = robotState.y / MAZE_CELL_SIZE;
-        float delta = offset - robotPos;
-        if (delta < POS_TOLERANCE)
-        {
-            robotState.y -= delta;
-        }
-        break;
-    }
-    case EAST:
-    {
-        float robotPos = robotState.x / MAZE_CELL_SIZE;
-        float delta = offset - robotPos;
-        if (delta < POS_TOLERANCE)
-        {
-            robotState.x += delta;
-        }
-        break;
-    }
-    case SOUTH:
-    {
-        float robotPos = robotState.y / MAZE_CELL_SIZE;
-        float delta = offset - robotPos;
-        if (delta < POS_TOLERANCE)
-        {
-            robotState.y += delta;
-        }
-        break;
-    }
-    case WEST:
-    {
-        float robotPos = robotState.x / MAZE_CELL_SIZE;
-        float delta = offset - robotPos;
-        if (delta < POS_TOLERANCE)
-        {
-            robotState.x -= delta;
-        }
-        break;
-    }
-    }
+    // switch (movingDirection)
+    // {
+    // case NORTH:
+    // {
+    //     float robotPos = robotState.y / MAZE_CELL_SIZE;
+    //     float delta = offset - robotPos;
+    //     if (delta < POS_TOLERANCE)
+    //     {
+    //         robotState.y -= delta;
+    //     }
+    //     break;
+    // }
+    // case EAST:
+    // {
+    //     float robotPos = robotState.x / MAZE_CELL_SIZE;
+    //     float delta = offset - robotPos;
+    //     if (delta < POS_TOLERANCE)
+    //     {
+    //         robotState.x += delta;
+    //     }
+    //     break;
+    // }
+    // case SOUTH:
+    // {
+    //     float robotPos = robotState.y / MAZE_CELL_SIZE;
+    //     float delta = offset - robotPos;
+    //     if (delta < POS_TOLERANCE)
+    //     {
+    //         robotState.y += delta;
+    //     }
+    //     break;
+    // }
+    // case WEST:
+    // {
+    //     float robotPos = robotState.x / MAZE_CELL_SIZE;
+    //     float delta = offset - robotPos;
+    //     if (delta < POS_TOLERANCE)
+    //     {
+    //         robotState.x -= delta;
+    //     }
+    //     break;
+    // }
+    // }
 }
 void state_updatePosition()
 {

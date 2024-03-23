@@ -22,6 +22,9 @@ typedef struct
 
 static ProtocolHashTable protocol;
 
+/**
+ * Hash function for the protocol handler.
+ */
 size_t hash(const char *key)
 {
     unsigned long value = 0;
@@ -35,7 +38,7 @@ size_t hash(const char *key)
     return value % PROTOCOL_HASH_TABLE_SIZE;
 }
 
-void protocol_registerCommand(const char *name, ProtocolFunction *execute)
+void protocol_registerCommand(const char *name, ProtocolFunction execute)
 {
     size_t bucket = hash(name);
     ProtocolNode *newNode = (ProtocolNode *)malloc(sizeof(ProtocolNode));
@@ -85,7 +88,16 @@ void protocol_executeCommand(char *command)
     if (execute != NULL)
     {
         execute(argc, argv);
-        sprintf(response, "Command executed: %s\n", argv[0]);
+
+        // echo the command and arguments
+        sprintf(response, "Success: %s", argv[0]);
+        for (int i = 1; i < argc; i++)
+        {
+            strcat(response, " ");
+            strcat(response, argv[i]);
+        }
+        strcat(response, "\n");
+
         UART_TX1String(response);
     }
     else

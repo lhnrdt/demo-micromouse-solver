@@ -12,6 +12,6 @@
 #ifndef EXPLORATION_H
 #define EXPLORATION_H
 
-void exploration_exploreMaze();
+void exploration_exploreMaze(float rpm);
 
 #endif /* EXPLORATION_H */

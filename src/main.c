@@ -38,6 +38,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <xc.h>
 
 CommandList *commandList;
@@ -89,16 +91,33 @@ int sensorStream()
     return 0;
 }
 
-void startProgram()
+void reset(int argc, char *argv[])
+{
+    __asm__("reset");
+}
+
+void startProgram(int argc, char *argv[])
 {
     // turn the sensors on
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
 
-    __delay_ms(500);
-
     IO_LED_RED = LEDOFF;
-    exploration_exploreMaze();
+    float rpm;
+    if (argc > 1)
+    {
+        rpm = atof(argv[1]);
+    }
+    else
+    {
+        rpm = 80.0;
+    }
+    exploration_exploreMaze(rpm);
+}
+
+void startProgramCallback()
+{
+    startProgram(1, (char *[]){"start", "80.0"});
 }
 
 void toggleLED(int argc, char *argv[])
@@ -117,12 +136,24 @@ void toggleLED(int argc, char *argv[])
         UART_TX1String("Invalid color\n");
 }
 
+void sensorStreamManager(int argc, char *argv[])
+{
+    bool start = strcmp(argv[1], "start") == 0;
+    if (start)
+        timers_startTimer(3);
+    else
+        timers_stopTimer(3);
+}
+
 int main()
 {
     boot_setup();
 
-    UART_TX1ClearTerminal();
-    UART_TX1ClearVisualizer();
+    // register protocol commands
+    protocol_registerCommand("led", &toggleLED);
+    protocol_registerCommand("start", &startProgram);
+    protocol_registerCommand("sensorstream", &sensorStreamManager);
+    protocol_registerCommand("reset", &reset);
 
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
@@ -133,18 +164,15 @@ int main()
     IO_LED_RED = LEDON;
     IO_LED_FRONT = LEDON;
 
-    switches_registerSW1Callback(&startProgram);
+    switches_registerSW1Callback(&startProgramCallback);
 
     timers_initTimerInMS(2, 5);
     timers_registerTimerCallback(2, &QEI_updateRPM);
     timers_registerTimerCallback(2, &state_update);
     timers_startTimer(2);
 
-    // timers_initTimerInMS(3, 40);
-    // timers_registerTimerCallback(3, &sensorStream);
-    // timers_startTimer(3);
-
-    protocol_registerCommand("led", (ProtocolFunction *)&toggleLED);
+    timers_initTimerInMS(3, 40);
+    timers_registerTimerCallback(3, &sensorStream);
 
     while (1) {}
 

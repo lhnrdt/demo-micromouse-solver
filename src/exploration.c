@@ -75,28 +75,28 @@ int addNextMove()
     if (nextDirection == direction)
     {
         moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction));
-        moveCommands_append(commmandList, WAIT_MS(500));
+        moveCommands_append(commmandList, WAIT_MS(400));
     }
     else if (nextDirection == (direction + 1) % 4)
     {
         moveCommands_append(commmandList, TURN_LEFT);
-        moveCommands_append(commmandList, WAIT_MS(500));
+        moveCommands_append(commmandList, WAIT_MS(400));
         moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction));
-        moveCommands_append(commmandList, WAIT_MS(500));
+        moveCommands_append(commmandList, WAIT_MS(400));
     }
     else if (nextDirection == (direction + 2) % 4)
     {
         moveCommands_append(commmandList, TURN_AROUND);
-        moveCommands_append(commmandList, WAIT_MS(500));
-        moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction - BRAKING_DISTANCE));
-        moveCommands_append(commmandList, WAIT_MS(500));
+        moveCommands_append(commmandList, WAIT_MS(400));
+        moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction));
+        moveCommands_append(commmandList, WAIT_MS(400));
     }
     else if (nextDirection == (direction + 3) % 4)
     {
         moveCommands_append(commmandList, TURN_RIGHT);
-        moveCommands_append(commmandList, WAIT_MS(500));
-        moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction - BRAKING_DISTANCE));
-        moveCommands_append(commmandList, WAIT_MS(500));
+        moveCommands_append(commmandList, WAIT_MS(400));
+        moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction));
+        moveCommands_append(commmandList, WAIT_MS(400));
     }
 
     return 0;
@@ -111,9 +111,9 @@ int exploration_callback()
     return 0;
 }
 
-void exploration_exploreMaze()
+void exploration_exploreMaze(float rpm)
 {
-    movement_setRPM(80.0);
+    movement_setRPM(rpm);
     moveCommands_init(&commmandList);
     timers_initTimerInMS(1, 5);
     timers_registerTimerCallback(1, &exploration_callback);
