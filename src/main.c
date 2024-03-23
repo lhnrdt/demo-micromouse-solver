@@ -180,20 +180,6 @@ int main()
     timers_registerTimerCallback(3, &sensorStream);
     timers_startTimer(3);
 
-    // world_init();
-    // world_floodFill(3, 3);
-    // Vector2 position = state_getPosition();
-    // Cell* cell = world_getCell(position.x, position.y);
-    // Direction direction = state_getDirection();
-    // UART_TX1World(world_maze, cell->posX, cell->posY, direction);
-
-    // // set east wall of cell 0,0
-    // world_setWalls(3, 3, true, true, true, true);
-
-    // world_floodFill(3, 3);
-    // UART_TX1World(world_maze);
-
-    // __delay_ms(500);
     while (1) {}
 
     return 0;
