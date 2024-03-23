@@ -37,18 +37,18 @@ int moveCommands_append(CommandList *list, MovementCallback movement, int argume
     return 0;
 }
 
-// Helper function to remove the head of the list
-void removeHead(CommandList *list, CommandNode *command)
+void removeCommand(CommandList *list, CommandNode *command)
 {
-    CommandNode *next = command->next; // Save the next pointer
-    free(command);                     // Free the memory of the command
-    list->head = next;                 // Set the head to the next command
+    CommandNode *next = command->next;
+    free(command);
+    list->head = next;
 }
 
-int moveCommands_executeAll(CommandList* list){
+int moveCommands_executeAll(CommandList *list)
+{
 
     if (list == NULL) return 1;
-    CommandNode* current = list->head;
+    CommandNode *current = list->head;
     if (current == NULL) return 1;
     if (current->movement(current->argument)) removeCommand(list, current);
     return 0;
