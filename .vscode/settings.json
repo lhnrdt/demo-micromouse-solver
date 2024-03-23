@@ -2,6 +2,8 @@
     "files.associations": {
         "state.h": "c",
         "config.h": "c",
-        "movement.h": "c"
+        "movement.h": "c",
+        "simulation.h": "c",
+        "switches.h": "c"
     }
 }

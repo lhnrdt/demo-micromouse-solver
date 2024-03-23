@@ -149,7 +149,7 @@
 #define MOTORS_RPM_TO_VOLTAGE_CONSTANT_LEFT 0.03125  // Constant to convert RPM to voltage [V/RPM]
 #define MOTORS_RPM_TO_VOLTAGE_CONSTANT_RIGHT 0.03045 // Constant to convert RPM to voltage [V/RPM]
 #define MOTORS_MAX_V 6.0                             // Max voltage of Motor [V]
-#define MOTORS_MAX_RPM 200                           // Max RPM of Motor [RPM]
+#define MOTORS_MAX_RPM 180                           // Max RPM of Motor [RPM]
 
 /* Motors PID Defines*/
 #define MOTORS_PID_LEFT_ID 0
@@ -169,6 +169,7 @@
 #define ROBOT_WHEEL_DIAMETER 60.0               // Diameter of the wheels [mm]
 #define ROBOT_WHEEL_SPACING 94.0                // Distance between the wheels [mm]
 #define ROBOT_SENSOR_AXIS_OFFSET 35.0           // Length of the robot [mm]
+#define BRAKING_DISTANCE 5.0                   // Distance to stop the robot [mm]
 
 /*  Simulation defines */
 #define SIM_SIMULATION_MODE 0        // Simulation mode enabled
