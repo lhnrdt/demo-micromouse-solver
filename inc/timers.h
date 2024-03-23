@@ -41,7 +41,7 @@
 typedef int (*TimerCallback)(void);
 
 /**
- * Registers a callback function for the Timer 
+ * Registers a callback function for the Timer
  * @param timerNumber timer number
  */
 void timers_registerTimerCallback(size_t timerNumber, TimerCallback callback);

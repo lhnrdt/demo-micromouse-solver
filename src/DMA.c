@@ -1,6 +1,5 @@
 #include "DMA.h"
 #include "IO.h"
-#include "cBuffer.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -33,8 +32,8 @@ void DMA_initUARTtoDMA(void)
     DMA0CNT = DMA_UART_TRIGGER_CNT;                              // buffer size (id, 2 bytes of data)
 
     // Interrupt settings
-    IFS0bits.DMA0IF = 0; // Clear DMA interrupt flag
-    IEC0bits.DMA0IE = 1; // enable interrupt to keep track of which buffer is being written to
+    IFS0bits.DMA0IF = 0;                 // Clear DMA interrupt flag
+    IEC0bits.DMA0IE = 1;                 // enable interrupt to keep track of which buffer is being written to
     IPC1bits.DMA0IP = DMA_UART_PRIORITY; // set priority of interrupt
 
     DMA0CONbits.CHEN = 1; // enable channel
@@ -50,8 +49,8 @@ void DMA_initADC1toDMA(void)
     DMA4CNT = DMA_ADC1_TRIGGER_CNT;
 
     // Interrupt settings
-    IFS2bits.DMA4IF = 0;  // Clear DMA interrupt
-    IEC2bits.DMA4IE = 0;  // disable interrupt
+    IFS2bits.DMA4IF = 0;                 // Clear DMA interrupt
+    IEC2bits.DMA4IE = 0;                 // disable interrupt
     IPC11bits.DMA4IP = DMA_ADC_PRIORITY; // set priority of interrupt
 
     DMA4CONbits.CHEN = 1; // enable channel

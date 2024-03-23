@@ -1,67 +1,55 @@
 #include "moveCommands.h"
+#include "IO.h"
+#include "config.h"
 #include "movement.h"
 #include <stdlib.h> // for malloc, free
 
+int moveCommands_init(CommandList **list_ptr)
+{
+    *list_ptr = malloc(sizeof(CommandList)); // Allocate memory for the list
+    if (*list_ptr == NULL) return 1;         // Check if the allocation was successful
 
-void moveCommands_init(CommandList* list){
-    if (list->commands != NULL)
-    {
-        free(list->commands);
-    }
-    list->size = 0;
-    list->capacity = 1; // Start with some initial capacity
+    (*list_ptr)->head = NULL; // Initialize the head pointer
+    (*list_ptr)->tail = NULL; // Initialize the tail pointer
 
-    list->commands = malloc(list->capacity * sizeof(Command));
-
-    if (list->commands == NULL)
-    {
-        // Memory allocation failed (not enough space on heap)
-        while (1) {}
-    }
+    return 0; // Return 0 on success
 }
 
-void moveCommands_ensureCapacity(CommandList* list)
+int moveCommands_append(CommandList *list, MovementCallback movement, int argument)
 {
-    if (list->size == list->capacity)
-    {
-        list->capacity *= 2; // Double the capacity
-        list->commands = realloc(list->commands, list->capacity * sizeof(Command));
+    CommandNode *newCommand = malloc(sizeof(CommandNode)); // Allocate memory for the new command
+    if (newCommand == NULL) return 1;                      // Check if the allocation was successful
+
+    newCommand->movement = movement; // Set the movement function
+    newCommand->argument = argument; // Set the argument
+    newCommand->next = NULL;         // Set the next pointer to NULL
+
+    if (list->head == NULL)
+    {                            // If the list is empty
+        list->head = newCommand; // Set the head to the new command
+        list->tail = newCommand; // Set the tail to the new command
     }
-}
-
-void moveCommands_append(CommandList* list, int commandType, float argument_1, int argument_2, int argument_3)
-{
-    moveCommands_ensureCapacity(list);
-    list->commands[list->size] = (Command){commandType, argument_1, argument_2, argument_3};
-    list->size++;
-}
-
-int moveCommands_executeAll(CommandList* list)
-{
-    static int currentCommand = 0;
-    if (currentCommand < list->size)
-    {
-        switch (list->commands[currentCommand].commandType)
-        {
-        case MOVE_FORWARD:
-            currentCommand += movement_forwardUntilSpacing(list->commands[currentCommand].argument_1, list->commands[currentCommand].argument_2, list->commands[currentCommand].argument_3);
-            return 0;
-        case TURN:
-            currentCommand += movement_TurnClockwise(list->commands[currentCommand].argument_1);
-            return 0;
-        case WAIT:
-            currentCommand += movement_waitInMS(list->commands[currentCommand].argument_1);
-            return 0;
-        }
+    else
+    {                                  // If the list is not empty
+        list->tail->next = newCommand; // Set the next pointer of the current tail to the new command
+        list->tail = newCommand;       // Set the tail to the new command
     }
-    currentCommand = 0;
-    return 1;
+    return 0;
 }
 
-void moveCommands_free(CommandList* list)
+void removeCommand(CommandList *list, CommandNode *command)
 {
-    free(list->commands);
-    list->commands = NULL;
-    list->size = 0;
-    list->capacity = 0;
+    CommandNode *next = command->next;
+    free(command);
+    list->head = next;
+}
+
+int moveCommands_executeAll(CommandList *list)
+{
+
+    if (list == NULL) return 1;
+    CommandNode *current = list->head;
+    if (current == NULL) return 1;
+    if (current->movement(current->argument)) removeCommand(list, current);
+    return 0;
 }

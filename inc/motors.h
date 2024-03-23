@@ -7,6 +7,7 @@
 
 #ifndef MOTORS_H
 #define MOTORS_H
+#include "PID.h"
 
 #if SIM_SIMULATION_MODE
 #include "UART.h"
@@ -21,8 +22,8 @@
 #define BRAKE_MOTOR_RIGHT() hBridge_brakeMotor2();
 #endif
 
-extern float motors_desiredRPMLeft;
-extern float motors_desiredRPMRight;
+extern PIDController motorLeftPID;  // PID controller for motor 1
+extern PIDController motorRightPID; // PID controller for motor 2
 
 /**
  * @brief Initializes the motors.

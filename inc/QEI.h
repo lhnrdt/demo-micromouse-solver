@@ -11,8 +11,8 @@
 #include "config.h"
 
 #if SIM_SIMULATION_MODE == 1
-#define ENCODER_LEFT simulation_getSensorReading(5)      // left encoder reading
-#define ENCODER_RIGHT simulation_getSensorReading(6)     // right encoder readingxs
+#define ENCODER_LEFT simulation_getSensorReading(5)  // left encoder reading
+#define ENCODER_RIGHT simulation_getSensorReading(6) // right encoder readingxs
 #else
 #define ENCODER_LEFT QEI_getAngleLeft()
 #define ENCODER_RIGHT QEI_getAngleRight()
@@ -23,7 +23,7 @@
 
 typedef struct
 {
-    long fullRotations;  // Full rotations 
+    long fullRotations; // Full rotations
     float RPM;          // Last calculated RPM
 } QEIState;
 
@@ -34,6 +34,10 @@ typedef struct
  * It should be called before using any QEI-related functionality.
  */
 void QEI_setup(void);
+
+long QEI_getEncoderTicksLeft(void);
+
+long QEI_getEncoderTicksRight(void);
 
 /**
  * @brief Get the absolute angle in degrees for QEI1.

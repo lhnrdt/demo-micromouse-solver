@@ -1,14 +1,18 @@
 #include "movement.h"
-#include "sensors.h"
-#include "stdint.h"
 #include "PID.h"
-#include "math.h"
-#include "config.h"
-#include "motors.h"
 #include "QEI.h"
-#include "timers.h"
 #include "UART.h"
+#include "config.h"
 #include "globalTimer.h"
+#include "math.h"
+#include "motors.h"
+#include "sensors.h"
+#include "state.h"
+#include "stdint.h"
+#include "timers.h"
+#include "transformation.h"
+#include "world.h"
+#include <stdlib.h>
 
 #define COSINE_ANGLE 0.7071067
 #define SINE_ANGLE 0.7071067
@@ -19,15 +23,25 @@ PIDController offsetController;
 PIDController rotationControllerLeft;
 PIDController rotationControllerRight;
 
+PIDController distanceController;
+
+uint8_t leftSensor = 0;
+uint8_t diagonalLeftSensor = 0;
+uint8_t frontSensor = 0;
+uint8_t diagonalRightSensor = 0;
+uint8_t rightSensor = 0;
+
+float targetRPM = 100;
+
 /**
  * @brief Calculates the angle of the robot using the side and diagonal sensors
  * @param sideSensor The reading of the side sensor
  * @param diagonalSensor The reading of the diagonal sensor
  * @return The angle of the robot
  */
-int calculateAngleError(int16_t sideSensor, int16_t diagonalSensor, float* angleError)
+int calculateAngleError(int16_t sideSensor, int16_t diagonalSensor, float *angleError)
 {
-    if (sideSensor == 255 || diagonalSensor == 255)
+    if (!sideSensor || !diagonalSensor)
     {
         return 0;
     }
@@ -54,16 +68,16 @@ int calculateAngleError(int16_t sideSensor, int16_t diagonalSensor, float* angle
  * @param angle The angle of the robot
  * @return The offset of the robot
  */
-int calculateOffset(int16_t sideSensor, float angle, float* offsetError)
+int calculateOffset(int16_t sideSensor, float angle, float *offsetError)
 {
-    if (sideSensor == 255)
+    if (!sideSensor)
     {
         return 0;
     }
     // Calculate the offset using the side sensor and the angle
     float offset = (sideSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE) * cos(angle);
 
-    //Caluclate Distance from Center Line
+    // Caluclate Distance from Center Line
     offset = offset - (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
 
     // Store in pointer
@@ -77,91 +91,276 @@ int calculateOffset(int16_t sideSensor, float angle, float* offsetError)
  * @param desiredRPM The desired RPM
  * @return The clamped correction RPM
  */
-float clampCorrection(float correctionRPM, float desiredRPM)
+float clampCorrection(float correctionRPM)
 {
     // Check if the correction RPM is greater than the maximum RPM
-    if (fabs(correctionRPM) + fabs(desiredRPM) > MOTORS_MAX_RPM)
+    if (fabs(correctionRPM) + fabs(targetRPM) > MOTORS_MAX_RPM)
     {
         // Limit the correction RPM to the maximum RPM minus the desired RPM and multiply by -1 if the desired RPM is negative else by 1
-        float clampedCorrectionRPM = (MOTORS_MAX_RPM - fabs(desiredRPM)) * (correctionRPM < 0 ? -1 : 1);
+        float clampedCorrectionRPM = (MOTORS_MAX_RPM - fabs(targetRPM)) * (correctionRPM < 0 ? -1 : 1);
         return clampedCorrectionRPM;
     }
     return correctionRPM;
 }
 
-float processMeasurments(){
+void preProcessSensors()
+{
 
-    float angleCorrection = 0.0;
-    float offsetCorrection = 0.0;
+    // Define the struct for the cell readings
+    typedef struct
+    {
+        bool front;
+        bool right;
+        bool back;
+        bool left;
+    } CellReading;
 
-    float angleErrorLeft = 0.0;
-    float angleErrorRight = 0.0;
+    leftSensor = 0;
+    diagonalLeftSensor = 0;
+    frontSensor = 0;
+    diagonalRightSensor = 0;
+    rightSensor = 0;
 
-    float angleError = 0.0;
+    Vector2 sensorCenter = state_getSensorCenterPosition(); // Get the position of the sensor center
+    float angle = state_getAngle();                         // Get the angle of the robot
 
-    int succesAngleLeft = calculateAngleError(SENSOR_LEFT, SENSOR_DIAG_LEFT, &angleErrorLeft);
-    int succesAngleRight = calculateAngleError(SENSOR_RIGHT, SENSOR_DIAG_RIGHT, &angleErrorRight);
+    CellReading currentCellReading; // The current cell reading
+    CellReading nextCellReading;    // The next cell reading
 
-    if (succesAngleLeft && succesAngleRight){
-        angleError = (angleErrorLeft - angleErrorRight) / 2;
+    float cellX = sensorCenter.x / MAZE_CELL_SIZE; // The x coordinate of the cell
+    float cellY = sensorCenter.y / MAZE_CELL_SIZE; // The y coordinate of the cell
+
+    float cellPercent; // The percentage of the cell, that the robot is in - used for diagonal sensors
+
+    if (angle < M_PI / 4 || angle > 7 * M_PI / 4)
+    {
+        // Currently facing south
+        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell *nextCell = world_getCell(sensorCenter.x + MAZE_CELL_SIZE, sensorCenter.y);
+
+        // Front - Right - Back - Left
+        // South - West - North - East
+        currentCellReading = (CellReading){currentCell->south, currentCell->west, currentCell->north, currentCell->east};
+        nextCellReading = (CellReading){nextCell->south, nextCell->west, nextCell->north, nextCell->east};
+
+        cellPercent = cellX - (int)cellX + 0.5;
     }
-    else if (succesAngleLeft){
+    else if (angle < 3 * M_PI / 4)
+    {
+        // Currently facing east
+        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell *nextCell = world_getCell(sensorCenter.x, sensorCenter.y + MAZE_CELL_SIZE);
+
+        // Front - Right - Back - Left
+        // East - South - West - North
+        currentCellReading = (CellReading){currentCell->east, currentCell->south, currentCell->west, currentCell->north};
+        nextCellReading = (CellReading){nextCell->east, nextCell->south, nextCell->west, nextCell->north};
+
+        cellPercent = cellY - (int)cellY + 0.5;
+    }
+    else if (angle < 5 * M_PI / 4)
+    {
+        // Currently facing north
+        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell *nextCell = world_getCell(sensorCenter.x - MAZE_CELL_SIZE, sensorCenter.y);
+
+        // Front - Right - Back - Left
+        // North - East - South - West
+        currentCellReading = (CellReading){currentCell->north, currentCell->east, currentCell->south, currentCell->west};
+        nextCellReading = (CellReading){nextCell->north, nextCell->east, nextCell->south, nextCell->west};
+
+        cellPercent = 1 - (cellX - (int)cellX + 0.5);
+    }
+    else
+    {
+        // Currently facing west
+        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
+        Cell *nextCell = world_getCell(sensorCenter.x, sensorCenter.y - MAZE_CELL_SIZE);
+
+        // Front - Right - Back - Left
+        // West - North - East - South
+        currentCellReading = (CellReading){currentCell->west, currentCell->north, currentCell->east, currentCell->south};
+        nextCellReading = (CellReading){nextCell->west, nextCell->north, nextCell->east, nextCell->south};
+
+        cellPercent = 1 - (cellY - (int)cellY + 0.5);
+    }
+
+    if (currentCellReading.left)
+    {
+        leftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
+    }
+    if (currentCellReading.right)
+    {
+        rightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
+    }
+    if (cellPercent < 0.6)
+    {
+        diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
+        if (currentCellReading.left)
+        {
+            diagonalLeftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
+        }
+        if (currentCellReading.right)
+        {
+            diagonalRightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
+        }
+    }
+    else
+    {
+        if (!currentCellReading.front && nextCellReading.left)
+        {
+            diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
+        }
+        if (!currentCellReading.front && nextCellReading.right)
+        {
+            diagonalRightSensor = SENSOR_DIAG_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_RIGHT;
+        }
+    }
+    if (currentCellReading.front)
+    {
+        frontSensor = SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
+    }
+}
+
+float calulateCorrection()
+{
+    float angleCorrection = 0.0;  // The angle correction RPM
+    float offsetCorrection = 0.0; // The offset correction RPM
+
+    float angleErrorLeft = 0.0;  // The angle error for the left sensor
+    float angleErrorRight = 0.0; // The angle error for the right sensor
+
+    float angleError = 0.0; // The combined angle error
+
+    int succesAngleLeft = calculateAngleError(leftSensor, diagonalLeftSensor, &angleErrorLeft);     // Calculate the angle error for the left sensor
+    int succesAngleRight = calculateAngleError(rightSensor, diagonalRightSensor, &angleErrorRight); // Calculate the angle error for the right sensor
+
+    // If the angle error is calculated for both sensors, calculate the combined angle error
+    if (succesAngleLeft && succesAngleRight)
+    {
+        angleError = (angleErrorLeft - angleErrorRight) / 2;
+        if (fabs(angleErrorLeft + angleErrorRight) < 0.2)
+        {
+            state_updateAngle(angleError);
+        }
+    }
+    // If the angle error is calculated for the left sensor, use the left angle error
+    else if (succesAngleLeft)
+    {
         angleError = angleErrorLeft;
     }
-    else if (succesAngleRight){
-        angleError = - angleErrorRight;
+    // If the angle error is calculated for the right sensor, use the right angle error
+    else if (succesAngleRight)
+    {
+        angleError = -angleErrorRight;
     }
 
-    float offsetError = 0.0;
+    float offsetError = 0.0; // Calculate the offset error
 
-    if (succesAngleLeft || succesAngleRight){
-        float offsetErrorLeft = 0.0;
-        float offsetErrorRight = 0.0;
+    // If there is a succesful angle error from either sensor, calculate the offset error using the angle error
+    if (succesAngleLeft || succesAngleRight)
+    {
 
-        int succesOffsetLeft = calculateOffset(SENSOR_LEFT, angleErrorLeft, &offsetErrorLeft);
-        int succesOffsetRight = calculateOffset(SENSOR_RIGHT, angleErrorRight, &offsetErrorRight);
+        float offsetErrorLeft = 0.0;  // The offset error for the left sensor
+        float offsetErrorRight = 0.0; // The offset error for the right sensor
 
-        if (succesOffsetLeft && succesOffsetRight){
+        int succesOffsetLeft = calculateOffset(leftSensor, angleErrorLeft, &offsetErrorLeft);     // Calculate the offset error for the left sensor
+        int succesOffsetRight = calculateOffset(rightSensor, angleErrorRight, &offsetErrorRight); // Calculate the offset error for the right sensor
+
+        // If the offset error is calculated for both sensors, calculate the combined offset error
+        if (succesOffsetLeft && succesOffsetRight)
+        {
             offsetError = (offsetErrorLeft - offsetErrorRight) / 2;
         }
-        else if (succesOffsetLeft){
+        // If the offset error is calculated for the left sensor, use the left offset error
+        else if (succesOffsetLeft)
+        {
             offsetError = offsetErrorLeft;
         }
-        else if (succesOffsetRight){
-            offsetError = - offsetErrorRight;
+        // If the offset error is calculated for the right sensor, use the right offset error
+        else if (succesOffsetRight)
+        {
+            offsetError = -offsetErrorRight;
         }
 
         angleCorrection = PID_update(&angleController, 0, angleError);
         offsetCorrection = PID_update(&offsetController, 0, offsetError);
-
-    }else if (SENSOR_LEFT != 255 && SENSOR_RIGHT != 255){
-        offsetError = SENSOR_LEFT - SENSOR_RIGHT;
-
-        angleCorrection = PID_update(&angleController, 0, 0);
-        offsetCorrection = PID_update(&offsetController, 0, offsetError);
-    }else if (SENSOR_LEFT != 255){
-        float offset = SENSOR_LEFT + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
-        float offsetError = offset - (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
-
-        angleCorrection = PID_update(&angleController, 0, 0);
-        offsetCorrection = PID_update(&offsetController, 0, offsetError);
     }
-    else if (SENSOR_RIGHT != 255){
-        float offset = SENSOR_RIGHT + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
-        float offsetError = - offset + (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
+    else
+    {
+        if (leftSensor && rightSensor)
+        {
+            offsetError = leftSensor - rightSensor;
+        }
+        else if (leftSensor)
+        {
+            float offset = leftSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
+            offsetError = offset - (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
+        }
+        else if (rightSensor)
+        {
+            float offset = rightSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
+            offsetError = -offset + (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
+        }
+        PID_reset(&angleController);
+        offsetCorrection = PID_update(&offsetController, 0, offsetError);
 
-        angleCorrection = PID_update(&angleController, 0, 0);
-        offsetCorrection = PID_update(&offsetController, 0, offsetError);
-    }else if (SENSOR_DIAG_LEFT != 255 && SENSOR_DIAG_RIGHT != 255){
-        offsetError = SENSOR_DIAG_LEFT - SENSOR_DIAG_RIGHT;
-        angleCorrection = PID_update(&angleController, 0, 0);
-        offsetCorrection = PID_update(&offsetController, 0, offsetError);
+        state_updateOffset(offsetError);
     }
 
     return angleCorrection + offsetCorrection;
 }
 
-int checkMinDistance(long leftEncoderAtStart, long rightEncoderAtStart, int minDistance){
+float processMeasurments()
+{
+    // preProcessSensors();
+
+    leftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
+    diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
+    frontSensor = SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
+    diagonalRightSensor = SENSOR_DIAG_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_RIGHT;
+    rightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
+
+    float correction = calulateCorrection();
+    return correction;
+}
+
+void movement_forwardControl(float desiredRPM)
+{
+
+    if (fabs(desiredRPM) > MOTORS_MAX_RPM * MOVEMENT_FORWARD_MAX_RPM_FACTOR)
+    {
+        // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
+        desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
+    }
+
+    float correctionRPM = processMeasurments();
+
+    // Clamp the correction RPM, so that the maximum RPM is not exceeded
+    float clampedCorrectionRPM = clampCorrection(correctionRPM);
+
+    float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
+    float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
+
+    // if (SENSOR_FRONT < 80)
+    // {
+
+    //     float factor = (float)(SENSOR_FRONT - 10) / 70.0;
+    //     if (factor < 0)
+    //     {
+    //         factor = 0;
+    //     }
+    //     desiredRPMLeft *= factor;
+    //     desiredRPMRight *= factor;
+    // }
+
+    // Drive the motors
+    motors_driveLeft(desiredRPMLeft);
+    motors_driveRight(desiredRPMRight);
+}
+
+int checkMinDistance(long leftEncoderAtStart, long rightEncoderAtStart, int minDistance)
+{
     int distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
     return distance > minDistance;
 }
@@ -173,32 +372,78 @@ void movement_init()
 
     PID_init(&rotationControllerLeft, MOVEMENT_PID_ROTATION_LEFT_ID, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_ACC, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT);
     PID_init(&rotationControllerRight, MOVEMENT_PID_ROTATION_RIGHT_ID, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_ACC, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT);
+
+    PID_init(&distanceController, MOVEMENT_PID_DISTANCE_ID, MOVEMENT_PID_DISTANCE_KP, MOVEMENT_PID_DISTANCE_KI, MOVEMENT_PID_DISTANCE_KD, MOVEMENT_PID_DISTANCE_SMOOTHING, MOVEMENT_PID_DISTANCE_MAX_ACC, targetRPM, -targetRPM);
 }
 
-int movement_forwardUntilSpacing(float desiredRPM, int mode, int spacings){
-    if (mode == 0){
-        if (SENSOR_FRONT < 40){
+void movement_setRPM(float desiredRPM)
+{
+    if (fabs(desiredRPM) > MOTORS_MAX_RPM * MOVEMENT_FORWARD_MAX_RPM_FACTOR)
+    {
+        // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
+        desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
+    }
+    targetRPM = desiredRPM;
+    distanceController.maxOutput = targetRPM;
+    distanceController.minOutput = -targetRPM;
+}
+
+int movement_forwardUntilDistance(int distance)
+{
+    static long leftEncoderAtStart = 0;
+    static long rightEncoderAtStart = 0;
+    static int goalReached = 1;
+
+    if (goalReached)
+    {
+        leftEncoderAtStart = ENCODER_LEFT;
+        rightEncoderAtStart = ENCODER_RIGHT;
+        goalReached = 0;
+        distanceController.setPoint = 0;
+    }
+
+    if (SENSOR_FRONT < 20)
+    {
+        motors_stop();
+        return 1;
+    }
+
+    if (checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, distance))
+    {
+        motors_stop();
+        goalReached = 1;
+        return 1;
+    }
+
+    movement_forwardControl(targetRPM);
+    return 0;
+}
+
+int movement_forwardUntilSpacing(int spacings)
+{
+    if (spacings == 0)
+    {
+        if (SENSOR_FRONT < 20)
+        {
             motors_stop();
             return 1;
         }
     }
-    else{
-        static int goalReached = 1; 
-        static int spacingsReached = 0; 
-        static int spacingActive = 0; 
+    else
+    {
+        static int goalReached = 1;
+        static int spacingsReached = 0;
+        static int spacingActive = 0;
 
-        static long leftEncoderAtStart = 0; 
-        static long rightEncoderAtStart = 0; 
-        int isSpacing = (mode == 1) ? (SENSOR_LEFT == 255): (SENSOR_RIGHT == 255);
-
-        IO_LED1 = SENSOR_LEFT == 255 ? LEDON : LEDOFF;
-        IO_LED2 = SENSOR_RIGHT == 255 ? LEDON : LEDOFF;
+        static long leftEncoderAtStart = 0;
+        static long rightEncoderAtStart = 0;
+        int isSpacing = (spacings <= 0) ? (SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM) : (SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM);
 
         if (goalReached)
         {
-            goalReached = 0; 
-            spacingsReached = 0; 
-            spacingActive = 0; 
+            goalReached = 0;
+            spacingsReached = 0;
+            spacingActive = 0;
         }
         if (isSpacing && !spacingActive)
         {
@@ -206,68 +451,53 @@ int movement_forwardUntilSpacing(float desiredRPM, int mode, int spacings){
             spacingsReached++;
             leftEncoderAtStart = ENCODER_LEFT;
             rightEncoderAtStart = ENCODER_RIGHT;
-
-        }else if (!isSpacing && spacingActive){
-            if (!checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 130)){
+            state_updatePosition();
+        }
+        else if (!isSpacing && spacingActive)
+        {
+            if (!checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 130))
+            {
                 spacingsReached--;
             }
             spacingActive = 0;
         }
 
-        if (spacingsReached == spacings && checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 90))
+        if (SENSOR_FRONT < 20)
+        {
+            motors_stop();
+            return 1;
+        }
+
+        if (spacingsReached == abs(spacings) && checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 90))
         {
             goalReached = 1;
             motors_stop();
             return 1;
         }
     }
-    movement_forward(desiredRPM);
+    movement_forwardControl(targetRPM);
     return 0;
 }
 
-void movement_forward(float desiredRPM){
-    
-    if (fabs(desiredRPM) > MOTORS_MAX_RPM * MOVEMENT_FORWARD_MAX_RPM_FACTOR)
-    {
-        // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
-        desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
-    }
-
-    float correctionRPM = processMeasurments();
-
-    // Clamp the correction RPM, so that the maximum RPM is not exceeded
-    float clampedCorrectionRPM = clampCorrection(correctionRPM, desiredRPM);
-
-    float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
-    float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
-
-    // Drive the motors
-    motors_driveLeft(desiredRPMLeft);
-    motors_driveRight(desiredRPMRight);
-}
-
-int movement_TurnClockwise(float angle)
+int movement_TurnClockwise(int angle)
 {
-    static int goalReached = 1; // 1 if the goal is reached, 0 otherwise
-    static long goalAngleLeft = 0; // The goal angle for the left motor
+    static int goalReached = 1;     // 1 if the goal is reached, 0 otherwise
+    static long goalAngleLeft = 0;  // The goal angle for the left motor
     static long goalAngleRight = 0; // The goal angle for the right motor
 
     // If the goal is reached, this is the first time the function is called
     if (goalReached)
     {
-        goalReached = 0; // Set the goalReached flag to 0
-        goalAngleLeft = ENCODER_LEFT + (long)(angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the left motor
-        goalAngleRight = ENCODER_RIGHT - (long)(angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the right motor
+        goalReached = 0;                                                                  // Set the goalReached flag to 0
+        goalAngleLeft = ENCODER_LEFT + (long)((float)angle * ROTATION_TO_WHEEL_FACTOR);   // Calculate the goal angle for the left motor
+        goalAngleRight = ENCODER_RIGHT - (long)((float)angle * ROTATION_TO_WHEEL_FACTOR); // Calculate the goal angle for the right motor
 
         // Reset the PID controllers
-        PID_reset(&rotationControllerLeft); // Reset the integrator for the left motor
+        PID_reset(&rotationControllerLeft);  // Reset the integrator for the left motor
         PID_reset(&rotationControllerRight); // Reset the integrator for the right motor
-
-        motors_resetIntegralLeft(); // Reset the integrator for the left motor
-        motors_resetIntegralRight(); // Reset the integrator for the right motor
     }
 
-    float currentErrorLeft = (ENCODER_LEFT - goalAngleLeft); // Calculate the current error for the left motor
+    float currentErrorLeft = (ENCODER_LEFT - goalAngleLeft);    // Calculate the current error for the left motor
     float currentErrorRight = (ENCODER_RIGHT - goalAngleRight); // Calculate the current error for the right motor
 
     // If the current error is less than the tolerance, the goal is reached
@@ -275,46 +505,35 @@ int movement_TurnClockwise(float angle)
     {
         goalReached = 1;
         motors_stop();
+        return 1;
     }
-    else
-    {
-        // Update the PID controllers
-        float desiredRPMLeft = PID_update(&rotationControllerLeft, 0.0, currentErrorLeft);
-        float desiredRPMRight = PID_update(&rotationControllerRight, 0.0, currentErrorRight);
+    // Update the PID controllers
+    float desiredRPMLeft = PID_update(&rotationControllerLeft, 0.0, currentErrorLeft);
+    float desiredRPMRight = PID_update(&rotationControllerRight, 0.0, currentErrorRight);
 
-        // Drive the motors
-        motors_driveLeft(desiredRPMLeft);
-        motors_driveRight(desiredRPMRight);
-    }
+    // Drive the motors
+    motors_driveLeft(desiredRPMLeft);
+    motors_driveRight(desiredRPMRight);
 
-    return goalReached;
+    return 0;
 }
 
-int movement_waitInMS(float timeInMs)
+int movement_waitInMS(int timeInMs)
 {
     static unsigned long startTime = 0; // The start time of the wait
-    static int goalReached = 1; // 1 if the goal is reached, 0 otherwise
+    static int goalReached = 1;         // 1 if the goal is reached, 0 otherwise
 
     // If the goal is reached, this is the first time the function is called
     if (goalReached)
     {
-        goalReached = 0; // Set the goalReached flag to 0
+        goalReached = 0;                       // Set the goalReached flag to 0
         startTime = globalTimer_getTimeInUS(); // Get the current time
     }
 
     unsigned long currentTime = globalTimer_getTimeInUS(); // Get the current time
-    unsigned long elapsedTime = currentTime - startTime; // Calculate the elapsed time
+    unsigned long elapsedTime = currentTime - startTime;   // Calculate the elapsed time
 
     unsigned long timeInUS = timeInMs * MS_TO_US; // Convert the time to microseconds
-
-    UART_TX1(0x33);
-
-    UART_TX1ULong(startTime);
-    UART_TX1ULong(currentTime);
-    UART_TX1ULong(timeInUS);
-    UART_TX1ULong(elapsedTime);
-    UART_TX1(~0x33);
-
 
     // If the time has passed, the goal is reached
     if (elapsedTime >= timeInUS)
@@ -322,8 +541,6 @@ int movement_waitInMS(float timeInMs)
         goalReached = 1;
         return 1;
     }
-
-    
 
     return 0;
 }

@@ -1,23 +1,23 @@
 
 #include <stddef.h>
-#include <stdlib.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <xc.h>
 
 #include "IO.h"
+#include "PLL.h"
 #include "UART.h"
 #include "callbackList.h"
 #include "config.h"
 #include "timers.h"
-#include "PLL.h"
 
 int timer1StopFlag = 0;
 int timer2StopFlag = 0;
 
 // Timer callback lists
-CallbackList timer1Callbacks = {0};
-CallbackList timer2Callbacks = {0};
-CallbackList timer3Callbacks = {0};
+CallbackList *timer1Callbacks;
+CallbackList *timer2Callbacks;
+CallbackList *timer3Callbacks;
 
 static void initTimer1(unsigned int period, int prescaleBits)
 {
@@ -46,8 +46,8 @@ static void initTimer2(unsigned int period, int prescaleBits)
     callbackList_init(&timer2Callbacks);
     T2CON = 0; // ensure Timer 2 is in reset state
     T2CONbits.TCKPS = prescaleBits;
-    T2CONbits.TCS = 0;   // select internal FCY clock source
-    T2CONbits.TGATE = 0; // gated time accumulation disabled
+    T2CONbits.TCS = 0;               // select internal FCY clock source
+    T2CONbits.TGATE = 0;             // gated time accumulation disabled
     TMR2 = 0;                        // Clear timer register
     PR2 = period;                    // set Timer 2 period register ()
     IFS0bits.T2IF = 0;               // reset Timer 2 interrupt flag
@@ -67,8 +67,8 @@ static void initTimer3(unsigned int period, int prescaleBits)
     callbackList_init(&timer3Callbacks);
     T3CON = 0; // ensure Timer 3 is in reset state
     T3CONbits.TCKPS = prescaleBits;
-    T3CONbits.TCS = 0;   // select internal FCY clock source
-    T3CONbits.TGATE = 0; // gated time accumulation disabled
+    T3CONbits.TCS = 0;               // select internal FCY clock source
+    T3CONbits.TGATE = 0;             // gated time accumulation disabled
     TMR3 = 0x00;                     // Clear timer register
     PR3 = period;                    // set Timer 1 period register ()
     IFS0bits.T3IF = 0;               // reset Timer 1 interrupt flag
@@ -82,43 +82,28 @@ void timers_registerTimerCallback(size_t timerNumber, TimerCallback callback)
     switch (timerNumber)
     {
     case 1:
-        if (timer1Callbacks.callbacks == NULL)
+        if (timer1Callbacks == NULL)
         {
             callbackList_init(&timer1Callbacks);
         }
-        callbackList_append(&timer1Callbacks, callback);
+        callbackList_append(timer1Callbacks, callback);
+        timers_startTimer(1);
         break;
     case 2:
-        if (timer2Callbacks.callbacks == NULL)
+        if (timer2Callbacks == NULL)
         {
             callbackList_init(&timer2Callbacks);
         }
-        callbackList_append(&timer2Callbacks, callback);
+        callbackList_append(timer2Callbacks, callback);
+        timers_startTimer(2);
         break;
     case 3:
-        if (timer3Callbacks.callbacks == NULL)
+        if (timer3Callbacks == NULL)
         {
             callbackList_init(&timer3Callbacks);
         }
-        callbackList_append(&timer3Callbacks, callback);
-        break;
-    default:
-        return; // Invalid timer number
-    }
-}
-
-void timers_clearTimerCallbacks(size_t timerNumber)
-{
-    switch (timerNumber)
-    {
-    case 1:
-        callbackList_free(&timer1Callbacks);
-        break;
-    case 2:
-        callbackList_free(&timer2Callbacks);
-        break;
-    case 3:
-        callbackList_free(&timer3Callbacks);
+        callbackList_append(timer3Callbacks, callback);
+        timers_startTimer(3);
         break;
     default:
         return; // Invalid timer number
@@ -137,7 +122,7 @@ void timers_startTimer(size_t timerNumber)
         break;
     case 3:
         T3CONbits.TON = 1;
-        break;      
+        break;
     default:
         return; // Invalid timer number
     }
@@ -170,7 +155,7 @@ void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS)
 
     unsigned long period = 0;
     int prescaleBits = 0;
-    
+
     for (int i = 0; i < 4; i++)
     {
         period = 1e6 * timeInMS / (TCY * prescaleValues[i]);
@@ -200,17 +185,17 @@ void timers_initTimerInMS(size_t timerNumber, unsigned int timeInMS)
 void __attribute__((__interrupt__, auto_psv)) _T1Interrupt(void)
 {
     IFS0bits.T1IF = 0; // reset Timer 1 interrupt flag
-    T1CONbits.TON = !callbackList_executeAll(&timer1Callbacks);
+    T1CONbits.TON = !callbackList_executeAll(timer1Callbacks);
 }
 
 void __attribute__((__interrupt__, auto_psv)) _T2Interrupt(void)
 {
     IFS0bits.T2IF = 0; // reset Timer 2 interrupt flag
-    T2CONbits.TON = !callbackList_executeAll(&timer2Callbacks);
+    T2CONbits.TON = !callbackList_executeAll(timer2Callbacks);
 }
 
 void __attribute__((__interrupt__, auto_psv)) _T3Interrupt(void)
 {
     IFS0bits.T3IF = 0; // reset Timer 2 interrupt flag
-    T3CONbits.TON = !callbackList_executeAll(&timer3Callbacks);
+    T3CONbits.TON = !callbackList_executeAll(timer3Callbacks);
 }

@@ -1,7 +1,7 @@
 #ifndef PID_H
 #define PID_H
 
-typedef   float (*FeedForward)(float setPoint, float currentValue);
+typedef float (*FeedForward)(float setPoint, float currentValue);
 
 /**
  * PID Controller struct
@@ -14,13 +14,13 @@ typedef struct
 
     float smoothing; // Smoothing factor for dError
 
-    float lastSetPoint;               // Last set point
     float maxSetPointChangePerSecond; // Max set point change
+    float setPoint;                   // Set point
 
     unsigned long lastTimeStamp; // Last time in microseconds
-    float lastError;      // Last control value
-    float lastDError;       // Last derivative error
-    float errorSum;         // Sum of errors
+    float lastError;             // Last control value
+    float lastDError;            // Last derivative error
+    float errorSum;              // Sum of errors
 
     float maxIntegral; // Max integral
     float minIntegral; // Min integral

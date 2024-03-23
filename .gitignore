@@ -7,6 +7,7 @@ build/
 # Ignore IDE files
 #.vscode/
 .idea/
+.vscode/
 
 # Ignore build files
 .generated_files/
