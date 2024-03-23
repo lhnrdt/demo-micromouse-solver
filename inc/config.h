@@ -41,7 +41,7 @@
 
 /* UART defines */
 #define UART_BAUD_RATE 115200   // Baud rate for UART1 [bytes/s]
-#define UART_RXBUFFER_SIZE 1024 // Size of the UART1 receive buffer [bytes]
+#define UART_RXBUFFER_SIZE 128 // Size of the UART1 receive buffer [bytes]
 
 /* Protocl defines */
 #define PROTOCOL_HASH_TABLE_SIZE 64

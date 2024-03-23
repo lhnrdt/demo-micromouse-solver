@@ -17,37 +17,10 @@ typedef struct
 
 typedef struct
 {
-    ProtocolNode *buckets[PROTOCOL_HASH_TABLE_SIZE]
+    ProtocolNode *buckets[PROTOCOL_HASH_TABLE_SIZE];
 } ProtocolHashTable;
 
 static ProtocolHashTable protocol;
-
-// example of a command: "set 1 2 3"
-void protocol_executeCommand(char *command)
-{
-    char response[64];
-    char *argv[PROTOCOL_MAX_ARGC];
-    int argc = 0;
-    char *token = strtok(command, " ");
-    while (token != NULL)
-    {
-        argv[argc++] = token;
-        token = strtok(NULL, " ");
-    }
-
-    ProtocolFunction execute = protocol_lookup(argv[0]);
-    if (execute != NULL)
-    {
-        execute(argc, argv);
-        sprintf(response, "Command executed: %s\n", argv[0]);
-        UART_TX1String(response);
-    }
-    else
-    {
-        sprintf(response, "Command not found: %s\n", argv[0]);
-        UART_TX1String(response);
-    }
-}
 
 size_t hash(const char *key)
 {
@@ -92,5 +65,32 @@ void protocol_init()
     for (size_t i = 0; i < PROTOCOL_HASH_TABLE_SIZE; i++)
     {
         protocol.buckets[i] = NULL;
+    }
+}
+
+// example of a command: "set 1 2 3"
+void protocol_executeCommand(char *command)
+{
+    char response[64];
+    char *argv[PROTOCOL_MAX_ARGC];
+    int argc = 0;
+    char *token = strtok(command, " ");
+    while (token != NULL)
+    {
+        argv[argc++] = token;
+        token = strtok(NULL, " ");
+    }
+
+    ProtocolFunction execute = protocol_lookup(argv[0]);
+    if (execute != NULL)
+    {
+        execute(argc, argv);
+        sprintf(response, "Command executed: %s\n", argv[0]);
+        UART_TX1String(response);
+    }
+    else
+    {
+        sprintf(response, "Command not found: %s\n", argv[0]);
+        UART_TX1String(response);
     }
 }

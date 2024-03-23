@@ -57,20 +57,12 @@
 // Sensor configuration
 #define DMA_ADC1_TRIGGER_CNT SENSORS_N - 1
 
-// add some defines to make accessing data more readable
-
-// picks the correct bytes out of the dma buffer
-// buffer structure is like this, due to the way DMA transfers from UART
-// [<0x00><msb0>, <0x00><lsb0>, <0x00><msb1>, <0x00><lsb1>, ...]
-// so value0 is <msb0><lsb0> and so on..
-#define COMBINE_MSB_LSB(array, x) (((array[2 * (x) + 1]) << 8) | (array[2 * (x)] & 0x00FF))
 
 // define a callback function type for the DMA interrupt
 typedef void (*DMA_interruptCallback)(void);
 
 // ADC data buffer
 extern unsigned int DMA_adcBuffer[SENSORS_N] __attribute__((space(dma)));
-extern unsigned int DMA_UARTRXBuffer[UART_RXBUFFER_SIZE] __attribute__((space(dma)));
 
 /**
  * @brief Initializes the DMA module 0

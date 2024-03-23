@@ -101,9 +101,20 @@ void startProgram()
     exploration_exploreMaze();
 }
 
-void toggleLED()
+void toggleLED(int argc, char *argv[])
 {
-    IO_LED_YELLOW = !IO_LED_YELLOW;
+    bool on = strcmp(argv[2], "on") == 0;
+    char *color = argv[1];
+    if (strcmp(color, "red") == 0)
+        IO_LED_RED = on ? LEDON : LEDOFF;
+    else if (strcmp(color, "green") == 0)
+        IO_LED_GREEN = on ? LEDON : LEDOFF;
+    else if (strcmp(color, "amber") == 0)
+        IO_LED_AMBER = on ? LEDON : LEDOFF;
+    else if (strcmp(color, "yellow") == 0)
+        IO_LED_YELLOW = on ? LEDON : LEDOFF;
+    else
+        UART_TX1String("Invalid color\n");
 }
 
 int main()
@@ -129,11 +140,11 @@ int main()
     timers_registerTimerCallback(2, &state_update);
     timers_startTimer(2);
 
-    timers_initTimerInMS(3, 40);
-    timers_registerTimerCallback(3, &sensorStream);
-    timers_startTimer(3);
+    // timers_initTimerInMS(3, 40);
+    // timers_registerTimerCallback(3, &sensorStream);
+    // timers_startTimer(3);
 
-    protocol_registerCommand("move", (ProtocolFunction *)&toggleLED);
+    protocol_registerCommand("led", (ProtocolFunction *)&toggleLED);
 
     while (1) {}
 

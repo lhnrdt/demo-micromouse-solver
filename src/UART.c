@@ -80,6 +80,8 @@ void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
     {
         if (rxChar == '\n' || rxChar == '\r')
         { // complete command received
+            if (UART_RXbufferIndex == 0) return;
+            UART_RXbuffer[UART_RXbufferIndex++] = '\0'; // null terminate the string
             protocol_executeCommand(UART_RXbuffer);
             UART_RXbufferIndex = 0;
         }
