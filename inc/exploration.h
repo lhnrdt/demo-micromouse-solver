@@ -12,6 +12,11 @@
 #ifndef EXPLORATION_H
 #define EXPLORATION_H
 
-void exploration_exploreMaze(float rpm);
+#include "world.h"
+#include "state.h"
+
+void exploration_exploreMaze(float rpm, int wait);
+
+void exploration_senseWalls(Cell *currentCell, Direction direction);
 
 #endif /* EXPLORATION_H */

@@ -50,6 +50,15 @@ int sensorStream()
     float x, y, theta;
     state_get(&x, &y, &theta);
 
+    float floatData[] = {
+        x,
+        y,
+        theta,
+        RPM_LEFT,
+        RPM_RIGHT,
+        motorLeftPID.setPoint,
+        motorRightPID.setPoint,
+    };
     uint8_t intData[] = {
         SENSOR_LEFT,
         SENSOR_DIAG_LEFT,
@@ -57,36 +66,11 @@ int sensorStream()
         SENSOR_DIAG_RIGHT,
         SENSOR_RIGHT,
     };
-    // long longData[] = {
-    //     ENCODER_LEFT,
-    //     ENCODER_RIGHT,
-    // };
-    float floatData[] = {
-        // RPM_LEFT,
-        // RPM_RIGHT,
-        // hBridge_motor1Voltage,
-        // hBridge_motor2Voltage,
-        // motorLeftPID.setPoint,
-        // motorRightPID.setPoint,
-        x,
-        y,
-        theta,
-        // offsetController.lastError,
-        // angleController.lastError,
-    };
-
-    float estimatedAngle = state_getEstimatedAngle();
-
-    Direction direction = state_getDirection();
 
     UART_TX1(FRAME_MARKER);
     UART_TX1(VISUALIZER_FRAME_START);
     UART_sendVisualizerPacket((uint8_t *)floatData, sizeof(floatData));
     UART_sendVisualizerPacket((uint8_t *)intData, sizeof(intData));
-    UART_TX1((uint8_t)direction);
-    UART_TX1Float(estimatedAngle);
-    // UART_sendVisualizerPacket((uint8_t *)longData, sizeof(longData));
-
     UART_TX1(FRAME_END_MARKER);
     return 0;
 }
@@ -103,16 +87,21 @@ void startProgram(int argc, char *argv[])
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
 
     IO_LED_RED = LEDOFF;
+
     float rpm;
+    int waitMS;
+
     if (argc > 1)
     {
         rpm = atof(argv[1]);
+        waitMS = atoi(argv[2]);
     }
     else
     {
         rpm = 80.0;
+        waitMS = 400;
     }
-    exploration_exploreMaze(rpm);
+    exploration_exploreMaze(rpm, waitMS);
 }
 
 void startProgramCallback()
@@ -145,6 +134,26 @@ void sensorStreamManager(int argc, char *argv[])
         timers_stopTimer(3);
 }
 
+float lastRPMLeft = 0;
+
+int RPMTest()
+{
+    motors_driveLeft(lastRPMLeft);
+    return 0;
+}
+void startRPMTest(int argc, char *argv[])
+{
+    lastRPMLeft = atof(argv[1]);
+    timers_initTimerInMS(1, 5);
+    timers_registerTimerCallback(1, &RPMTest);
+    timers_startTimer(1);
+}
+
+void setTestRPM(int argc, char *argv[])
+{
+    lastRPMLeft = atof(argv[1]);
+}
+
 int main()
 {
     boot_setup();
@@ -154,6 +163,8 @@ int main()
     protocol_registerCommand("start", &startProgram);
     protocol_registerCommand("sensorstream", &sensorStreamManager);
     protocol_registerCommand("reset", &reset);
+    protocol_registerCommand("testrpm", &startRPMTest);
+    protocol_registerCommand("settestrpm", &setTestRPM);
 
     SENSORS_ACTIVATE_DIAGONAL = SENSORON;
     SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;

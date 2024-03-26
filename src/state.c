@@ -5,8 +5,8 @@
 #include "sensors.h"
 #include <math.h>
 
-#define ANGLE_TOLERANCE 3.0 * M_PI / 180.0
 #define POS_TOLERANCE 20
+#define ANGLE_TOLERANCE 3.0 * M_PI / 180.0
 
 static Transformation robotState;
 static Direction movingDirection = NORTH;
@@ -135,16 +135,21 @@ int state_update()
 
 void state_updateAngle(float angle)
 {
-    estimatedAngle = angle + movingDirection * M_PI / 2;
 
-    if (SENSOR_FRONT > 100)
+    if (SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM)
     {
+        estimatedAngle = angle + movingDirection * M_PI / 2;
         robotState.theta = estimatedAngle;
     }
 }
 
 void state_updateOffset(float offset)
 {
+    // if (SENSOR_FRONT != SENSORS_MAX_GOOD_READING_MM)
+    // {
+    //     return;
+    // }
+
 
     // switch (movingDirection)
     // {

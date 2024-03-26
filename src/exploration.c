@@ -6,22 +6,23 @@
 #include "movement.h"
 #include "sensors.h"
 #include "state.h"
-#include "stdbool.h"
 #include "timers.h"
 #include "transformation.h"
 #include "world.h"
 
 #include "PLL.h"
 #include <libpic30.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 CommandList *commmandList;
+int waitMSbetweenMoves = 400;
 
 int addNextMove()
 {
     IO_LED_AMBER = !IO_LED_AMBER;
-    UART_TX1String("Adding next move\n");
+    UART_TX1String("Move Complete\n");
     Vector2 position = state_getPosition();
     Direction direction = state_getDirection();
 
@@ -39,67 +40,53 @@ int addNextMove()
 
     if (currentCell->explored == false)
     {
-
-        bool leftWall = (SENSOR_LEFT < 50);
-        bool frontWall = (SENSOR_FRONT < 50);
-        bool rightWall = (SENSOR_RIGHT < 50);
-
-        world_updateWalls(currentCell, direction, leftWall, frontWall, rightWall);
+        exploration_senseWalls(currentCell, direction);
         world_floodFill(MAZE_GOAL_X, MAZE_GOAL_Y);
         currentCell->explored = true;
     }
 
     Direction nextDirection = world_getNextDirection(currentCell);
 
-    // questionable distance correction to make sure the robot is in the center of the cell
-    int distance_correction = 0;
-    if (direction % 2 == 0)
+    // choose next move
+    if (nextDirection == direction) // move forward
     {
-        distance_correction = (int)currentCell->posX * (int)MAZE_CELL_SIZE - (int)position.x;
+        moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
+        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
     }
-    else
-    {
-        distance_correction = (int)currentCell->posY * (int)MAZE_CELL_SIZE - (int)position.y;
-    }
-
-    // Clamp the distance correction to a maximum of 30 mm
-    if (abs(distance_correction) > 30)
-    {
-        distance_correction = 30;
-    }
-
-    char buffer[64];
-    sprintf(buffer, "Moving %d mm in direction %d from (%f,%f)\n", (int)MAZE_CELL_SIZE - distance_correction, nextDirection, (double)position.x, (double)position.y);
-    UART_TX1String(buffer);
-
-    if (nextDirection == direction)
-    {
-        moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction));
-        moveCommands_append(commmandList, WAIT_MS(400));
-    }
-    else if (nextDirection == (direction + 1) % 4)
+    else if (nextDirection == (direction + 1) % 4) // turn left
     {
         moveCommands_append(commmandList, TURN_LEFT);
-        moveCommands_append(commmandList, WAIT_MS(400));
-        moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction));
-        moveCommands_append(commmandList, WAIT_MS(400));
+        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
+        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
     }
-    else if (nextDirection == (direction + 2) % 4)
+    else if (nextDirection == (direction + 2) % 4) // turn around
     {
         moveCommands_append(commmandList, TURN_AROUND);
-        moveCommands_append(commmandList, WAIT_MS(400));
-        moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction));
-        moveCommands_append(commmandList, WAIT_MS(400));
+        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
+        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
     }
-    else if (nextDirection == (direction + 3) % 4)
+    else if (nextDirection == (direction + 3) % 4) // turn right
     {
         moveCommands_append(commmandList, TURN_RIGHT);
-        moveCommands_append(commmandList, WAIT_MS(400));
-        moveCommands_append(commmandList, MOVE_FORWARD_DISTANCE(MAZE_CELL_SIZE - distance_correction));
-        moveCommands_append(commmandList, WAIT_MS(400));
+        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
+        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
     }
 
     return 0;
+}
+
+void exploration_senseWalls(Cell *currentCell, Direction direction)
+{
+    char buffer[64];
+    sprintf(buffer, "Sensing walls at (%d, %d)\n", currentCell->posX, currentCell->posY);
+    UART_TX1String(buffer);
+    bool leftWall = (SENSOR_LEFT < 50);
+    bool frontWall = (SENSOR_FRONT < 50);
+    bool rightWall = (SENSOR_RIGHT < 50);
+    world_updateWalls(currentCell, direction, leftWall, frontWall, rightWall);
 }
 
 int exploration_callback()
@@ -111,9 +98,10 @@ int exploration_callback()
     return 0;
 }
 
-void exploration_exploreMaze(float rpm)
+void exploration_exploreMaze(float rpm, int wait)
 {
     movement_setRPM(rpm);
+    waitMSbetweenMoves = wait;
     moveCommands_init(&commmandList);
     timers_initTimerInMS(1, 5);
     timers_registerTimerCallback(1, &exploration_callback);
