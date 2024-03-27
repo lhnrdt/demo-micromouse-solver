@@ -401,7 +401,7 @@ int movement_forwardUntilDistance(int distance)
         distanceController.setPoint = 0;
     }
 
-    if (SENSOR_FRONT < 20)
+    if (SENSOR_FRONT < STOP_DISTANCE_THRESHOLD_MM)
     {
         motors_stop();
         return 1;
@@ -444,7 +444,7 @@ int movement_forwardUntilSpacing(int goalSpacings)
         if (!checkMinDistance(leftEncoderAtLastSensingPoint, rightEncoderAtLastSensingPoint, 1))
         {
             UART_TX1String("Error: unexpected wall in movement_forwadUntilSpacing\n");
-            boot_reset();
+            while (1) {};
         }
         UART_TX1String("Move complete, Wall detected\n");
         state_snapToClosestCellCenter();
@@ -575,8 +575,8 @@ int movement_waitInMS(int timeInMs)
     if (elapsedTime >= timeInUS)
     {
         goalReached = 1;
-        motorLeftPID.lastTimeStamp = timeInUS;
-        motorRightPID.lastTimeStamp = timeInUS;
+        PID_reset(&rotationControllerLeft);  // Reset the integrator for the left motor
+        PID_reset(&rotationControllerRight); // Reset the integrator for the right motor
         return 1;
     }
 

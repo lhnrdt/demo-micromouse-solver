@@ -50,28 +50,28 @@ int addNextMove()
     if (nextDirection == direction) // move forward
     {
         moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
-        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
     }
     else if (nextDirection == (direction + 1) % 4) // turn left
     {
         moveCommands_append(commmandList, TURN_LEFT);
-        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
         moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
-        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
     }
     else if (nextDirection == (direction + 2) % 4) // turn around
     {
         moveCommands_append(commmandList, TURN_AROUND);
-        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
         moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
-        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
     }
     else if (nextDirection == (direction + 3) % 4) // turn right
     {
         moveCommands_append(commmandList, TURN_RIGHT);
-        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
         moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
-        moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
+        if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
     }
 
     return 0;

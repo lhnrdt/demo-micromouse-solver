@@ -10,6 +10,7 @@ float basicFeedForward(float setPoint, float currentValue)
 void PID_init(PIDController *pid, int ID, float Kp, float Ki, float Kd, float smoothing, float maxSetPointChangePerSecond, float maxOutput, float minOutput)
 {
     pid->ID = ID;
+    pid->wasReset = 1;
 
     pid->Kp = Kp;
     pid->Ki = Ki;
@@ -41,9 +42,10 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
     long deltaTime = timeStamp - pid->lastTimeStamp;     // Calculate the time difference in seconds
     pid->lastTimeStamp = timeStamp;                      // Update the last time stamp
 
-    // Avoid division by zero
-    if (deltaTime <= 0.0)
+    // skip the first update to prevent large derivative error
+    if (deltaTime <= 0.0 || deltaTime > PID_MAX_DELTA_T || pid->wasReset)
     {
+        pid->wasReset = 0;
         return 0;
     }
 
@@ -72,16 +74,13 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
     }
 
     float error = pid->setPoint - currentValue; // Calculate the error
-
     float dError = 0;
     float iError = 0;
-    if (deltaTime < PID_MAX_DELTA_T)
-    {
-        // Calculate the derivative error with smoothing
-        dError = pid->lastDError * pid->smoothing + (1 - pid->smoothing) * (error - pid->lastError) / deltaSeconds;
-        // Calculate the integral error
-        iError = pid->errorSum + error * deltaSeconds;
-    }
+
+    // Calculate the derivative error with smoothing
+    dError = pid->lastDError * pid->smoothing + (1 - pid->smoothing) * (error - pid->lastError) / deltaSeconds;
+    // Calculate the integral error
+    iError = pid->errorSum + error * deltaSeconds;
 
     float feedForward = pid->feedForward(pid->setPoint, currentValue); // Calculate the feed forward
 
@@ -132,8 +131,9 @@ void PID_reset(PIDController *pid)
 {
     PID_resetIntegrator(pid);
     PID_resetDerivative(pid);
-    pid->lastTimeStamp = globalTimer_getTimeInUS(); // Reset the last time stamp
+    pid->lastTimeStamp = 0; // Reset the last time stamp
     pid->setPoint = 0.0;
+    pid->wasReset = 1;
 }
 
 void PID_setFeedForward(PIDController *pid, FeedForward feedForward)

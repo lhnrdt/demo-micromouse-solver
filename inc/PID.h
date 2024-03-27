@@ -28,7 +28,8 @@ typedef struct
     float maxOutput; // Max output
     float minOutput; // Min output
 
-    int ID; // ID
+    int ID;       // ID
+    int wasReset; // Was reset
 
     FeedForward feedForward; // Feed forward function
 

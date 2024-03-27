@@ -105,7 +105,7 @@
 
 /*General PID Defines*/
 #define PID_INTEGRAL_MAX_FACTOR 0.5 // Max integral factor [0-1]
-#define PID_MAX_DELTA_T 100e3       // Max time between updates [us]
+#define PID_MAX_DELTA_T 50e3        // Max time between updates [us]
 
 /*Movement PID Defines*/
 #define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85    // percentage of max RPM available to move forwards [0-1]
@@ -131,9 +131,9 @@
 
 #define MOVEMENT_PID_ROTATION_LEFT_ID 4                         // PID controller ID for the left rotation
 #define MOVEMENT_PID_ROTATION_RIGHT_ID 5                        // PID controller ID for the right rotation
-#define MOVEMENT_PID_ROTATION_KP 5.0                            // rotation controller proportional gain
-#define MOVEMENT_PID_ROTATION_KI 0.0                            // rotation controller integral gain
-#define MOVEMENT_PID_ROTATION_KD 0.0                            // rotation controller derivative gain
+#define MOVEMENT_PID_ROTATION_KP 2.0                            // rotation controller proportional gain
+#define MOVEMENT_PID_ROTATION_KI 1.0                            // rotation controller integral gain
+#define MOVEMENT_PID_ROTATION_KD 0.0025                         // rotation controller derivative gain
 #define MOVEMENT_PID_ROTATION_SMOOTHING 0.0                     // rotation controller derivative smoothing factor
 #define MOVEMENT_PID_ROTATION_MAX_ACC -1                        // rotation controller maximum acceleration [RPM/s]
 #define MOVEMENT_PID_ROTATION_MAX_OUTPUT (MOTORS_MAX_RPM * 0.3) // rotation controller maximum output [RPM]
@@ -160,7 +160,7 @@
 #define MOTORS_PID_KI 1.2        // 1.2           // PID controller Integral constant
 #define MOTORS_PID_KD 0.0023     // 0.0023        // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8 // Smoothing factor for the derivative error
-#define MOTORS_PID_MAX_ACC 160   // Max acceleration of the motors [RPM/s]
+#define MOTORS_PID_MAX_ACC 300   // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0    // Distance from the side sensors to the center of the robot [mm]
@@ -168,7 +168,7 @@
 #define ROBOT_SENSOR_TRIANGLE_OFFSET_SIDE 34.5  // Distane from the side sensors to the intersection of the diagonal sensors [mm]
 #define ROBOT_SENSOR_TRIANGLE_OFFSET_DIAG 35.95 // Distane from the diagonal sensors to the intersection of the side sensors [mm]
 #define ROBOT_SENSOR_TRIANGLE_ANGLE 0.7853981   // (45 * PI/180) - Angle between the side sensors and the diagonal sensors [rad]
-#define ROBOT_WHEEL_DIAMETER 63.5               // Diameter of the wheels [mm]
+#define ROBOT_WHEEL_DIAMETER 62                 // Diameter of the wheels [mm]
 #define ROBOT_WHEEL_SPACING 100.0               // Distance between the wheels [mm]
 #define ROBOT_SENSOR_AXIS_OFFSET 35.0           // Length of the robot [mm]
 
@@ -176,7 +176,7 @@
 #define MAZE_SIZE 6              // Number of rows and columns in the maze
 #define MAZE_CELL_SIZE 180.0     // Size of the cells [mm]
 #define MAZE_WALL_THICKNESS 12.0 // Thickness of the walls [mm]
-#define MAZE_GOAL_X0 2           // X coordinate of the goal regions bottom left corner 
+#define MAZE_GOAL_X0 2           // X coordinate of the goal regions bottom left corner
 #define MAZE_GOAL_Y0 2           // Y coordinate of the goal regions bottom left corner
 #define MAZE_GOAL_X1 3           // X coordinate of the goal regions top right corner
 #define MAZE_GOAL_Y1 3           // Y coordinate of the goal regions top right corner
