@@ -21,7 +21,7 @@
 #include "boot.h"
 #include "config.h"
 #include "configBits.h"
-#include "exploration.h"
+#include "navigation.h"
 #include "globalTimer.h"
 #include "motors.h"
 #include "moveCommands.h"
@@ -101,7 +101,7 @@ void startProgram(int argc, char *argv[])
         rpm = 80.0;
         waitMS = 400;
     }
-    exploration_exploreMaze(rpm, waitMS);
+    navigation_startNavigationLoop(rpm, waitMS);
 }
 
 void startProgramCallback()

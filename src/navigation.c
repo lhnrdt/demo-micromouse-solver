@@ -1,4 +1,4 @@
-#include "exploration.h"
+#include "navigation.h"
 #include "IO.h"
 #include "UART.h"
 #include "config.h"
@@ -30,7 +30,7 @@ int addNextMove()
     // UART_TX1ClearTerminal();
     UART_TX1World(world_maze, currentCell->posX, currentCell->posY, direction);
 
-    if ((currentCell->posX == MAZE_GOAL_X || currentCell->posX == (MAZE_SIZE - 1 - MAZE_GOAL_X)) && (currentCell->posY == MAZE_GOAL_Y || currentCell->posY == (MAZE_SIZE - 1 - MAZE_GOAL_Y)))
+    if ((currentCell->posX == MAZE_GOAL_X0 || currentCell->posX == MAZE_GOAL_X1) && (currentCell->posY == MAZE_GOAL_Y0 || currentCell->posY == MAZE_GOAL_Y1))
     {
         IO_LED_GREEN = LEDON;
         UART_TX1String("-- Goal reached --\n");
@@ -39,8 +39,8 @@ int addNextMove()
 
     if (currentCell->explored == false)
     {
-        exploration_senseWalls(currentCell, direction);
-        world_floodFill(MAZE_GOAL_X, MAZE_GOAL_Y);
+        navigation_senseWalls(currentCell, direction);
+        world_floodFill(MAZE_GOAL_X0, MAZE_GOAL_Y0, MAZE_GOAL_X1, MAZE_GOAL_Y1);
         currentCell->explored = true;
     }
 
@@ -77,7 +77,7 @@ int addNextMove()
     return 0;
 }
 
-void exploration_senseWalls(Cell *currentCell, Direction direction)
+void navigation_senseWalls(Cell *currentCell, Direction direction)
 {
     char buffer[64];
     sprintf(buffer, "Sensing walls at (%d, %d)\n", currentCell->posX, currentCell->posY);
@@ -88,7 +88,7 @@ void exploration_senseWalls(Cell *currentCell, Direction direction)
     world_updateWalls(currentCell, direction, leftWall, frontWall, rightWall);
 }
 
-int exploration_callback()
+int navigation_callback()
 {
     if (moveCommands_executeAll(commmandList))
     {
@@ -97,12 +97,12 @@ int exploration_callback()
     return 0;
 }
 
-void exploration_exploreMaze(float rpm, int wait)
+void navigation_startNavigationLoop(float rpm, int wait)
 {
     movement_setRPM(rpm);
     waitMSbetweenMoves = wait;
     moveCommands_init(&commmandList);
     timers_initTimerInMS(1, 5);
-    timers_registerTimerCallback(1, &exploration_callback);
+    timers_registerTimerCallback(1, &navigation_callback);
     timers_startTimer(1);
 }

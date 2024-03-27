@@ -1,14 +1,15 @@
 #include "world.h"
 #include "UART.h"
+#include "boot.h"
 #include "config.h"
 #include "state.h"
-#include "boot.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+// the maze
 Cell *world_maze[MAZE_SIZE][MAZE_SIZE];
 
 /**
@@ -146,7 +147,7 @@ void world_init(void)
             world_maze[x][y]->west = y == 0;
             world_maze[x][y]->explored = false;
             world_maze[x][y]->visited = false;
-            world_maze[x][y]->distance = UINT16_MAX;
+            world_maze[x][y]->distanceToGoal = UINT16_MAX;
             world_maze[x][y]->posX = x;
             world_maze[x][y]->posY = y;
         }
@@ -251,9 +252,9 @@ Direction world_getNextDirection(Cell *cell)
     for (int i = 0; i < count; i++)
     {
         Cell *neighbor = adjacent[i];
-        if (neighbor->distance < minDistance)
+        if (neighbor->distanceToGoal < minDistance)
         {
-            minDistance = neighbor->distance;
+            minDistance = neighbor->distanceToGoal;
             minCell = neighbor;
         }
     }
@@ -283,32 +284,35 @@ Direction world_getNextDirection(Cell *cell)
     }
 }
 
-void world_floodFill(int goalX, int goalY)
+void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1)
 {
-    Queue queue;                           // Create a queue
-    initQueue(&queue);                     // Initialize the queue
-    Cell *goal = world_maze[goalX][goalY]; // Get the goal cell
-    goal->distance = 0;                    // Set the distance to 0
-    goal->visited = true;                  // Mark the goal cell as visited
+    Queue queue;       // Create a queue
+    initQueue(&queue); // Initialize the queue
 
     // set all other cells distances to UINT16_MAX
-    for (int i = 0; i < MAZE_SIZE; i++)
+    for (int x = 0; x < MAZE_SIZE; x++)
     {
-        for (int j = 0; j < MAZE_SIZE; j++)
+        for (int y = 0; y < MAZE_SIZE; y++)
         {
-            if (world_maze[i][j] != goal)
+            Cell *cell = world_maze[x][y];
+            if (cell->posX < goalX0 || cell->posX > goalX1 || cell->posY < goalY0 || cell->posY > goalY1) // If the cell is not in the goal region
             {
-                world_maze[i][j]->distance = UINT16_MAX;
-                world_maze[i][j]->visited = false;
+                cell->distanceToGoal = UINT16_MAX; // Set the distance to the goal to the maximum value
+                cell->visited = false;             // Set the cell as not visited
+            }
+            else
+            {
+                cell->visited = true;     // Set the cell as visited
+                cell->distanceToGoal = 0; // Set the distance to the goal to 0
+                enqueue(&queue, cell);    // Add the goal cell to the queue
             }
         }
     }
-    enqueue(&queue, goal); // Add the goal cell to the queue
 
     while (!isEmpty(&queue))
     {
         Cell *cell = dequeue(&queue);
-        int distance = cell->distance;
+        int distance = cell->distanceToGoal;
 
         Cell *adjacent[4];
         size_t count = world_getAdjacent(cell, adjacent);
@@ -318,7 +322,7 @@ void world_floodFill(int goalX, int goalY)
             Cell *neighbor = adjacent[i];
             if (!neighbor->visited)
             {
-                neighbor->distance = distance + 1;
+                neighbor->distanceToGoal = distance + 1;
                 neighbor->visited = true;
                 enqueue(&queue, neighbor);
             }

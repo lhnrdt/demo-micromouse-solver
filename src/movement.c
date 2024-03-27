@@ -4,16 +4,16 @@
 #include "UART.h"
 #include "boot.h"
 #include "config.h"
-#include "exploration.h"
 #include "globalTimer.h"
 #include "math.h"
 #include "motors.h"
+#include "navigation.h"
 #include "sensors.h"
 #include "state.h"
-#include <stdint.h>
 #include "timers.h"
 #include "transformation.h"
 #include "world.h"
+#include <stdint.h>
 
 #include <stdlib.h>
 
@@ -464,7 +464,7 @@ int movement_forwardUntilSpacing(int goalSpacings)
         rightEncoderAtLastSensingPoint = ENCODER_RIGHT;
         Direction direction = state_getDirection();
         lastCell = newCell;
-        exploration_senseWalls(newCell, direction);
+        navigation_senseWalls(newCell, direction);
     }
 
     bool isSpacing;
@@ -575,6 +575,8 @@ int movement_waitInMS(int timeInMs)
     if (elapsedTime >= timeInUS)
     {
         goalReached = 1;
+        motorLeftPID.lastTimeStamp = timeInUS;
+        motorRightPID.lastTimeStamp = timeInUS;
         return 1;
     }
 

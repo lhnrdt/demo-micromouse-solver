@@ -14,7 +14,7 @@ typedef struct Cell
     bool west;
     bool explored;
     bool visited;
-    unsigned int distance;
+    unsigned int distanceToGoal;
     int posX;
     int posY;
 } Cell;
@@ -49,7 +49,7 @@ size_t world_getAdjacent(Cell *cell, Cell *adjacent[4]);
  * @brief Flood fill the world
  *
  */
-void world_floodFill(int goalX, int goalY);
+void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1);
 
 /**
  * @brief Destroy the world

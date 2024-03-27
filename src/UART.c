@@ -272,19 +272,19 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction di
                 writePos += 3;
                 continue;
             }
-            if (world[y][x]->distance <= 999)
+            if (world[y][x]->distanceToGoal <= 999)
             {
-                if (world[y][x]->distance < 10)
+                if (world[y][x]->distanceToGoal < 10)
                 {
-                    sprintf(stringBuffer + writePos, " %u ", world[y][x]->distance); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, " %u ", world[y][x]->distanceToGoal); // Use exactly 3 spaces for the number
                 }
-                else if (world[y][x]->distance < 100)
+                else if (world[y][x]->distanceToGoal < 100)
                 {
-                    sprintf(stringBuffer + writePos, " %u", world[y][x]->distance); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, " %u", world[y][x]->distanceToGoal); // Use exactly 3 spaces for the number
                 }
                 else
                 {
-                    sprintf(stringBuffer + writePos, "%u", world[y][x]->distance); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, "%u", world[y][x]->distanceToGoal); // Use exactly 3 spaces for the number
                 }
             }
             else

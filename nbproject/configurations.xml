@@ -29,7 +29,7 @@
       <itemPath>inc/state.h</itemPath>
       <itemPath>inc/transformation.h</itemPath>
       <itemPath>inc/world.h</itemPath>
-      <itemPath>inc/exploration.h</itemPath>
+      <itemPath>inc/navigation.h</itemPath>
       <itemPath>inc/protocol.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -67,7 +67,7 @@
       <itemPath>src/state.c</itemPath>
       <itemPath>src/transformation.c</itemPath>
       <itemPath>src/world.c</itemPath>
-      <itemPath>src/exploration.c</itemPath>
+      <itemPath>src/navigation.c</itemPath>
       <itemPath>src/protocol.c</itemPath>
     </logicalFolder>
   </logicalFolder>
