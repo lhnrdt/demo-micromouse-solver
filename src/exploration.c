@@ -22,7 +22,6 @@ int waitMSbetweenMoves = 400;
 int addNextMove()
 {
     IO_LED_AMBER = !IO_LED_AMBER;
-    UART_TX1String("Move Complete\n");
     Vector2 position = state_getPosition();
     Direction direction = state_getDirection();
 

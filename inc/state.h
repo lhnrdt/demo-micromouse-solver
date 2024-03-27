@@ -52,7 +52,7 @@ void state_get(float *x, float *y, float *theta);
 void state_set(float x, float y, float theta);
 
 /**
- * @brief Predict the state of the mouse
+ * @brief Predict the position of the mouse from current encoder values
  */
 int state_predict();
 
@@ -64,15 +64,17 @@ int state_update();
 /**
  * @brief Update the angle based on the current direction and a wall
  */
-void state_updateAngle(float angle);
+void state_resetAngleError(float angle);
 
 /**
  * @brief Update the offset of the mouse based on the current direction and a wall
  */
-void state_updateOffset(float offset);
+void state_resetLateralOdometryError(float offset);
+
+void state_snapToClosestCellCenter();
 
 /***
  * @brief UNIMPLEMENTED
-*/
+ */
 void state_updatePosition();
 #endif // STATE_H

@@ -35,8 +35,8 @@ void UART_setup1(void)
     IFS0bits.U1RXIF = 0; // reset the receive interrupt flag
     IFS0bits.U1TXIF = 0; // reset the transmission interrupt flag
 
-    IPC2bits.U1RXIP = UART1_PRIORITY; // set the RX interrupt priority
-    IPC3bits.U1TXIP = UART1_PRIORITY; // set the TX interrupt priority
+    IPC2bits.U1RXIP = UART1_RX_PRIORITY; // set the RX interrupt priority
+    IPC3bits.U1TXIP = UART1_TX_PRIORITY; // set the TX interrupt priority
 
     U1STAbits.URXISEL = 0b00; // generate a receive interrupt after one byte
 

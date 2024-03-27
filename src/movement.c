@@ -2,6 +2,7 @@
 #include "PID.h"
 #include "QEI.h"
 #include "UART.h"
+#include "boot.h"
 #include "config.h"
 #include "exploration.h"
 #include "globalTimer.h"
@@ -9,7 +10,7 @@
 #include "motors.h"
 #include "sensors.h"
 #include "state.h"
-#include "stdint.h"
+#include <stdint.h>
 #include "timers.h"
 #include "transformation.h"
 #include "world.h"
@@ -243,7 +244,7 @@ float calulateCorrection()
         angleError = (angleErrorLeft - angleErrorRight) / 2;
         if (fabs(angleErrorLeft + angleErrorRight) < 0.2)
         {
-            state_updateAngle(angleError);
+            state_resetAngleError(angleError);
         }
     }
     // If the angle error is calculated for the left sensor, use the left angle error
@@ -287,6 +288,7 @@ float calulateCorrection()
 
         angleCorrection = PID_update(&angleController, 0, angleError);
         offsetCorrection = PID_update(&offsetController, 0, offsetError);
+        // state_resetLateralOdometryError(offsetError);
     }
     else
     {
@@ -307,7 +309,7 @@ float calulateCorrection()
         PID_reset(&angleController);
         offsetCorrection = PID_update(&offsetController, 0, offsetError);
 
-        state_updateOffset(offsetError);
+        // state_resetLateralOdometryError(offsetError);
     }
 
     return angleCorrection + offsetCorrection;
@@ -429,13 +431,23 @@ int movement_forwardUntilSpacing(int goalSpacings)
     static long leftEncoderAtStart = 0;
     static long rightEncoderAtStart = 0;
 
+    static long leftEncoderAtLastSensingPoint = 0;
+    static long rightEncoderAtLastSensingPoint = 0;
+
     static Cell *lastCell = NULL;
 
     // complete the move if there is a wall detected infront
-    if (SENSOR_FRONT < 20)
+    if (SENSOR_FRONT < STOP_DISTANCE_THRESHOLD_MM)
     {
         goalReached = 1;
         motors_stop();
+        if (!checkMinDistance(leftEncoderAtLastSensingPoint, rightEncoderAtLastSensingPoint, 1))
+        {
+            UART_TX1String("Error: unexpected wall in movement_forwadUntilSpacing\n");
+            boot_reset();
+        }
+        UART_TX1String("Move complete, Wall detected\n");
+        state_snapToClosestCellCenter();
         return 1;
     }
 
@@ -443,11 +455,13 @@ int movement_forwardUntilSpacing(int goalSpacings)
     Cell *newCell = world_getCell(newPosition.x, newPosition.y);
 
     // if we have reached a new cell, detect new walls
-    if ((lastCell == NULL || lastCell->posX != newCell->posX || lastCell->posY != newCell->posY) && checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 75))
+    if (
+        (lastCell->posX != newCell->posX || lastCell->posY != newCell->posY) &&
+        checkMinDistance(leftEncoderAtLastSensingPoint, rightEncoderAtLastSensingPoint, WALL_SENSE_OFFSET_MM) // measure 75 mm after encountering a new cell
+    )
     {
-        char buffer[64];
-        sprintf(buffer, "Encoder left %ld right %ld\n", ENCODER_LEFT, ENCODER_RIGHT);
-        UART_TX1String(buffer);
+        leftEncoderAtLastSensingPoint = ENCODER_LEFT;
+        rightEncoderAtLastSensingPoint = ENCODER_RIGHT;
         Direction direction = state_getDirection();
         lastCell = newCell;
         exploration_senseWalls(newCell, direction);
@@ -473,7 +487,6 @@ int movement_forwardUntilSpacing(int goalSpacings)
     {
         spacingActive = 1;
         spacingsReached++;
-        UART_TX1String("spacingsReached++\n");
         leftEncoderAtStart = ENCODER_LEFT;
         rightEncoderAtStart = ENCODER_RIGHT;
         state_updatePosition();
@@ -483,7 +496,6 @@ int movement_forwardUntilSpacing(int goalSpacings)
         if (!checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 90))
         {
             spacingsReached--;
-            UART_TX1String("spacingsReached--\n");
         }
         spacingActive = 0;
     }
@@ -493,7 +505,8 @@ int movement_forwardUntilSpacing(int goalSpacings)
     {
         goalReached = 1;
         motors_stop();
-        UART_TX1String("Spacings reached\n");
+        UART_TX1String("Move complete, Spacing reached\n");
+        state_snapToClosestCellCenter();
         return 1;
     }
     movement_forwardControl(targetRPM);
@@ -526,6 +539,7 @@ int movement_TurnClockwise(int angle)
     {
         goalReached = 1;
         motors_stop();
+        UART_TX1String("Turn complete.\n");
         return 1;
     }
     // Update the PID controllers

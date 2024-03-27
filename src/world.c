@@ -2,7 +2,7 @@
 #include "UART.h"
 #include "config.h"
 #include "state.h"
-#include "stdlib.h"
+#include "boot.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -257,6 +257,14 @@ Direction world_getNextDirection(Cell *cell)
             minCell = neighbor;
         }
     }
+
+    if (minCell == NULL)
+    {
+        // Error: No adjacent cells
+        UART_TX1String("Error: No possible move found.\n");
+        boot_reset();
+    }
+
     if (minCell->posX == cell->posX - 1)
     {
         return NORTH;

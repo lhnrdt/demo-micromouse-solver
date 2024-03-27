@@ -1,11 +1,14 @@
 #include "state.h"
 #include "IO.h"
 #include "QEI.h"
+#include "UART.h"
 #include "config.h"
 #include "sensors.h"
-#include <math.h>
 
-#define POS_TOLERANCE 20
+#include <math.h>
+#include <stdlib.h>
+
+#define MAX_ODOMETRY_CORRECTION 80
 #define ANGLE_TOLERANCE 3.0 * M_PI / 180.0
 
 static Transformation robotState;
@@ -18,6 +21,10 @@ float state_getEstimatedAngle()
     return estimatedAngle;
 }
 
+/**
+ * @brief wraps the angle to if greater than two pi
+ * @private
+ */
 float wrapAngle(float angle)
 {
     while (angle > 2 * M_PI)
@@ -31,6 +38,10 @@ float wrapAngle(float angle)
     return angle;
 }
 
+/**
+ * @brief returns the current orientation, according to calculated theta angle
+ * @private
+ */
 Direction getMovingDirection()
 {
     if (robotState.theta < M_PI / 4 || robotState.theta > 7 * M_PI / 4)
@@ -133,7 +144,7 @@ int state_update()
     return state_predict();
 }
 
-void state_updateAngle(float angle)
+void state_resetAngleError(float angle)
 {
 
     if (SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM)
@@ -143,58 +154,85 @@ void state_updateAngle(float angle)
     }
 }
 
-void state_updateOffset(float offset)
+int calculateOdometryOffset(int pos)
 {
-    // if (SENSOR_FRONT != SENSORS_MAX_GOOD_READING_MM)
-    // {
-    //     return;
-    // }
-
-
-    // switch (movingDirection)
-    // {
-    // case NORTH:
-    // {
-    //     float robotPos = robotState.y / MAZE_CELL_SIZE;
-    //     float delta = offset - robotPos;
-    //     if (delta < POS_TOLERANCE)
-    //     {
-    //         robotState.y -= delta;
-    //     }
-    //     break;
-    // }
-    // case EAST:
-    // {
-    //     float robotPos = robotState.x / MAZE_CELL_SIZE;
-    //     float delta = offset - robotPos;
-    //     if (delta < POS_TOLERANCE)
-    //     {
-    //         robotState.x += delta;
-    //     }
-    //     break;
-    // }
-    // case SOUTH:
-    // {
-    //     float robotPos = robotState.y / MAZE_CELL_SIZE;
-    //     float delta = offset - robotPos;
-    //     if (delta < POS_TOLERANCE)
-    //     {
-    //         robotState.y += delta;
-    //     }
-    //     break;
-    // }
-    // case WEST:
-    // {
-    //     float robotPos = robotState.x / MAZE_CELL_SIZE;
-    //     float delta = offset - robotPos;
-    //     if (delta < POS_TOLERANCE)
-    //     {
-    //         robotState.x -= delta;
-    //     }
-    //     break;
-    // }
-    // }
+    int lowerBound = (pos / (int)MAZE_CELL_SIZE) * (int)MAZE_CELL_SIZE;
+    int upperBound = lowerBound + (int)MAZE_CELL_SIZE;
+    // Calculate offset based on proximity to lower or upper bound
+    if (abs(pos - lowerBound) < abs(upperBound - pos))
+    {
+        return pos - lowerBound; // Closer to lower bound
+    }
+    else
+    {
+        return pos - upperBound; // Closer to upper bound or equally close to both
+    }
 }
+
+void state_resetLateralOdometryError(float offset)
+{
+    if (SENSOR_FRONT != SENSORS_MAX_GOOD_READING_MM) return;
+
+    switch (movingDirection)
+    {
+    case NORTH:
+    {
+        // calculate the offset to the closest cell center according to the estimated odometry position
+        float robotPos = calculateOdometryOffset((int)robotState.y);
+
+        // calculate the difference to the measured offset by the sensors
+        float delta = offset - robotPos;
+        if (delta < MAX_ODOMETRY_CORRECTION)
+        {
+            robotState.y -= delta; // correct the offset, if larger than threshold
+        }
+        break;
+    }
+    case EAST:
+    {
+
+        float robotPos = calculateOdometryOffset((int)robotState.x);
+        float delta = offset - robotPos;
+        if (delta < MAX_ODOMETRY_CORRECTION)
+        {
+            robotState.x += delta;
+        }
+        break;
+    }
+    case SOUTH:
+    {
+        float robotPos = calculateOdometryOffset((int)robotState.y);
+        float delta = offset - robotPos;
+        if (delta < MAX_ODOMETRY_CORRECTION)
+        {
+            robotState.y += delta;
+        }
+        break;
+    }
+    case WEST:
+    {
+        float robotPos = calculateOdometryOffset((int)robotState.x);
+        float delta = offset - robotPos;
+        if (delta < MAX_ODOMETRY_CORRECTION)
+        {
+            robotState.x -= delta;
+        }
+        break;
+    }
+    }
+}
+
+void state_snapToClosestCellCenter()
+{
+    float deltaX = calculateOdometryOffset((int)robotState.x);
+    float deltaY = calculateOdometryOffset((int)robotState.y);
+    if (abs(deltaX) < MAX_ODOMETRY_CORRECTION) robotState.x -= deltaX;
+    if (abs(deltaY) < MAX_ODOMETRY_CORRECTION) robotState.y -= deltaY;
+}
+
+/**
+ * TODO: implement
+ */
 void state_updatePosition()
 {
 }

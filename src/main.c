@@ -77,7 +77,7 @@ int sensorStream()
 
 void reset(int argc, char *argv[])
 {
-    __asm__("reset");
+    boot_reset();
 }
 
 void startProgram(int argc, char *argv[])
@@ -182,7 +182,7 @@ int main()
     timers_registerTimerCallback(2, &state_update);
     timers_startTimer(2);
 
-    timers_initTimerInMS(3, 40);
+    timers_initTimerInMS(3, UART_SENSOR_STREAM_INTERVAL_MS);
     timers_registerTimerCallback(3, &sensorStream);
 
     while (1) {}
