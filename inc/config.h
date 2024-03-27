@@ -110,7 +110,7 @@
 /*Movement PID Defines*/
 #define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85    // percentage of max RPM available to move forwards [0-1]
 #define MOVEMENT_ROTATION_TOLERANCE 3.0         // Allowed angle offset for a turn to be considered complete [deg]
-#define STOP_DISTANCE_THRESHOLD_MM 20           // Minimum distance before stopping infront of a wall [mm]
+#define STOP_DISTANCE_THRESHOLD_MM 30           // Minimum distance before stopping infront of a wall [mm]
 #define WALL_SENSE_OFFSET_MM MAZE_CELL_SIZE / 2 // distance after entering a new cell to sensing if there is a wall [mm]
 
 #define MOVEMENT_PID_ANGLE_ID 2                              // PID controller ID for the angle
@@ -160,7 +160,7 @@
 #define MOTORS_PID_KI 1.2        // 1.2           // PID controller Integral constant
 #define MOTORS_PID_KD 0.0023     // 0.0023        // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8 // Smoothing factor for the derivative error
-#define MOTORS_PID_MAX_ACC 120   // Max acceleration of the motors [RPM/s]
+#define MOTORS_PID_MAX_ACC 160   // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0    // Distance from the side sensors to the center of the robot [mm]
@@ -171,7 +171,6 @@
 #define ROBOT_WHEEL_DIAMETER 63.5               // Diameter of the wheels [mm]
 #define ROBOT_WHEEL_SPACING 100.0                // Distance between the wheels [mm]
 #define ROBOT_SENSOR_AXIS_OFFSET 35.0           // Length of the robot [mm]
-#define BRAKING_DISTANCE 5.0                    // Distance to stop the robot [mm]
 
 /* Maze Defines */
 #define MAZE_SIZE 6              // Number of rows and columns in the maze
