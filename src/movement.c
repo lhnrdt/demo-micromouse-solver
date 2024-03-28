@@ -501,7 +501,7 @@ int movement_forwardUntilSpacing(int goalSpacings)
     }
 
     if (((goalSpacings != 0 && spacingsReached == abs(goalSpacings)) || (goalSpacings == 0 && spacingsReached == 1)) &&
-        checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 110))
+        checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, DISTANCE_AFTER_SPACING_MM))
     {
         goalReached = 1;
         motors_stop();

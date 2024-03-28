@@ -108,10 +108,11 @@
 #define PID_MAX_DELTA_T 50e3        // Max time between updates [us]
 
 /*Movement PID Defines*/
-#define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85    // percentage of max RPM available to move forwards [0-1]
-#define MOVEMENT_ROTATION_TOLERANCE 3.0         // Allowed angle offset for a turn to be considered complete [deg]
-#define STOP_DISTANCE_THRESHOLD_MM 30           // Minimum distance before stopping infront of a wall [mm]
-#define WALL_SENSE_OFFSET_MM MAZE_CELL_SIZE / 2 // distance after entering a new cell to sensing if there is a wall [mm]
+#define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85         // percentage of max RPM available to move forwards [0-1]
+#define MOVEMENT_ROTATION_TOLERANCE 3.0              // Allowed angle offset for a turn to be considered complete [deg]
+#define STOP_DISTANCE_THRESHOLD_MM 30                // Minimum distance before stopping infront of a wall [mm]
+#define WALL_SENSE_OFFSET_MM MAZE_CELL_SIZE / 2      // distance after entering a new cell to sensing if there is a wall [mm]
+#define DISTANCE_AFTER_SPACING_MM 100 // distance after entering a new cell to stop [mm]
 
 #define MOVEMENT_PID_ANGLE_ID 2                              // PID controller ID for the angle
 #define MOVEMENT_PID_ANGLE_KP 2                              // angle controller proportional gain
@@ -132,7 +133,7 @@
 #define MOVEMENT_PID_ROTATION_LEFT_ID 4                         // PID controller ID for the left rotation
 #define MOVEMENT_PID_ROTATION_RIGHT_ID 5                        // PID controller ID for the right rotation
 #define MOVEMENT_PID_ROTATION_KP 2.0                            // rotation controller proportional gain
-#define MOVEMENT_PID_ROTATION_KI 1.0                            // rotation controller integral gain
+#define MOVEMENT_PID_ROTATION_KI .5                             // rotation controller integral gain
 #define MOVEMENT_PID_ROTATION_KD 0.0025                         // rotation controller derivative gain
 #define MOVEMENT_PID_ROTATION_SMOOTHING 0.0                     // rotation controller derivative smoothing factor
 #define MOVEMENT_PID_ROTATION_MAX_ACC -1                        // rotation controller maximum acceleration [RPM/s]
