@@ -133,7 +133,7 @@
 #define MOVEMENT_PID_ROTATION_LEFT_ID 4                         // PID controller ID for the left rotation
 #define MOVEMENT_PID_ROTATION_RIGHT_ID 5                        // PID controller ID for the right rotation
 #define MOVEMENT_PID_ROTATION_KP 2.0                            // rotation controller proportional gain
-#define MOVEMENT_PID_ROTATION_KI .5                             // rotation controller integral gain
+#define MOVEMENT_PID_ROTATION_KI .25                             // rotation controller integral gain
 #define MOVEMENT_PID_ROTATION_KD 0.0025                         // rotation controller derivative gain
 #define MOVEMENT_PID_ROTATION_SMOOTHING 0.0                     // rotation controller derivative smoothing factor
 #define MOVEMENT_PID_ROTATION_MAX_ACC -1                        // rotation controller maximum acceleration [RPM/s]
@@ -161,7 +161,7 @@
 #define MOTORS_PID_KI 1.2        // 1.2           // PID controller Integral constant
 #define MOTORS_PID_KD 0.0023     // 0.0023        // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8 // Smoothing factor for the derivative error
-#define MOTORS_PID_MAX_ACC 300   // Max acceleration of the motors [RPM/s]
+#define MOTORS_PID_MAX_ACC 350   // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0    // Distance from the side sensors to the center of the robot [mm]
