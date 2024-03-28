@@ -15,6 +15,7 @@ typedef struct Cell
     bool explored;
     bool visited;
     unsigned int distanceToGoal;
+    unsigned int distanceToStart;
     int posX;
     int posY;
 } Cell;
@@ -49,7 +50,7 @@ size_t world_getAdjacent(Cell *cell, Cell *adjacent[4]);
  * @brief Flood fill the world
  *
  */
-void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1);
+void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1, bool goalReached);
 
 /**
  * @brief Destroy the world
@@ -57,7 +58,7 @@ void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1);
  */
 void world_destroy(void);
 
-Direction world_getNextDirection(Cell *cell);
+Direction world_getNextDirection(Cell *cell, bool reachedGoal);
 void world_updateWalls(Cell *cell, Direction direction, bool left, bool front, bool right);
 
 #endif // WORLD_H

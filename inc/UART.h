@@ -32,8 +32,10 @@
 #define UART_H
 
 #include "config.h"
+#include "path.h"
 #include "state.h"
 #include "world.h"
+
 #include <stddef.h>
 #include <stdint.h>
 #include <xc.h> // include processor files - each processor file is guarded.
@@ -135,7 +137,9 @@ void UART_TX1SendDebugStatus(int8_t status);
 /**
  * @brief Sends a debug status through UART1
  */
-void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction);
+void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction, bool displayDistanceToGoal);
+
+void UART_TX1Path(Path *path);
 
 /**
  * @brief Sends a clear screen command through UART1

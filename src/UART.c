@@ -231,7 +231,7 @@ void UART_TX1UInt(unsigned int value)
     }
 }
 
-void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction)
+void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction, bool displayDistanceToGoal)
 {
     char stringBuffer[(MAZE_SIZE * 4 + 2) * (MAZE_SIZE * 4 + 2)]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the newline, plus 1 for the null terminator
     size_t writePos = 0;
@@ -272,19 +272,24 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction di
                 writePos += 3;
                 continue;
             }
-            if (world[y][x]->distanceToGoal <= 999)
+
+            Cell *cell = world[y][x];
+
+            unsigned int distance = displayDistanceToGoal ? cell->distanceToGoal : cell->distanceToStart;
+
+            if (distance <= 999)
             {
-                if (world[y][x]->distanceToGoal < 10)
+                if (distance < 10)
                 {
-                    sprintf(stringBuffer + writePos, " %u ", world[y][x]->distanceToGoal); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, " %u ", distance); // Use exactly 3 spaces for the number
                 }
-                else if (world[y][x]->distanceToGoal < 100)
+                else if (distance < 100)
                 {
-                    sprintf(stringBuffer + writePos, " %u", world[y][x]->distanceToGoal); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, " %u", distance); // Use exactly 3 spaces for the number
                 }
                 else
                 {
-                    sprintf(stringBuffer + writePos, "%u", world[y][x]->distanceToGoal); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, "%u", distance); // Use exactly 3 spaces for the number
                 }
             }
             else
@@ -307,6 +312,24 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction di
     }
     stringBuffer[writePos++] = UART_MAZE_PIN_CHAR;
     stringBuffer[writePos++] = '\n'; // Newline character for UART transmission
+    stringBuffer[writePos++] = '\0'; // Null-terminate the string
+    UART_TX1String(stringBuffer);
+}
+
+void UART_TX1Path(Path *path)
+{
+    char stringBuffer[256]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the null terminator
+    size_t writePos = 0;
+
+    PathNode *currentNode = path->rear;
+    while (currentNode != NULL)
+    {
+        sprintf(stringBuffer + writePos, "(%d, %d) -> ", currentNode->cell->posX, currentNode->cell->posY);
+        writePos += 10;
+        currentNode = currentNode->prev;
+    }
+    // new line
+    stringBuffer[writePos++] = '\n';
     stringBuffer[writePos++] = '\0'; // Null-terminate the string
     UART_TX1String(stringBuffer);
 }

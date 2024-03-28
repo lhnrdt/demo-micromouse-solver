@@ -241,7 +241,7 @@ size_t world_getAdjacent(Cell *cell, Cell *adjacent[4])
     return count;
 }
 
-Direction world_getNextDirection(Cell *cell)
+Direction world_getNextDirection(Cell *cell, bool reachedGoal)
 {
     Cell *adjacent[4];
     size_t count = world_getAdjacent(cell, adjacent);
@@ -252,9 +252,14 @@ Direction world_getNextDirection(Cell *cell)
     for (int i = 0; i < count; i++)
     {
         Cell *neighbor = adjacent[i];
-        if (neighbor->distanceToGoal < minDistance)
+        if (!reachedGoal && neighbor->distanceToGoal < minDistance)
         {
             minDistance = neighbor->distanceToGoal;
+            minCell = neighbor;
+        }
+        else if (reachedGoal && neighbor->distanceToStart < minDistance)
+        {
+            minDistance = neighbor->distanceToStart;
             minCell = neighbor;
         }
     }
@@ -284,7 +289,7 @@ Direction world_getNextDirection(Cell *cell)
     }
 }
 
-void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1)
+void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1, bool goalReached)
 {
     Queue queue;       // Create a queue
     initQueue(&queue); // Initialize the queue
@@ -297,14 +302,21 @@ void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1)
             Cell *cell = world_maze[x][y];
             if (cell->posX < goalX0 || cell->posX > goalX1 || cell->posY < goalY0 || cell->posY > goalY1) // If the cell is not in the goal region
             {
-                cell->distanceToGoal = UINT16_MAX; // Set the distance to the goal to the maximum value
-                cell->visited = false;             // Set the cell as not visited
+                if (goalReached)
+                    cell->distanceToStart = UINT16_MAX; // Set the distance to the start to the maximum value
+                else
+                    cell->distanceToGoal = UINT16_MAX; // Set the distance to the goal to the maximum value
+
+                cell->visited = false; // Set the cell as not visited
             }
             else
             {
-                cell->visited = true;     // Set the cell as visited
-                cell->distanceToGoal = 0; // Set the distance to the goal to 0
-                enqueue(&queue, cell);    // Add the goal cell to the queue
+                cell->visited = true; // Set the cell as visited
+                if (goalReached)
+                    cell->distanceToStart = 0; // Set the distance to the start to 0
+                else
+                    cell->distanceToGoal = 0; // Set the distance to the goal to 0
+                enqueue(&queue, cell);        // Add the goal cell to the queue
             }
         }
     }
@@ -312,7 +324,7 @@ void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1)
     while (!isEmpty(&queue))
     {
         Cell *cell = dequeue(&queue);
-        int distance = cell->distanceToGoal;
+        int distance = goalReached ? cell->distanceToStart : cell->distanceToGoal;
 
         Cell *adjacent[4];
         size_t count = world_getAdjacent(cell, adjacent);
@@ -322,7 +334,10 @@ void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1)
             Cell *neighbor = adjacent[i];
             if (!neighbor->visited)
             {
-                neighbor->distanceToGoal = distance + 1;
+                if (goalReached)
+                    neighbor->distanceToStart = distance + 1;
+                else
+                    neighbor->distanceToGoal = distance + 1;
                 neighbor->visited = true;
                 enqueue(&queue, neighbor);
             }
