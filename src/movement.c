@@ -5,7 +5,6 @@
 #include "boot.h"
 #include "config.h"
 #include "globalTimer.h"
-#include "math.h"
 #include "motors.h"
 #include "navigation.h"
 #include "sensors.h"
@@ -13,8 +12,9 @@
 #include "timers.h"
 #include "transformation.h"
 #include "world.h"
-#include <stdint.h>
 
+#include <math.h>
+#include <stdint.h>
 #include <stdlib.h>
 
 #define COSINE_ANGLE 0.7071067
