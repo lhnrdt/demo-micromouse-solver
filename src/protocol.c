@@ -58,7 +58,7 @@ ProtocolFunction protocol_lookup(const char *name)
         {
             return node->execute;
         }
-        node = node->next;
+        node = node->next;  
     }
     return NULL; // not found
 }

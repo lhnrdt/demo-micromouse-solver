@@ -46,7 +46,6 @@ void removeCommand(CommandList *list, CommandNode *command)
 
 int moveCommands_executeAll(CommandList *list)
 {
-
     if (list == NULL) return 1;
     CommandNode *current = list->head;
     if (current == NULL) return 1;

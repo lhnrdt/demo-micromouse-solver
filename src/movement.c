@@ -353,7 +353,7 @@ void movement_forwardControl(float desiredRPM)
 /**
  * @brief Checks if the robot has moved the desired distance
  * @param leftEncoderAtStart The left encoder value at the start of the movement
- *  @param rightEncoderAtStart The right encoder value at the start of the movement
+ * @param rightEncoderAtStart The right encoder value at the start of the movement
  * @param minDistance The minimum distance the robot should move
  * @return 1 if the robot has moved the desired distance, 0 otherwise
 

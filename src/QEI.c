@@ -23,7 +23,7 @@ void QEI_setup(void)
     QEI1CONbits.POSRES = 0;                            // Position Counter Reset Enable bit
 
     DFLT1CONbits.QECK = 0b000; // 1:1 clock divide
-    DFLT1CONbits.QEOUT = 0;    // Digital filter output is disabled
+    DFLT1CONbits.QEOUT = 0;    // Digital filter output is disabled 
 
     IEC3bits.QEI1IE = 1; // Enable QEI1 interrupt
     IFS3bits.QEI1IF = 0; // Clear QEI1 interrupt flag
