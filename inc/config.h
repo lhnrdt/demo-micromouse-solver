@@ -66,6 +66,7 @@
 #define SENSORS_ACTIVATE_DIAGONAL LATBbits.LATB4   // Diag sensor activation pin
 #define SENSORON 1                                 // Sensor is on when the pin is high
 #define SENSOROFF 0                                // Sensor is off when the pin is low
+#define SENSORS_MAX 150                            // Max distance reading [mm]
 #define SENSORS_MAX_GOOD_READING_MM 70             // Max distance reading for a good reading [mm]
 
 /* Sensor conversion coefficients [12bit to mm, 5th degree poly] */
@@ -181,6 +182,10 @@
 #define MAZE_GOAL_Y0 2           // Y coordinate of the goal regions bottom left corner
 #define MAZE_GOAL_X1 3           // X coordinate of the goal regions top right corner
 #define MAZE_GOAL_Y1 3           // Y coordinate of the goal regions top right corner
+
+#define MAZE_START_X 0
+#define MAZE_START_Y 0
+#define MAZE_START_DIR SOUTH
 
 /* Constants*/
 #define ENCODER_RESOLUTION (SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE)                                     // Encoder resolution [ticks/rev]
