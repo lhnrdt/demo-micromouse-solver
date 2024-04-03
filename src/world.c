@@ -147,9 +147,12 @@ void world_init(void)
             world_maze[x][y]->west = y == 0;
             world_maze[x][y]->explored = false;
             world_maze[x][y]->visited = false;
+            world_maze[x][y]->distanceToStart = UINT16_MAX;
             world_maze[x][y]->distanceToGoal = UINT16_MAX;
             world_maze[x][y]->posX = x;
             world_maze[x][y]->posY = y;
+            world_maze[x][y]->next = NULL;
+            world_maze[x][y]->previous = NULL;
         }
     }
 }
@@ -352,6 +355,21 @@ void world_destroy(void)
         for (int j = 0; j < MAZE_SIZE; j++)
         {
             free(world_maze[i][j]);
+        }
+    }
+}
+
+void world_resetForDjikstra(){
+    for (int i = 0; i < MAZE_SIZE; i++)
+    {
+        for (int j = 0; j < MAZE_SIZE; j++)
+        {
+            world_maze[i][j]->distanceToGoal = UINT16_MAX;
+            world_maze[i][j]->distanceToStart = UINT16_MAX;
+            world_maze[i][j]->visited = false;
+            world_maze[i][j]->next = NULL;
+            world_maze[i][j]->previous = NULL;
+
         }
     }
 }

@@ -18,6 +18,8 @@ typedef struct Cell
     unsigned int distanceToStart;
     int posX;
     int posY;
+    struct Cell *next;
+    struct Cell *previous;
 } Cell;
 
 extern Cell *world_maze[MAZE_SIZE][MAZE_SIZE];
@@ -60,5 +62,8 @@ void world_destroy(void);
 
 Direction world_getNextDirection(Cell *cell, bool reachedGoal);
 void world_updateWalls(Cell *cell, Direction direction, bool left, bool front, bool right);
+
+
+void world_resetForDjikstra();
 
 #endif // WORLD_H
