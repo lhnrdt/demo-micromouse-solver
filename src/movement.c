@@ -106,125 +106,6 @@ float clampCorrection(float correctionRPM)
     return correctionRPM;
 }
 
-void preProcessSensors()
-{
-
-    // Define the struct for the cell readings
-    typedef struct
-    {
-        bool front;
-        bool right;
-        bool back;
-        bool left;
-    } CellReading;
-
-    leftSensor = 0;
-    diagonalLeftSensor = 0;
-    frontSensor = 0;
-    diagonalRightSensor = 0;
-    rightSensor = 0;
-
-    Vector2 sensorCenter = state_getSensorCenterPosition(); // Get the position of the sensor center
-    float angle = state_getAngle();                         // Get the angle of the robot
-
-    CellReading currentCellReading; // The current cell reading
-    CellReading nextCellReading;    // The next cell reading
-
-    float cellX = sensorCenter.x / MAZE_CELL_SIZE; // The x coordinate of the cell
-    float cellY = sensorCenter.y / MAZE_CELL_SIZE; // The y coordinate of the cell
-
-    float cellPercent; // The percentage of the cell, that the robot is in - used for diagonal sensors
-
-    if (angle < M_PI / 4 || angle > 7 * M_PI / 4)
-    {
-        // Currently facing south
-        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
-        Cell *nextCell = world_getCell(sensorCenter.x + MAZE_CELL_SIZE, sensorCenter.y);
-
-        // Front - Right - Back - Left
-        // South - West - North - East
-        currentCellReading = (CellReading){currentCell->south, currentCell->west, currentCell->north, currentCell->east};
-        nextCellReading = (CellReading){nextCell->south, nextCell->west, nextCell->north, nextCell->east};
-
-        cellPercent = cellX - (int)cellX + 0.5;
-    }
-    else if (angle < 3 * M_PI / 4)
-    {
-        // Currently facing east
-        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
-        Cell *nextCell = world_getCell(sensorCenter.x, sensorCenter.y + MAZE_CELL_SIZE);
-
-        // Front - Right - Back - Left
-        // East - South - West - North
-        currentCellReading = (CellReading){currentCell->east, currentCell->south, currentCell->west, currentCell->north};
-        nextCellReading = (CellReading){nextCell->east, nextCell->south, nextCell->west, nextCell->north};
-
-        cellPercent = cellY - (int)cellY + 0.5;
-    }
-    else if (angle < 5 * M_PI / 4)
-    {
-        // Currently facing north
-        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
-        Cell *nextCell = world_getCell(sensorCenter.x - MAZE_CELL_SIZE, sensorCenter.y);
-
-        // Front - Right - Back - Left
-        // North - East - South - West
-        currentCellReading = (CellReading){currentCell->north, currentCell->east, currentCell->south, currentCell->west};
-        nextCellReading = (CellReading){nextCell->north, nextCell->east, nextCell->south, nextCell->west};
-
-        cellPercent = 1 - (cellX - (int)cellX + 0.5);
-    }
-    else
-    {
-        // Currently facing west
-        Cell *currentCell = world_getCell(sensorCenter.x, sensorCenter.y);
-        Cell *nextCell = world_getCell(sensorCenter.x, sensorCenter.y - MAZE_CELL_SIZE);
-
-        // Front - Right - Back - Left
-        // West - North - East - South
-        currentCellReading = (CellReading){currentCell->west, currentCell->north, currentCell->east, currentCell->south};
-        nextCellReading = (CellReading){nextCell->west, nextCell->north, nextCell->east, nextCell->south};
-
-        cellPercent = 1 - (cellY - (int)cellY + 0.5);
-    }
-
-    if (currentCellReading.left)
-    {
-        leftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
-    }
-    if (currentCellReading.right)
-    {
-        rightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
-    }
-    if (cellPercent < 0.6)
-    {
-        diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
-        if (currentCellReading.left)
-        {
-            diagonalLeftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
-        }
-        if (currentCellReading.right)
-        {
-            diagonalRightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
-        }
-    }
-    else
-    {
-        if (!currentCellReading.front && nextCellReading.left)
-        {
-            diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
-        }
-        if (!currentCellReading.front && nextCellReading.right)
-        {
-            diagonalRightSensor = SENSOR_DIAG_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_RIGHT;
-        }
-    }
-    if (currentCellReading.front)
-    {
-        frontSensor = SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
-    }
-}
-
 float calulateCorrection()
 {
     float angleCorrection = 0.0;  // The angle correction RPM
@@ -319,11 +200,11 @@ float processMeasurements()
 {
     // preProcessSensors();
 
-    leftSensor = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
-    diagonalLeftSensor = SENSOR_DIAG_LEFT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
-    frontSensor = SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
-    diagonalRightSensor = SENSOR_DIAG_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_RIGHT;
-    rightSensor = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
+    leftSensor = SENSOR_LEFT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
+    diagonalLeftSensor = SENSOR_DIAG_LEFT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
+    frontSensor = SENSOR_FRONT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
+    diagonalRightSensor = SENSOR_DIAG_RIGHT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_RIGHT;
+    rightSensor = SENSOR_RIGHT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
 
     float correction = calulateCorrection();
     return correction;
@@ -469,13 +350,13 @@ int movement_forwardUntilSpacing(int goalSpacings)
 
     bool isSpacing;
     if (goalSpacings < 0)
-        isSpacing = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM; // check left wall existance
+        isSpacing = SENSOR_LEFT >= SENSORS_MAX_GOOD_READING_MM; // check left wall existance
     else if (goalSpacings > 0)
-        isSpacing = SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM; // check right wall existance
+        isSpacing = SENSOR_RIGHT >= SENSORS_MAX_GOOD_READING_MM; // check right wall existance
 
     // if 0 move to the first spacing either left or right
     else if (goalSpacings == 0)
-        isSpacing = SENSOR_LEFT == SENSORS_MAX_GOOD_READING_MM || SENSOR_RIGHT == SENSORS_MAX_GOOD_READING_MM; // check left or right
+        isSpacing = SENSOR_LEFT >= SENSORS_MAX_GOOD_READING_MM || SENSOR_RIGHT >= SENSORS_MAX_GOOD_READING_MM; // check left or right
 
     if (goalReached)
     {
