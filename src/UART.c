@@ -252,7 +252,7 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction di
         for (int x = 0; x < MAZE_SIZE; x++)
         {
             stringBuffer[writePos++] = world[y][x]->west ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;
-            if (y == cellX && x == cellY)
+            if (y == cellX && x == cellY && cellX >= 0 && cellY >= 0)
             {
                 switch (direction)
                 {
@@ -316,20 +316,20 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction di
     UART_TX1String(stringBuffer);
 }
 
-void UART_TX1Path(Path *path)
-{
-    char stringBuffer[256]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the null terminator
-    size_t writePos = 0;
+// void UART_TX1Path(Path *path)
+// {
+//     char stringBuffer[256]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the null terminator
+//     size_t writePos = 0;
 
-    PathNode *currentNode = path->rear;
-    while (currentNode != NULL)
-    {
-        sprintf(stringBuffer + writePos, "(%d, %d) -> ", currentNode->cell->posX, currentNode->cell->posY);
-        writePos += 10;
-        currentNode = currentNode->prev;
-    }
-    // new line
-    stringBuffer[writePos++] = '\n';
-    stringBuffer[writePos++] = '\0'; // Null-terminate the string
-    UART_TX1String(stringBuffer);
-}
+//     PathNode *currentNode = path->rear;
+//     while (currentNode != NULL)
+//     {
+//         sprintf(stringBuffer + writePos, "(%d, %d) -> ", currentNode->cell->posX, currentNode->cell->posY);
+//         writePos += 10;
+//         currentNode = currentNode->prev;
+//     }
+//     // new line
+//     stringBuffer[writePos++] = '\n';
+//     stringBuffer[writePos++] = '\0'; // Null-terminate the string
+//     UART_TX1String(stringBuffer);
+// }
