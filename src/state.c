@@ -62,9 +62,9 @@ Direction getMovingDirection()
 
 void state_init()
 {
-    robotState.x = 0.0;
-    robotState.y = 0.0;
-    robotState.theta = 0.0;
+    robotState.x = MAZE_START_X * MAZE_CELL_SIZE;
+    robotState.y = MAZE_START_Y * MAZE_CELL_SIZE;
+    robotState.theta = MAZE_START_DIR * M_PI / 2;
     movingDirection = getMovingDirection();
 }
 
@@ -147,7 +147,7 @@ int state_update()
 void state_resetAngleError(float angle)
 {
 
-    if (SENSOR_FRONT == SENSORS_MAX_GOOD_READING_MM)
+    if (SENSOR_FRONT == SENSORS_MAX)
     {
         estimatedAngle = angle + movingDirection * M_PI / 2;
         robotState.theta = estimatedAngle;
