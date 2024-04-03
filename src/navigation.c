@@ -20,7 +20,7 @@
 CommandList *commmandList;
 Path *path;
 
-int waitMSbetweenMoves = 400;
+int waitMSbetweenMoves = 50;
 
 int executeFastRun(){
     return moveCommands_executeAll(commmandList);
@@ -104,6 +104,7 @@ bool isRightTurn(Direction currentDirection, Direction nextDirection){
 
 void createCommandsFromPath()
 {
+    movement_setRPM(100);
     UART_TX1String("-- Creating commands from path --\n");
 
     char buffer[64];
@@ -133,29 +134,31 @@ void createCommandsFromPath()
 
         Direction nextDirection = getNextDirection(currentCell, nextCell);
 
-        if (currentDirection == nextDirection){
-            currentCell = nextCell;
-            nextCell = currentCell->next;
-        }
-        else
+        if (currentDirection != nextDirection)
         {
             if(isLeftTurn(currentDirection, nextDirection)){
                 moveCommands_append(commmandList, MOVE_FORWARD_SPACINGS_LEFT(leftSpacing));
+                moveCommands_append(commmandList, WAIT_MS(20));
                 moveCommands_append(commmandList, TURN_LEFT);
+                moveCommands_append(commmandList, WAIT_MS(20));
             }
             else if(isRightTurn(currentDirection, nextDirection)){
                 moveCommands_append(commmandList, MOVE_FORWARD_SPACINGS_RIGHT(rightSpacing));
+                moveCommands_append(commmandList, WAIT_MS(20));
                 moveCommands_append(commmandList, TURN_RIGHT);
+                moveCommands_append(commmandList, WAIT_MS(20));
             }
             leftSpacing = 0;
             rightSpacing = 0;
-            currentDirection = nextDirection;
         }
         if (nextCell->next == NULL) {
             if (isLeftSpacing(nextCell, nextDirection)) moveCommands_append(commmandList, MOVE_FORWARD_SPACINGS_LEFT(leftSpacing));
             else if (isRightSpacing(nextCell, nextDirection)) moveCommands_append(commmandList, MOVE_FORWARD_SPACINGS_RIGHT(rightSpacing));
             break;
         }
+        currentCell = nextCell;
+        nextCell = currentCell->next;
+        currentDirection = nextDirection;
         
     }
     IO_LED_YELLOW = LEDON;
