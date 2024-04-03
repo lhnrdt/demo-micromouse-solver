@@ -22,6 +22,147 @@ Path *path;
 
 int waitMSbetweenMoves = 400;
 
+int executeFastRun(){
+    return moveCommands_executeAll(commmandList);
+}
+
+Direction getNextDirection(Cell* currentCell, Cell* nextCell){
+    if (currentCell->posX == nextCell->posX){
+        if (currentCell->posY < nextCell->posY) return EAST;
+        else return WEST;
+    }
+    else if (currentCell->posY == nextCell->posY){
+        if (currentCell->posX < nextCell->posX) return SOUTH;
+        else return NORTH;
+    }
+    return NORTH;
+}
+
+int isLeftSpacing(Cell* currentCell, Direction currentDirection){
+    if (currentDirection == NORTH){
+        return !currentCell->west ? 1 : 0;
+    }
+    else if (currentDirection == EAST){
+        return !currentCell->north ? 1 : 0;
+    }
+    else if (currentDirection == SOUTH){
+        return !currentCell->east ? 1 : 0;
+    }
+    else if (currentDirection == WEST){
+        return !currentCell->south ? 1 : 0;
+    }
+    return false;
+}
+
+int isRightSpacing(Cell* currentCell, Direction currentDirection){
+    if (currentDirection == NORTH){
+        return !currentCell->east ? 1 : 0;
+    }
+    else if (currentDirection == EAST){
+        return !currentCell->south ? 1 : 0;
+    }
+    else if (currentDirection == SOUTH){
+        return !currentCell->west ? 1 : 0;
+    }
+    else if (currentDirection == WEST){
+        return !currentCell->north ? 1 : 0;
+    }
+    return false;
+}
+
+bool isLeftTurn(Direction currentDirection, Direction nextDirection){
+    if (currentDirection == NORTH){
+        return nextDirection == WEST;
+    }
+    else if (currentDirection == EAST){
+        return nextDirection == NORTH;
+    }
+    else if (currentDirection == SOUTH){
+        return nextDirection == EAST;
+    }
+    else if (currentDirection == WEST){
+        return nextDirection == SOUTH;
+    }
+    return false;
+}
+
+bool isRightTurn(Direction currentDirection, Direction nextDirection){
+    if (currentDirection == NORTH){
+        return nextDirection == EAST;
+    }
+    else if (currentDirection == EAST){
+        return nextDirection == SOUTH;
+    }
+    else if (currentDirection == SOUTH){
+        return nextDirection == WEST;
+    }
+    else if (currentDirection == WEST){
+        return nextDirection == NORTH;
+    }
+    return false;
+}
+
+void createCommandsFromPath()
+{
+    UART_TX1String("-- Creating commands from path --\n");
+
+    char buffer[64];
+    Cell *currentCell = path->head;
+    Cell *nextCell = currentCell->next;
+    Direction currentDirection = getNextDirection(currentCell, nextCell);
+
+    UART_TX1String("-- Creating commands from path --\n");
+
+    sprintf(buffer, "Start direction: %d\n", MAZE_START_DIR);
+    UART_TX1String(buffer);
+
+    sprintf(buffer, "Current direction: %d\n", currentDirection);
+    UART_TX1String(buffer);
+
+    if (MAZE_START_DIR == (currentDirection + 1) % 4) moveCommands_append(commmandList, TURN_LEFT);
+    else if (MAZE_START_DIR == (currentDirection + 2) % 4) moveCommands_append(commmandList, TURN_AROUND);
+    else if (MAZE_START_DIR == (currentDirection + 3) % 4) moveCommands_append(commmandList, TURN_RIGHT);
+
+    int leftSpacing = 0;
+    int rightSpacing = 0;
+
+    while (nextCell != NULL)
+    {
+        leftSpacing += isLeftSpacing(currentCell, currentDirection);
+        rightSpacing += isRightSpacing(currentCell, currentDirection);
+
+        Direction nextDirection = getNextDirection(currentCell, nextCell);
+
+        if (currentDirection == nextDirection){
+            currentCell = nextCell;
+            nextCell = currentCell->next;
+        }
+        else
+        {
+            if(isLeftTurn(currentDirection, nextDirection)){
+                moveCommands_append(commmandList, MOVE_FORWARD_SPACINGS_LEFT(leftSpacing));
+                moveCommands_append(commmandList, TURN_LEFT);
+            }
+            else if(isRightTurn(currentDirection, nextDirection)){
+                moveCommands_append(commmandList, MOVE_FORWARD_SPACINGS_RIGHT(rightSpacing));
+                moveCommands_append(commmandList, TURN_RIGHT);
+            }
+            leftSpacing = 0;
+            rightSpacing = 0;
+            currentDirection = nextDirection;
+        }
+        if (nextCell->next == NULL) {
+            if (isLeftSpacing(nextCell, nextDirection)) moveCommands_append(commmandList, MOVE_FORWARD_SPACINGS_LEFT(leftSpacing));
+            else if (isRightSpacing(nextCell, nextDirection)) moveCommands_append(commmandList, MOVE_FORWARD_SPACINGS_RIGHT(rightSpacing));
+            break;
+        }
+        
+    }
+    IO_LED_YELLOW = LEDON;
+    timers_registerTimerCallback(1, &executeFastRun);
+    IO_LED_AMBER = LEDON;
+}
+
 int addNextMove()
 {
     static bool reachedGoal = false;
@@ -30,56 +171,58 @@ int addNextMove()
     Direction direction = state_getDirection();
     Cell *currentCell = world_getCell(position.x, position.y);
 
-    // UART_TX1ClearTerminal();
     UART_TX1World(world_maze, currentCell->posX, currentCell->posY, direction, !reachedGoal);
 
-    if (reachedGoal && currentCell->posX == 0 && currentCell->posY == 0)
+    if (reachedGoal && currentCell->posX == MAZE_START_X && currentCell->posY == MAZE_START_Y)
     {
-        IO_LED_GREEN = LEDON;
-        UART_TX1String("-- Start reached, stopping --\n");
-        return 1;
+        if (direction == MAZE_START_DIR)
+        {
+            IO_LED_GREEN = LEDON;
+            UART_TX1String("-- Start reached, stopping --\n");
+
+            path_init(&path);
+            bool success = path_findBestPath(path);
+            if (!success) UART_TX1String("-- Path not found --\n");
+            else {
+                UART_TX1String("-- Path found --\n");
+                createCommandsFromPath();
+                UART_TX1String("-- Commands created --\n");
+            }
+            return 1;
+        }
+        else
+        {
+            UART_TX1String("-- Start reached, turning to start direction --\n");
+
+            if (MAZE_START_DIR == (direction + 1) % 4) moveCommands_append(commmandList, TURN_LEFT);
+            else if (MAZE_START_DIR == (direction + 2) % 4) moveCommands_append(commmandList, TURN_AROUND);
+            else if (MAZE_START_DIR == (direction + 3) % 4) moveCommands_append(commmandList, TURN_RIGHT);
+
+            return 0;
+        }
     }
 
     if (!reachedGoal && (currentCell->posX == MAZE_GOAL_X0 || currentCell->posX == MAZE_GOAL_X1) && (currentCell->posY == MAZE_GOAL_Y0 || currentCell->posY == MAZE_GOAL_Y1))
     {
-        path_push(&path, currentCell);
         UART_TX1String("-- Goal reached, returning --\n");
-        UART_TX1Path(path);
         reachedGoal = true;
     }
 
-    if (!reachedGoal && !currentCell->explored)
-    {
-        navigation_senseWalls(currentCell, direction);
-        world_floodFill(MAZE_GOAL_X0, MAZE_GOAL_Y0, MAZE_GOAL_X1, MAZE_GOAL_Y1, false);
-        currentCell->explored = true;
-    }
+    navigation_senseWalls(currentCell, direction);
+    world_floodFill(MAZE_GOAL_X0, MAZE_GOAL_Y0, MAZE_GOAL_X1, MAZE_GOAL_Y1, false);
+    if (reachedGoal)  world_floodFill(MAZE_START_X, MAZE_START_Y, MAZE_START_X, MAZE_START_Y, true);
 
-    if (reachedGoal)
-    {
-        world_floodFill(0, 0, 0, 0, true);
-
-        if (!currentCell->explored) // explore the maze
-        {
-            world_floodFill(MAZE_GOAL_X0, MAZE_GOAL_Y0, MAZE_GOAL_X1, MAZE_GOAL_Y1, false);
-            navigation_senseWalls(currentCell, direction);
-            currentCell->explored = true;
-        }
-    }
 
     Direction nextDirection = world_getNextDirection(currentCell, reachedGoal);
 
     // choose next move
     if (nextDirection == direction) // move forward
     {
-        if (!reachedGoal) path_pushOrPopIfSame(&path, currentCell);
         moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
         if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
     }
     else if (nextDirection == (direction + 1) % 4) // turn left
     {
-        if (!reachedGoal) path_pushOrPopIfSame(&path, currentCell);
-
         moveCommands_append(commmandList, TURN_LEFT);
         if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
         moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
@@ -95,8 +238,6 @@ int addNextMove()
     }
     else if (nextDirection == (direction + 3) % 4) // turn right
     {
-
-        if (!reachedGoal) path_pushOrPopIfSame(&path, currentCell);
         moveCommands_append(commmandList, TURN_RIGHT);
         if (waitMSbetweenMoves > 0) moveCommands_append(commmandList, WAIT_MS(waitMSbetweenMoves));
         moveCommands_append(commmandList, MOVE_FORWARD_TO_JUNCTION);
@@ -108,14 +249,18 @@ int addNextMove()
 
 void navigation_senseWalls(Cell *currentCell, Direction direction)
 {
+    if (currentCell->explored) return;
     char buffer[64];
     sprintf(buffer, "Sensing walls at (%d, %d)\n", currentCell->posX, currentCell->posY);
     UART_TX1String(buffer);
     bool leftWall = (SENSOR_LEFT < 50);
-    bool frontWall = (SENSOR_FRONT < 50);
+    bool frontWall = (SENSOR_FRONT < 120);
     bool rightWall = (SENSOR_RIGHT < 50);
     world_updateWalls(currentCell, direction, leftWall, frontWall, rightWall);
+    currentCell->explored = true;
 }
+
+
 
 int navigation_callback()
 {
@@ -131,7 +276,6 @@ void navigation_startNavigationLoop(float rpm, int wait)
     movement_setRPM(rpm);
     waitMSbetweenMoves = wait;
     moveCommands_init(&commmandList);
-    path = path_create();
     timers_initTimerInMS(1, 5);
     timers_registerTimerCallback(1, &navigation_callback);
     timers_startTimer(1);
