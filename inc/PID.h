@@ -45,7 +45,7 @@ typedef struct
  * @param maxOutput Max output
  * @param minOutput Min output
  */
-void PID_init(PIDController *pid, int ID, float Kp, float Ki, float Kd, float smoothing, float maxSetPointChangePerSecond, float maxOutput, float minOutput);
+void PID_init(PIDController *pid, int ID, float Kp, float Ki, float Kd, float smoothing, float maxSetPointChangePerSecond, float maxOutput, float minOutput, FeedForward feedForward);
 
 /**
  * Updates the PID controller
@@ -73,7 +73,5 @@ void PID_resetDerivative(PIDController *pid);
  * @param pid PID controller
  */
 void PID_reset(PIDController *pid);
-
-void PID_setFeedForward(PIDController *pid, FeedForward feedForward);
 
 #endif /* PID_H */
