@@ -80,6 +80,9 @@ int calculateOffset(int16_t sideSensor, float angle, float *offsetError)
     // Calculate the offset using the side sensor and the angle
     float offset = (sideSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE) * cos(angle);
 
+    // Calculate the offset of the robot center
+    offset = offset + sin(angle) * ROBOT_SENSOR_AXIS_OFFSET;
+
     // Caluclate Distance from Center Line
     offset = offset - (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
 
@@ -226,9 +229,16 @@ void movement_forwardControl(float desiredRPM)
     float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
     float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
 
+    float safteyFactor = 1.0;
+
+    if (SENSOR_FRONT < MOVEMENTS_SAFE_DISTANCE_MM)
+    {
+        safteyFactor = 0.5 + 0.5 * (SENSOR_FRONT / MOVEMENTS_SAFE_DISTANCE_MM);
+    }
+
     // Drive the motors
-    motors_driveLeft(desiredRPMLeft);
-    motors_driveRight(desiredRPMRight);
+    motors_driveLeft(desiredRPMLeft * safteyFactor);
+    motors_driveRight(desiredRPMRight * safteyFactor);
 }
 
 /**
@@ -315,6 +325,8 @@ int movement_forwardUntilSpacing(int goalSpacings)
     static long leftEncoderAtLastSensingPoint = 0;
     static long rightEncoderAtLastSensingPoint = 0;
 
+    static bool firstCell = false;
+
     static Cell *lastCell = NULL;
 
     // complete the move if there is a wall detected infront
@@ -363,7 +375,9 @@ int movement_forwardUntilSpacing(int goalSpacings)
         goalReached = 0;
         spacingsReached = 0;
         spacingActive = 0;
+        firstCell = true;
     }
+    if (firstCell && !isSpacing) firstCell = false;
     if (isSpacing && !spacingActive)
     {
         spacingActive = 1;
@@ -380,17 +394,25 @@ int movement_forwardUntilSpacing(int goalSpacings)
         }
         spacingActive = 0;
     }
+    float brakeFactor = 1.0;
 
-    if (((goalSpacings != 0 && spacingsReached == abs(goalSpacings)) || (goalSpacings == 0 && spacingsReached == 1)) &&
-        checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, DISTANCE_AFTER_SPACING_MM))
-    {
-        goalReached = 1;
-        motors_stop();
-        UART_TX1String("Move complete, Spacing reached\n");
-        state_snapToClosestCellCenter();
-        return 1;
+    if (((goalSpacings != 0 && spacingsReached == abs(goalSpacings)) || (goalSpacings == 0 && spacingsReached == 1))){
+        int distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
+        if (SENSOR_FRONT > MOVEMENTS_SAFE_DISTANCE_MM && !firstCell)
+        {
+            brakeFactor = 1.0 - (0.5 / (float)DISTANCE_AFTER_SPACING_MM) * (float)distance;
+        }
+        if (distance > DISTANCE_AFTER_SPACING_MM){
+            {
+                goalReached = 1;
+                motors_stop();
+                UART_TX1String("Move complete, Spacing reached\n");
+                state_snapToClosestCellCenter();
+                return 1;
+            }
+        }
     }
-    movement_forwardControl(targetRPM);
+    movement_forwardControl(targetRPM * brakeFactor);
     return 0;
 }
 
