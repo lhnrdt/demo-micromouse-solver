@@ -104,7 +104,7 @@ bool isRightTurn(Direction currentDirection, Direction nextDirection){
 
 void createCommandsFromPath()
 {
-    movement_setRPM(100);
+    movement_setRPM(130);
     UART_TX1String("-- Creating commands from path --\n");
 
     char buffer[64];
@@ -252,12 +252,11 @@ int addNextMove()
 
 void navigation_senseWalls(Cell *currentCell, Direction direction)
 {
-    if (currentCell->explored) return;
     char buffer[64];
     sprintf(buffer, "Sensing walls at (%d, %d)\n", currentCell->posX, currentCell->posY);
     UART_TX1String(buffer);
     bool leftWall = (SENSOR_LEFT < 50);
-    bool frontWall = (SENSOR_FRONT < 120);
+    bool frontWall = (SENSOR_FRONT < 50);
     bool rightWall = (SENSOR_RIGHT < 50);
     world_updateWalls(currentCell, direction, leftWall, frontWall, rightWall);
     currentCell->explored = true;
