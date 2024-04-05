@@ -5,8 +5,9 @@ build/
 *.elf
 
 # Ignore IDE files
-.vscode/
+#.vscode/
 .idea/
+.vscode/
 
 # Ignore build files
 .generated_files/

@@ -1,4 +1,4 @@
-/* 
+/*
  * File:   switches.h
  * Author: Johannes
  *
@@ -6,13 +6,26 @@
  */
 
 #ifndef SWITCHES_H
-#define	SWITCHES_H
+#define SWITCHES_H
+
+#include <stddef.h>
+#include <xc.h>
+
+typedef void (*SwitchCallback)(void);
 
 /**
- * Debounces the SW1 switch and calls the callback function when the switch is
- * pressed.
-*/
-void debounceSW1(void (*callback)(void));
+ * @brief Initializes the switches
+ */
+void switches_setup(void);
 
-#endif	/* SWITCHES_H */
+/**
+ * @brief Registers a callback function for the SW1 interrupt
+ */
+void switches_registerSW1Callback(SwitchCallback callback);
 
+/**
+ * @brief Removes a callback function for the SW1 interrupt
+ */
+void switches_removeSW1Callback(SwitchCallback callback);
+
+#endif /* SWITCHES_H */
