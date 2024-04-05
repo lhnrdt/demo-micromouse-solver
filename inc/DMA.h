@@ -55,31 +55,14 @@
     ((FORCE << 15) | (IRQSEL << 0))
 
 // Sensor configuration
-
-#define UART_DMA_BUFFER_SIZE 2 * SENSORS_N            // 2 bytes per sensor value
-#define DMA_UART_TRIGGER_CNT UART_DMA_BUFFER_SIZE - 1 // (every trigger transfers 1 byte for UART Error flags + 1 byte of actual data) - 1 (from datasheet)
 #define DMA_ADC1_TRIGGER_CNT SENSORS_N - 1
 
-// add some defines to make accessing data more readable
-
-// picks the correct bytes out of the dma buffer
-// buffer structure is like this, due to the way DMA transfers from UART
-// [<0x00><msb0>, <0x00><lsb0>, <0x00><msb1>, <0x00><lsb1>, ...]
-// so value0 is <msb0><lsb0> and so on..
-#define COMBINE_MSB_LSB(array, x) (((array[2 * (x) + 1]) << 8) | (array[2 * (x)] & 0x00FF))
 
 // define a callback function type for the DMA interrupt
 typedef void (*DMA_interruptCallback)(void);
 
 // ADC data buffer
-extern unsigned int DMA_adcData[SENSORS_N] __attribute__((space(dma)));
-
-// two buffers for ping-pong operation
-// this is needed so there is always one buffer that can be read from savely
-// while the other one is being written to
-extern unsigned int DMA_UARTwriteBufferA[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
-extern unsigned int DMA_UARTwriteBufferB[UART_DMA_BUFFER_SIZE] __attribute__((space(dma)));
-extern int DMA_UARTwritingBufferA; // to keep track of which buffer is being written to
+extern unsigned int DMA_adcBuffer[SENSORS_N] __attribute__((space(dma)));
 
 /**
  * @brief Initializes the DMA module 0

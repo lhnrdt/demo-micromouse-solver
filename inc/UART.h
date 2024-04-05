@@ -32,13 +32,16 @@
 #define UART_H
 
 #include "config.h"
+#include "path.h"
 #include "state.h"
 #include "world.h"
+
 #include <stddef.h>
 #include <stdint.h>
 #include <xc.h> // include processor files - each processor file is guarded.
 
-typedef void (*RXCallback)(unsigned int registerContent);
+typedef void (*TXCallback)(unsigned int registerContent);
+
 extern int UART_completeIntReceived;
 
 #define FRAME_MARKER 0x03
@@ -52,14 +55,9 @@ extern int UART_completeIntReceived;
 void UART_setup1(void);
 
 /**
- * @brief Registers a callback function to be called when a message is received
- */
-void UART_registerRX1Callback(RXCallback callback);
-
-/**
  * @brief Registers a callback function to be called when a message is transmitted
  */
-void UART_registerTX1Callback(RXCallback callback);
+void UART_registerTX1Callback(TXCallback callback);
 
 /**
  * @brief Removes the callback function for when a message is received
@@ -139,7 +137,9 @@ void UART_TX1SendDebugStatus(int8_t status);
 /**
  * @brief Sends a debug status through UART1
  */
-void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction);
+void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction, bool displayDistanceToGoal);
+
+void UART_TX1Path(Path *path);
 
 /**
  * @brief Sends a clear screen command through UART1

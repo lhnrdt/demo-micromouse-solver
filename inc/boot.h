@@ -15,4 +15,6 @@
  */
 void boot_setup(void);
 
+void boot_reset(void);
+
 #endif /* BOOT_H */

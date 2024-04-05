@@ -87,7 +87,6 @@ void timers_registerTimerCallback(size_t timerNumber, TimerCallback callback)
             callbackList_init(&timer1Callbacks);
         }
         callbackList_append(timer1Callbacks, callback);
-        timers_startTimer(1);
         break;
     case 2:
         if (timer2Callbacks == NULL)
@@ -95,7 +94,6 @@ void timers_registerTimerCallback(size_t timerNumber, TimerCallback callback)
             callbackList_init(&timer2Callbacks);
         }
         callbackList_append(timer2Callbacks, callback);
-        timers_startTimer(2);
         break;
     case 3:
         if (timer3Callbacks == NULL)
@@ -103,7 +101,6 @@ void timers_registerTimerCallback(size_t timerNumber, TimerCallback callback)
             callbackList_init(&timer3Callbacks);
         }
         callbackList_append(timer3Callbacks, callback);
-        timers_startTimer(3);
         break;
     default:
         return; // Invalid timer number

@@ -8,7 +8,9 @@
 #ifndef MOVEMENT_H
 #define MOVEMENT_H
 #include "PID.h"
-#include "stdint.h"
+
+#include <stdint.h>
+#include <stdbool.h>
 
 extern PIDController angleController;
 extern PIDController offsetController;

@@ -3,7 +3,7 @@
 #include "IO.h"
 #include "PLL.h"
 #include "config.h"
-#include "simulation.h"
+#include "protocol.h"
 #include "world.h"
 
 #include <libpic30.h>
@@ -12,8 +12,10 @@
 #include <stdio.h>
 #include <xc.h>
 
-RXCallback UART1RxCallback = NULL;
-RXCallback UART1TxCallback = NULL;
+char UART_RXbuffer[UART_RXBUFFER_SIZE];
+int UART_RXbufferIndex = 0;
+
+TXCallback UART1TxCallback = NULL;
 
 void UART_setup1(void)
 {
@@ -33,12 +35,12 @@ void UART_setup1(void)
     IFS0bits.U1RXIF = 0; // reset the receive interrupt flag
     IFS0bits.U1TXIF = 0; // reset the transmission interrupt flag
 
-    IPC2bits.U1RXIP = UART1_PRIORITY; // set the RX interrupt priority
-    IPC3bits.U1TXIP = UART1_PRIORITY; // set the TX interrupt priority
+    IPC2bits.U1RXIP = UART1_RX_PRIORITY; // set the RX interrupt priority
+    IPC3bits.U1TXIP = UART1_TX_PRIORITY; // set the TX interrupt priority
 
     U1STAbits.URXISEL = 0b00; // generate a receive interrupt after one byte
 
-    IEC0bits.U1RXIE = 0; // enable the receive interrupt
+    IEC0bits.U1RXIE = 1; // enable the receive interrupt
     IEC0bits.U1TXIE = 0; // disable the transmit interrupt
 
     // FINALLY,
@@ -49,22 +51,10 @@ void UART_setup1(void)
     //	U1STA  = 0x0440; /* Reset status register and enable TX & RX*/
 }
 
-void UART_registerRX1Callback(RXCallback callback)
-{
-    IEC0bits.U1RXIE = 1; // enable the receive interrupt
-    UART1RxCallback = callback;
-}
-
-void UART_registerTX1Callback(RXCallback callback)
+void UART_registerTX1Callback(TXCallback callback)
 {
     IEC0bits.U1TXIE = 1; // enable the transmit interrupt
     UART1TxCallback = callback;
-}
-
-void UART_removeRX1Callback(void)
-{
-    IEC0bits.U1RXIE = 0; // disable the receive interrupt
-    UART1RxCallback = NULL;
 }
 
 void UART_removeTX1Callback(void)
@@ -80,14 +70,30 @@ int UART_completeIntReceived = 1;
  */
 void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void)
 {
+
     IFS0bits.U1RXIF = 0; // clear the interrupt flag
 
-    // this is true every second byte
-    UART_completeIntReceived = !UART_completeIntReceived;
+    unsigned int rxData = U1RXREG; // read the received byte
+    char rxChar = (char)rxData;
 
-    if (UART1RxCallback != NULL)
+    if (UART_RXbufferIndex < UART_RXBUFFER_SIZE)
     {
-        UART1RxCallback(U1RXREG);
+        if (rxChar == '\n' || rxChar == '\r')
+        { // complete command received
+            if (UART_RXbufferIndex == 0) return;
+            UART_RXbuffer[UART_RXbufferIndex++] = '\0'; // null terminate the string
+            protocol_executeCommand(UART_RXbuffer);
+            UART_RXbufferIndex = 0;
+        }
+        else
+        {
+            UART_RXbuffer[UART_RXbufferIndex++] = rxChar;
+        }
+    }
+    else
+    {
+        // buffer overflow
+        UART_RXbufferIndex = 0;
     }
 
     // we should also clear the overflow bit if it has been set (i.e. if we were to slow to read out the fifo)
@@ -225,7 +231,7 @@ void UART_TX1UInt(unsigned int value)
     }
 }
 
-void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction)
+void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction, bool displayDistanceToGoal)
 {
     char stringBuffer[(MAZE_SIZE * 4 + 2) * (MAZE_SIZE * 4 + 2)]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the newline, plus 1 for the null terminator
     size_t writePos = 0;
@@ -246,7 +252,7 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction di
         for (int x = 0; x < MAZE_SIZE; x++)
         {
             stringBuffer[writePos++] = world[y][x]->west ? UART_MAZE_VWALL_CHAR : UART_MAZE_NO_VWALL_CHAR;
-            if (y == cellX && x == cellY)
+            if (y == cellX && x == cellY && cellX >= 0 && cellY >= 0)
             {
                 switch (direction)
                 {
@@ -266,19 +272,24 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction di
                 writePos += 3;
                 continue;
             }
-            if (world[y][x]->distance <= 999)
+
+            Cell *cell = world[y][x];
+
+            unsigned int distance = displayDistanceToGoal ? cell->distanceToGoal : cell->distanceToStart;
+
+            if (distance <= 999)
             {
-                if (world[y][x]->distance < 10)
+                if (distance < 10)
                 {
-                    sprintf(stringBuffer + writePos, " %u ", world[y][x]->distance); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, " %u ", distance); // Use exactly 3 spaces for the number
                 }
-                else if (world[y][x]->distance < 100)
+                else if (distance < 100)
                 {
-                    sprintf(stringBuffer + writePos, " %u", world[y][x]->distance); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, " %u", distance); // Use exactly 3 spaces for the number
                 }
                 else
                 {
-                    sprintf(stringBuffer + writePos, "%u", world[y][x]->distance); // Use exactly 3 spaces for the number
+                    sprintf(stringBuffer + writePos, "%u", distance); // Use exactly 3 spaces for the number
                 }
             }
             else
@@ -304,3 +315,21 @@ void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction di
     stringBuffer[writePos++] = '\0'; // Null-terminate the string
     UART_TX1String(stringBuffer);
 }
+
+// void UART_TX1Path(Path *path)
+// {
+//     char stringBuffer[256]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the null terminator
+//     size_t writePos = 0;
+
+//     PathNode *currentNode = path->rear;
+//     while (currentNode != NULL)
+//     {
+//         sprintf(stringBuffer + writePos, "(%d, %d) -> ", currentNode->cell->posX, currentNode->cell->posY);
+//         writePos += 10;
+//         currentNode = currentNode->prev;
+//     }
+//     // new line
+//     stringBuffer[writePos++] = '\n';
+//     stringBuffer[writePos++] = '\0'; // Null-terminate the string
+//     UART_TX1String(stringBuffer);
+// }

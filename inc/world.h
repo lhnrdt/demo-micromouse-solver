@@ -14,9 +14,12 @@ typedef struct Cell
     bool west;
     bool explored;
     bool visited;
-    unsigned int distance;
+    unsigned int distanceToGoal;
+    unsigned int distanceToStart;
     int posX;
     int posY;
+    struct Cell *next;
+    struct Cell *previous;
 } Cell;
 
 extern Cell *world_maze[MAZE_SIZE][MAZE_SIZE];
@@ -49,7 +52,7 @@ size_t world_getAdjacent(Cell *cell, Cell *adjacent[4]);
  * @brief Flood fill the world
  *
  */
-void world_floodFill(int goalX, int goalY);
+void world_floodFill(int goalX0, int goalY0, int goalX1, int goalY1, bool goalReached);
 
 /**
  * @brief Destroy the world
@@ -57,7 +60,10 @@ void world_floodFill(int goalX, int goalY);
  */
 void world_destroy(void);
 
-Direction world_getNextDirection(Cell *cell);
+Direction world_getNextDirection(Cell *cell, bool reachedGoal);
 void world_updateWalls(Cell *cell, Direction direction, bool left, bool front, bool right);
+
+
+void world_resetForDjikstra();
 
 #endif // WORLD_H

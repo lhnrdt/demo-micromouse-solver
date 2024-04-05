@@ -10,13 +10,8 @@
 
 #include "config.h"
 
-#if SIM_SIMULATION_MODE == 1
-#define ENCODER_LEFT simulation_getSensorReading(5)  // left encoder reading
-#define ENCODER_RIGHT simulation_getSensorReading(6) // right encoder readingxs
-#else
 #define ENCODER_LEFT QEI_getAngleLeft()
 #define ENCODER_RIGHT QEI_getAngleRight()
-#endif
 
 #define RPM_LEFT QEI_getRPMLeft()
 #define RPM_RIGHT QEI_getRPMRight()

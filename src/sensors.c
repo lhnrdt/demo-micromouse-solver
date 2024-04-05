@@ -15,9 +15,9 @@ uint8_t sensors_to_distance_mm(unsigned int value12Bit)
         SENSORS_POLY5_F;
 
     // If the distance is greater than 255, return 255
-    if (distance_in_mm > SENSORS_MAX_GOOD_READING_MM)
+    if (distance_in_mm > SENSORS_MAX)
     {
-        return SENSORS_MAX_GOOD_READING_MM;
+        return SENSORS_MAX;
     }
 
     return (uint8_t)distance_in_mm;

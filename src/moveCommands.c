@@ -3,11 +3,19 @@
 #include "config.h"
 #include "movement.h"
 #include <stdlib.h> // for malloc, free
+#include "UART.h"
+#include "boot.h"
 
 int moveCommands_init(CommandList **list_ptr)
 {
     *list_ptr = malloc(sizeof(CommandList)); // Allocate memory for the list
-    if (*list_ptr == NULL) return 1;         // Check if the allocation was successful
+    if (*list_ptr == NULL){
+        UART_TX1String("Error: Memory allocation failed in moveCommands::init\n");
+        boot_reset();
+        return 1; // Check if the allocation was successful
+    } 
+    
+    
 
     (*list_ptr)->head = NULL; // Initialize the head pointer
     (*list_ptr)->tail = NULL; // Initialize the tail pointer
@@ -46,7 +54,6 @@ void removeCommand(CommandList *list, CommandNode *command)
 
 int moveCommands_executeAll(CommandList *list)
 {
-
     if (list == NULL) return 1;
     CommandNode *current = list->head;
     if (current == NULL) return 1;

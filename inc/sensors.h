@@ -22,20 +22,11 @@
  */
 uint8_t sensors_to_distance_mm(unsigned int value12Bit);
 
-#if SIM_SIMULATION_MODE
-#include "simulation.h"
-#define SENSOR_LEFT sensors_to_distance_mm(simulation_getSensorReading(0))       // left sensor reading
-#define SENSOR_DIAG_LEFT sensors_to_distance_mm(simulation_getSensorReading(1))  // left diagonal sensor reading
-#define SENSOR_FRONT sensors_to_distance_mm(simulation_getSensorReading(2))      // front sensor reading
-#define SENSOR_DIAG_RIGHT sensors_to_distance_mm(simulation_getSensorReading(3)) // right diagonal sensor reading
-#define SENSOR_RIGHT sensors_to_distance_mm(simulation_getSensorReading(4))      // right sensor reading
-#else
-#define SENSOR_LEFT sensors_to_distance_mm(DMA_adcData[4])       // left sensor reading
-#define SENSOR_DIAG_LEFT sensors_to_distance_mm(DMA_adcData[3])  // left diagonal sensor reading
-#define SENSOR_FRONT sensors_to_distance_mm(DMA_adcData[2])      // front sensor reading
-#define SENSOR_DIAG_RIGHT sensors_to_distance_mm(DMA_adcData[1]) // right diagonal sensor reading
-#define SENSOR_RIGHT sensors_to_distance_mm(DMA_adcData[0])      // right sensor reading
-#endif
+#define SENSOR_LEFT sensors_to_distance_mm(DMA_adcBuffer[4])       // left sensor reading
+#define SENSOR_DIAG_LEFT sensors_to_distance_mm(DMA_adcBuffer[3])  // left diagonal sensor reading
+#define SENSOR_FRONT sensors_to_distance_mm(DMA_adcBuffer[2])      // front sensor reading
+#define SENSOR_DIAG_RIGHT sensors_to_distance_mm(DMA_adcBuffer[1]) // right diagonal sensor reading
+#define SENSOR_RIGHT sensors_to_distance_mm(DMA_adcBuffer[0])      // right sensor reading
 
 extern const Vector2 sensorCenter;
 
