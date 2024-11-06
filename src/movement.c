@@ -81,9 +81,7 @@ float processMeasurements()
     // preProcessSensors();
 
     leftSensor = SENSOR_LEFT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
-    diagonalLeftSensor = SENSOR_DIAG_LEFT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_LEFT;
     frontSensor = SENSOR_FRONT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
-    diagonalRightSensor = SENSOR_DIAG_RIGHT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_DIAG_RIGHT;
     rightSensor = SENSOR_RIGHT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
 
     float correction = calulateCorrection();

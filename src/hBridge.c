@@ -11,16 +11,29 @@ void hBridge_setup()
 
 void hBridge_brakeMotor1()
 {
-    PWM_setDC(HB_A_PWM, 0);
+    PWM_setDC(&HB_A_PWM, 0);
     P1OVDCONbits.POVD1H = 1;
     P1OVDCONbits.POVD1L = 1;
 }
 
 void hBridge_brakeMotor2()
 {
-    PWM_setDC(HB_B_PWM, 0);
+    PWM_setDC(&HB_B_PWM, 0);
     P1OVDCONbits.POVD2H = 1;
     P1OVDCONbits.POVD2L = 1;
+}
+
+float clampVoltage(float voltage)
+{
+    if (voltage > BATTERY_VOLTAGE)
+    {
+        return BATTERY_VOLTAGE;
+    }
+    else if (voltage < -BATTERY_VOLTAGE)
+    {
+        return -BATTERY_VOLTAGE;
+    }
+    return voltage;
 }
 
 void hBridge_setMotor1(float voltage)
@@ -37,6 +50,7 @@ void hBridge_setMotor1(float voltage)
         // slow decay: drive one side high and apply PWM to the other
         P1OVDCONbits.POVD1H = 1; // Enable override for PWM2H
         P1OVDCONbits.POUT1H = 0; // Set PWM2H low (non-PWM side)
+        powerInPercent *= -1;
     }
     else if (powerInPercent > 0)
     {
@@ -44,7 +58,7 @@ void hBridge_setMotor1(float voltage)
         P1OVDCONbits.POVD1L = 1; // Enable override for PWM2L
         P1OVDCONbits.POUT1L = 0; // Set PWM2L low (non-PWM side)
     }
-    PWM_setDC(&HB_A_PWM, fabs(powerInPercent));
+    PWM_setDC(&HB_A_PWM, powerInPercent);
 }
 
 void hBridge_setMotor2(float voltage)
@@ -60,6 +74,7 @@ void hBridge_setMotor2(float voltage)
         // slow decay: reverse of forward direction
         P1OVDCONbits.POVD2L = 1; // Enable override for PWM2L
         P1OVDCONbits.POUT2L = 0; // Set PWM2L low (non-PWM side)
+        powerInPercent *= -1;
     }
     else if (powerInPercent > 0)
     {
@@ -67,5 +82,5 @@ void hBridge_setMotor2(float voltage)
         P1OVDCONbits.POVD2H = 1; // Enable override for PWM2H
         P1OVDCONbits.POUT2H = 0; // Set PWM2H low (non-PWM side)
     }
-    PWM_setDC(&HB_B_PWM, fabs(powerInPercent));
+    PWM_setDC(&HB_B_PWM, powerInPercent);
 }

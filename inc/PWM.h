@@ -46,7 +46,7 @@ void PWM_setup();
 /**
  * Sets the duty cycle of the PWMxH1 output
  */
-void PWM_setDC(size_t channel, float dutyCycleInPercent);
+void PWM_setDC(volatile unsigned int *pwmDutyCycleRegister, float dutyCycle);
 
 /**
  * Disables the PWM output

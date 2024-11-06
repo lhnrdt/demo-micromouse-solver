@@ -23,7 +23,6 @@
       <itemPath>inc/protocol.h</itemPath>
       <itemPath>inc/PWM.h</itemPath>
       <itemPath>inc/QEI.h</itemPath>
-      <itemPath>inc/RN487x_CONST.h</itemPath>
       <itemPath>inc/sensors.h</itemPath>
       <itemPath>inc/state.h</itemPath>
       <itemPath>inc/switches.h</itemPath>
@@ -86,7 +85,7 @@
         <platformTool>pk4hybrid</platformTool>
         <languageToolchain>XC16</languageToolchain>
         <languageToolchainVersion>2.10</languageToolchainVersion>
-        <platform>4</platform>
+        <platform>3</platform>
       </toolsSet>
       <packs>
         <pack name="dsPIC33F-GP-MC_DFP" vendor="Microchip" version="1.3.64"/>
@@ -1355,7 +1354,7 @@
         <property key="memories.programmemory.ranges" value="0-157ff"/>
         <property key="poweroptions.powerenable" value="false"/>
         <property key="programmerToGoFilePath"
-                  value="/Users/macbook/MPLABXProjects/micromouse/debug/default/default_ptg"/>
+                  value="C:/Users/johan/dev/micromouse-work/demo-micromouse-solver/debug/default/default_ptg"/>
         <property key="programmerToGoImageName" value="default_ptg"/>
         <property key="programoptions.donoteraseauxmem" value="false"/>
         <property key="programoptions.eraseb4program" value="true"/>
@@ -2665,7 +2664,7 @@
         <property key="memories.programmemory.ranges" value="0-157ff"/>
         <property key="poweroptions.powerenable" value="false"/>
         <property key="programmerToGoFilePath"
-                  value="/Users/macbook/MPLABXProjects/micromouse/debug/Config_4/default_ptg"/>
+                  value="C:/Users/johan/dev/micromouse-work/demo-micromouse-solver/debug/Config_4/default_ptg"/>
         <property key="programmerToGoImageName" value="default_ptg"/>
         <property key="programoptions.donoteraseauxmem" value="false"/>
         <property key="programoptions.eraseb4program" value="true"/>

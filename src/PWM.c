@@ -34,32 +34,13 @@ void PWM_setup()
  * Sets the duty cycle of the PWM1H1 output
  *
  */
-void PWM_setDC(size_t channel, float dutyCycle)
+void PWM_setDC(volatile unsigned int *pwmDutyCycleRegister, float dutyCycle)
 {
     // clamp the value to 0.0 - 1.0
     if (dutyCycle > 1.0) dutyCycle = 1.0;
     if (dutyCycle < 0.0) dutyCycle = 0.0;
-    P1TCONbits.PTEN = 1; // Switch on PWM generator
-
-    dutyCycle = 1 - dutyCycle; // invert duty cycle, because we are using high side PWM
-
-    switch (channel)
-    {
-    case 1:
-        PWM1CON1bits.PEN1H = 1;
-        P1DC1 = dutyCycle * PWM_MAX;
-        break;
-    case 2:
-        PWM1CON1bits.PEN2H = 1;
-        P1DC2 = dutyCycle * PWM_MAX;
-        break;
-    case 3:
-        PWM1CON1bits.PEN3H = 1;
-        P1DC3 = dutyCycle * PWM_MAX;
-        break;
-    default:
-        break;
-    }
+    P1TCONbits.PTEN = 1;                         // Switch on PWM generator if not already on
+    *pwmDutyCycleRegister = dutyCycle * PWM_MAX; // set the duty cycle
 }
 
 void PWM_disable(size_t channel)
