@@ -52,7 +52,7 @@
 #define UART_MAZE_NO_VWALL_CHAR ' '
 
 /* Remapable pins */
-#define RP_U1_RX 8   // UART1 RX pin
+#define RP_U1_RX 7   // UART1 RX pin
 #define RP_QEI1_A 24 // QEI1 A input pin
 #define RP_QEI1_B 25 // QEI1 B input pin
 #define RP_QEI2_A 19 // QEI2 A input pin

@@ -61,9 +61,7 @@ int sensorStream()
     };
     uint8_t intData[] = {
         SENSOR_LEFT,
-        SENSOR_DIAG_LEFT,
         SENSOR_FRONT,
-        SENSOR_DIAG_RIGHT,
         SENSOR_RIGHT,
     };
 
@@ -151,6 +149,12 @@ void setTestRPM(int argc, char *argv[])
     lastRPMLeft = atof(argv[1]);
 }
 
+void test(void)
+{
+    IO_LED_AMBER = !IO_LED_AMBER;
+    // sensorStream();
+}
+
 int main()
 {
     boot_setup();
@@ -163,12 +167,13 @@ int main()
     protocol_registerCommand("testrpm", &startRPMTest);
     protocol_registerCommand("settestrpm", &setTestRPM);
 
-    IO_LED_AMBER = LEDOFF;
-    IO_LED_GREEN = LEDOFF;
-    IO_LED_YELLOW = LEDOFF;
+    IO_LED_AMBER = LEDON;
+    IO_LED_GREEN = LEDON;
+    IO_LED_YELLOW = LEDON;
     IO_LED_RED = LEDON;
 
-    switches_registerSW1Callback(&startProgramCallback);
+    // switches_registerSW1Callback(&startProgramCallback);
+    switches_registerSW1Callback(&test);
 
     timers_initTimerInMS(2, 5);
     timers_registerTimerCallback(2, &QEI_updateRPM);

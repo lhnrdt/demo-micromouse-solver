@@ -6,18 +6,13 @@
 
 void IO_setup()
 {
+    AD1PCFGL = 0b1111111110001111; // set pin configuration, by default they are analogue
 
-    AD1PCFGL = 0b111111111111111; // set pin configuration, by default they are analogue
-
-    // Configure analogue input pins (datasheet 11.3) for ADC1
-    TRISBbits.TRISB2 = 1;
-    AD1PCFGLbits.PCFG4 = 0;
-
-    TRISBbits.TRISB3 = 1;
-    AD1PCFGLbits.PCFG5 = 0;
-
-    TRISCbits.TRISC0 = 1;
-    AD1PCFGLbits.PCFG6 = 0;
+    // set LEDs as output
+    TRISBbits.TRISB6 = 0;
+    TRISBbits.TRISB5 = 0;
+    TRISBbits.TRISB10 = 0;
+    TRISBbits.TRISB11 = 0;
 
     // set LEDs as output
     TRISBbits.TRISB6 = 0;  // red
@@ -34,6 +29,7 @@ void IO_setup()
     TRISBbits.TRISB15 = 0; // H-Bridge output pin2 Channel B
 
     TRISBbits.TRISB8 = 0; // UART1 TX
+    // TRISBbits.TRISB7 = 1; // UART1 RX
 
     // PIN MAPPING
 
@@ -48,7 +44,7 @@ void IO_setup()
     RPINR16bits.QEA2R = RP_QEI2_A; // mapped to RP7 is QEI Channel A
     RPINR16bits.QEB2R = RP_QEI2_B; // mapped to RP6 is QEI Channel B
 
-    RPOR3bits.RP7R = 0b00011; // output bin RP8 gets data from peripheral U1 TX
+    RPOR4bits.RP8R = 0b00011; // output bin RP8 gets data from peripheral U1 TX
 
     // OUTPUT PIN receives data from which PERIPHERAL,
     // see table 11-2 in datasheet to check peripheral codes
