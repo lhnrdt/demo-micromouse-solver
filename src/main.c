@@ -172,8 +172,8 @@ int main()
     IO_LED_YELLOW = LEDON;
     IO_LED_RED = LEDON;
 
-    // switches_registerSW1Callback(&startProgramCallback);
-    switches_registerSW1Callback(&test);
+    switches_registerSW1Callback(&startProgramCallback);
+    // switches_registerSW1Callback(&test);
 
     timers_initTimerInMS(2, 5);
     timers_registerTimerCallback(2, &QEI_updateRPM);
@@ -182,6 +182,8 @@ int main()
 
     timers_initTimerInMS(3, UART_SENSOR_STREAM_INTERVAL_MS);
     timers_registerTimerCallback(3, &sensorStream);
+
+    // PWM_setDC(&HB_A_PWM, 0.3);
 
     while (1) {}
 

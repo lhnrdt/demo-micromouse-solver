@@ -14,16 +14,16 @@ void PWM_setup()
     P1TPER = PWM_MAX / 2;     // 15 bit register
     PWM1CON1bits.PMOD1 = 1;   // set PWM unit 1 to independent mode
 
-    // disable PWM driver
-    PWM1CON1bits.PEN1H = 0;
-    PWM1CON1bits.PEN2H = 0;
-    PWM1CON1bits.PEN3H = 0;
-    PWM1CON1bits.PEN1L = 0;
-    PWM1CON1bits.PEN2L = 0;
-    PWM1CON1bits.PEN3L = 0;
+    PWM1CON1bits.PMOD2 = 1;   // set PWM unit 2 to independent mode
 
-    // Switch off PWM generator
-    P1TCONbits.PTEN = 0;
+    // Enable PWM drivers for all 4 Motor PWM Channels
+
+    PWM1CON1bits.PEN1H = 1;
+    PWM1CON1bits.PEN1L = 1;
+    PWM1CON1bits.PEN2H = 1;
+    PWM1CON1bits.PEN2L = 1;
+
+    P1TCONbits.PTEN = 1; // Switch on PWM generator
 
     P1DC1 = 0; // to get 100% DC, you need to write twice the PER Value (2*26666)
     P1DC2 = 0;

@@ -53,10 +53,10 @@
 
 /* Remapable pins */
 #define RP_U1_RX 7   // UART1 RX pin
-#define RP_QEI1_A 24 // QEI1 A input pin
-#define RP_QEI1_B 25 // QEI1 B input pin
-#define RP_QEI2_A 19 // QEI2 A input pin
-#define RP_QEI2_B 20 // QEI2 B input pin
+#define RP_QEI2_A 25 // QEI2 A input pin
+#define RP_QEI2_B 24 // QEI2 B input pin
+#define RP_QEI1_A 20 // QEI1 A input pin
+#define RP_QEI1_B 19 // QEI1 B input pin
 
 /* Sensor defines */
 #define SENSORS_N 3                    // Number of sensors on the micromouse
@@ -153,11 +153,11 @@
 #define MOTORS_PID_MAX_ACC 350   // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
-#define ROBOT_SENSOR_CENTER_OFFSET_SIDE 36.0    // Distance from the side sensors to the center of the robot [mm]
-#define ROBOT_SENSOR_TRIANGLE_OFFSET_SIDE 34.5  // Distane from the side sensors to the intersection of the diagonal sensors [mm]
-#define ROBOT_WHEEL_DIAMETER 62                 // Diameter of the wheels [mm]
+#define ROBOT_SENSOR_CENTER_OFFSET_SIDE 36.0   // Distance from the side sensors to the center of the robot [mm]
+#define ROBOT_SENSOR_TRIANGLE_OFFSET_SIDE 34.5 // Distane from the side sensors to the intersection of the diagonal sensors [mm]
+#define ROBOT_WHEEL_DIAMETER 62                // Diameter of the wheels [mm]
 #define ROBOT_WHEEL_SPACING 92.0               // Distance between the wheels [mm]
-#define ROBOT_SENSOR_AXIS_OFFSET 35.0           // Length of the robot [mm]
+#define ROBOT_SENSOR_AXIS_OFFSET 35.0          // Length of the robot [mm]
 
 /* Maze Defines */
 #define MAZE_SIZE 6              // Number of rows and columns in the maze
