@@ -62,7 +62,7 @@ void ADC_setup1()
     AD1CON4bits.DMABL = 0b000; //<2:0>: Selects Number of DMA Buffer Locations per Analog Input bits
 
     // AD1CSSL (input scan select register)
-    AD1CSSL = 0b0000000111110000; // select the analog channel 0 and 5
+    AD1CSSL = 0b0000000001110000; // select the analog channel 0 and 5
 
     // AD1CHS0 (input scan select register)
     AD1CHS0bits.CH0NA = 0; // negative input for S/H 0 is Vref -

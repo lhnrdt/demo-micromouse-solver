@@ -6,7 +6,6 @@
 #include "PWM.h"
 #include "QEI.h"
 #include "UART.h"
-#include "bluetooth.h"
 #include "globalTimer.h"
 #include "hBridge.h"
 #include "motors.h"
@@ -39,7 +38,6 @@ void boot_setup(void)
     world_init();
     protocol_init();
     UART_TX1String("\n\n\n--- BOOTING --\n");
-    // bluetooth_setup();
 }
 
 void boot_reset(void)

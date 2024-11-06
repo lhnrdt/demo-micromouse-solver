@@ -12,16 +12,13 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-extern PIDController angleController;
 extern PIDController offsetController;
 
 extern PIDController rotationControllerLeft;
 extern PIDController rotationControllerRight;
 
 extern uint8_t leftSensor;
-extern uint8_t diagonalLeftSensor;
 extern uint8_t frontSensor;
-extern uint8_t diagonalRightSensor;
 extern uint8_t rightSensor;
 
 /**

@@ -1,10 +1,11 @@
 /*
  *
- * ________             ______       ________      _________           _____
- * ___  __/___  ___________  /__________  __ \___________  /_____________  /_
- * __  /  _  / / /_  ___/_  __ \  __ \_  /_/ /  __ \  __  /_  _ \_  __ \  __/
- * _  /   / /_/ /_  /   _  /_/ / /_/ /  _, _// /_/ / /_/ / /  __/  / / / /_
- * /_/    \__,_/ /_/    /_.___/\____//_/ |_| \____/\__,_/  \___//_/ /_/\__/
+ * ________                      ______       _____
+ * ___  __ \___________ ____________  /_________  /_
+ * __  / / /  _ \_  __ `__ \  __ \_  __ \  __ \  __/
+ * _  /_/ //  __/  / / / / / /_/ /  /_/ / /_/ / /_
+ * /_____/ \___//_/ /_/ /_/\____//_.___/\____/\__/
+ *
  *
  * File:   main.c
  *
@@ -17,7 +18,6 @@
 #include "PWM.h"
 #include "QEI.h"
 #include "UART.h"
-#include "bluetooth.h"
 #include "boot.h"
 #include "config.h"
 #include "configBits.h"
@@ -82,9 +82,6 @@ void reset(int argc, char *argv[])
 
 void startProgram(int argc, char *argv[])
 {
-    // turn the sensors on
-    SENSORS_ACTIVATE_DIAGONAL = SENSORON;
-    SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
 
     IO_LED_RED = LEDOFF;
 
@@ -166,14 +163,10 @@ int main()
     protocol_registerCommand("testrpm", &startRPMTest);
     protocol_registerCommand("settestrpm", &setTestRPM);
 
-    SENSORS_ACTIVATE_DIAGONAL = SENSORON;
-    SENSORS_ACTIVATE_ORTHOGONAL = SENSORON;
-
     IO_LED_AMBER = LEDOFF;
     IO_LED_GREEN = LEDOFF;
     IO_LED_YELLOW = LEDOFF;
     IO_LED_RED = LEDON;
-    IO_LED_FRONT = LEDON;
 
     switches_registerSW1Callback(&startProgramCallback);
 

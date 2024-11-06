@@ -53,21 +53,17 @@
 
 /* Remapable pins */
 #define RP_U1_RX 8   // UART1 RX pin
-#define RP_QEI1_A 23 // QEI1 A input pin
-#define RP_QEI1_B 22 // QEI1 B input pin
-#define RP_QEI2_A 25 // QEI2 A input pin
-#define RP_QEI2_B 24 // QEI2 B input pin
+#define RP_QEI1_A 24 // QEI1 A input pin
+#define RP_QEI1_B 25 // QEI1 B input pin
+#define RP_QEI2_A 19 // QEI2 A input pin
+#define RP_QEI2_B 20 // QEI2 B input pin
 
 /* Sensor defines */
-#define SENSORS_N 5                                // Number of sensors on the micromouse
-#define SENSORS_ENCODER_PPR 16                     // Motor Encoder pulses per revolution (not accounting for gear ratio) [pulses/rev]
-#define SENSORS_FILTER_WINDOW_SIZE 5               // Window size for the moving average filter
-#define SENSORS_ACTIVATE_ORTHOGONAL LATAbits.LATA8 // Orthogonal sensor activation pin
-#define SENSORS_ACTIVATE_DIAGONAL LATBbits.LATB4   // Diag sensor activation pin
-#define SENSORON 1                                 // Sensor is on when the pin is high
-#define SENSOROFF 0                                // Sensor is off when the pin is low
-#define SENSORS_MAX 150                            // Max distance reading [mm]
-#define SENSORS_MAX_GOOD_READING_MM 70             // Max distance reading for a good reading [mm]
+#define SENSORS_N 3                    // Number of sensors on the micromouse
+#define SENSORS_ENCODER_PPR 16         // Motor Encoder pulses per revolution (not accounting for gear ratio) [pulses/rev]
+#define SENSORS_FILTER_WINDOW_SIZE 5   // Window size for the moving average filter
+#define SENSORS_MAX 150                // Max distance reading [mm]
+#define SENSORS_MAX_GOOD_READING_MM 70 // Max distance reading for a good reading [mm]
 
 /* Sensor conversion coefficients [12bit to mm, 5th degree poly] */
 #define SENSORS_POLY5_A -3.90229621e-15
@@ -78,31 +74,22 @@
 #define SENSORS_POLY5_F 2.66029278e+02
 
 /* H-Bridge defines */
-#define HB_MOTOR_VOLTAGE 9.0      // Supply voltage for the Motors going through the H-Bridge [V]
-#define HB_A_IN_1 LATAbits.LATA10 // H-Bridge output pin1 Channel A
-#define HB_A_IN_2 LATAbits.LATA7  // H-Bridge output pin2 Channel A
-#define HB_B_IN_1 LATBbits.LATB12 // H-Bridge output pin1 Channel B
-#define HB_B_IN_2 LATBbits.LATB11 // H-Bridge output pin2 Channel B
-#define HB_A_PWM 1                // H-Bridge PWM output (PWM1H1)
-#define HB_B_PWM 3                // H-Bridge PWM output (PWM1H3)
-#define HB_STB LATBbits.LATB13    // H-Bridge Standby pin
+#define BATTERY_VOLTAGE 7.4  // Battery voltage [V]
+#define HB_MOTOR_VOLTAGE 6.0 // Supply voltage for the Motors going through the H-Bridge [V]
+#define HB_A_PWM P1DC1       // left motor PWM
+#define HB_B_PWM P1DC2       // right motor PWM
 
 /* LED defines */
-#define IO_LED_FRONT LATAbits.LATA4  // Front LED pin
-#define IO_LED_BACK LATBbits.LATB9   // Back LED pin
-#define IO_LED_AMBER LATAbits.LATA9  // LED1 pin
-#define IO_LED_GREEN LATCbits.LATC3  // LED2 pin
-#define IO_LED_YELLOW LATCbits.LATC4 // LED3 pin
-#define IO_LED_RED LATCbits.LATC5    // LED4 pin
-#define LEDON 1                      // LED is on when the pin is low
-#define LEDOFF 0                     // LED is off when the pin is high
-
-/* Bluetooth defines */
-#define IO_BT_ST_1 PORTBbits.RB5 // Bluetooth status pin 1
-#define IO_BT_ST_2 PORTBbits.RB6 // Bluetooth status pin 2
+// LED CONFIG
+#define IO_LED_RED LATBbits.LATB6
+#define IO_LED_YELLOW LATBbits.LATB5
+#define IO_LED_GREEN LATBbits.LATB10
+#define IO_LED_AMBER LATBbits.LATB11
+#define LEDON 0  // LED is on when the pin is low
+#define LEDOFF 1 // LED is off when the pin is high
 
 /* Switch defines */
-#define IO_SW1 !PORTAbits.RA1 // SW1 pin
+#define IO_SW1 PORTCbits.RC5 // SW1 pin
 
 /*General PID Defines*/
 #define PID_INTEGRAL_MAX_FACTOR 0.5 // Max integral factor [0-1]
@@ -111,7 +98,7 @@
 /*Movement PID Defines*/
 #define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85    // percentage of max RPM available to move forwards [0-1]
 #define MOVEMENT_ROTATION_TOLERANCE 3.0         // Allowed angle offset for a turn to be considered complete [deg]
-#define MOVEMENTS_SAFE_DISTANCE_MM 50            // Minimum distance before stopping infront of a wall [mm]
+#define MOVEMENTS_SAFE_DISTANCE_MM 50           // Minimum distance before stopping infront of a wall [mm]
 #define STOP_DISTANCE_THRESHOLD_MM 20           // Minimum distance before stopping infront of a wall [mm]
 #define WALL_SENSE_OFFSET_MM MAZE_CELL_SIZE / 2 // distance after entering a new cell to sensing if there is a wall [mm]
 #define DISTANCE_AFTER_SPACING_MM 120           // distance after entering a new cell to stop [mm]
@@ -166,13 +153,10 @@
 #define MOTORS_PID_MAX_ACC 350   // Max acceleration of the motors [RPM/s]
 
 /* Design Parameters*/
-#define ROBOT_SENSOR_CENTER_OFFSET_SIDE 45.0    // Distance from the side sensors to the center of the robot [mm]
-#define ROBOT_SENSOR_CENTER_OFFSET_DIAG 35.0    // Distance from the diagonal sensors to the center of the robot [mm]
+#define ROBOT_SENSOR_CENTER_OFFSET_SIDE 36.0    // Distance from the side sensors to the center of the robot [mm]
 #define ROBOT_SENSOR_TRIANGLE_OFFSET_SIDE 34.5  // Distane from the side sensors to the intersection of the diagonal sensors [mm]
-#define ROBOT_SENSOR_TRIANGLE_OFFSET_DIAG 35.95 // Distane from the diagonal sensors to the intersection of the side sensors [mm]
-#define ROBOT_SENSOR_TRIANGLE_ANGLE 0.7853981   // (45 * PI/180) - Angle between the side sensors and the diagonal sensors [rad]
 #define ROBOT_WHEEL_DIAMETER 62                 // Diameter of the wheels [mm]
-#define ROBOT_WHEEL_SPACING 100.0               // Distance between the wheels [mm]
+#define ROBOT_WHEEL_SPACING 92.0               // Distance between the wheels [mm]
 #define ROBOT_SENSOR_AXIS_OFFSET 35.0           // Length of the robot [mm]
 
 /* Maze Defines */

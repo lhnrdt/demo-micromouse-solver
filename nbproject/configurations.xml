@@ -5,7 +5,6 @@
                    displayName="Header Files"
                    projectFiles="true">
       <itemPath>inc/ADC.h</itemPath>
-      <itemPath>inc/bluetooth.h</itemPath>
       <itemPath>inc/boot.h</itemPath>
       <itemPath>inc/callbackList.h</itemPath>
       <itemPath>inc/config.h</itemPath>
@@ -46,7 +45,6 @@
                    displayName="Source Files"
                    projectFiles="true">
       <itemPath>src/ADC.c</itemPath>
-      <itemPath>src/bluetooth.c</itemPath>
       <itemPath>src/boot.c</itemPath>
       <itemPath>src/callbackList.c</itemPath>
       <itemPath>src/DMA.c</itemPath>

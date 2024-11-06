@@ -20,7 +20,6 @@
 #define COSINE_ANGLE 0.7071067
 #define SINE_ANGLE 0.7071067
 
-PIDController angleController;
 PIDController offsetController;
 
 PIDController rotationControllerLeft;
@@ -29,67 +28,10 @@ PIDController rotationControllerRight;
 PIDController distanceController;
 
 uint8_t leftSensor = 0;
-uint8_t diagonalLeftSensor = 0;
 uint8_t frontSensor = 0;
-uint8_t diagonalRightSensor = 0;
 uint8_t rightSensor = 0;
 
 float targetRPM = 100;
-
-/**
- * @brief Calculates the angle of the robot using the side and diagonal sensors
- * @param sideSensor The reading of the side sensor
- * @param diagonalSensor The reading of the diagonal sensor
- * @return The angle of the robot
- */
-int calculateAngleError(int16_t sideSensor, int16_t diagonalSensor, float *angleError)
-{
-    if (!sideSensor || !diagonalSensor)
-    {
-        return 0;
-    }
-    // Calculate the sides of the triangle using the offsets
-    float a = sideSensor + ROBOT_SENSOR_TRIANGLE_OFFSET_SIDE;
-    float b = diagonalSensor + ROBOT_SENSOR_TRIANGLE_OFFSET_DIAG;
-
-    // Calculate the opposite side of the triangle using the law of cosines
-    float c = sqrt(pow(a, 2) + pow(b, 2) - 2 * a * b * COSINE_ANGLE);
-
-    // Calculate the angle using the law of sines
-    float angle = asin(a * SINE_ANGLE / c);
-    // Calculate the angle error
-    angle -= M_PI / 4;
-
-    // Store in pointer
-    *angleError = angle;
-    return 1;
-}
-
-/**
- * @brief Calculates the offset of the robot using the side sensor and the angle
- * @param sideSensor The reading of the side sensor
- * @param angle The angle of the robot
- * @return The offset of the robot
- */
-int calculateOffset(int16_t sideSensor, float angle, float *offsetError)
-{
-    if (!sideSensor)
-    {
-        return 0;
-    }
-    // Calculate the offset using the side sensor and the angle
-    float offset = (sideSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE) * cos(angle);
-
-    // Calculate the offset of the robot center
-    offset = offset + sin(angle) * ROBOT_SENSOR_AXIS_OFFSET;
-
-    // Caluclate Distance from Center Line
-    offset = offset - (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
-
-    // Store in pointer
-    *offsetError = offset;
-    return 1;
-}
 
 /**
  * @brief Clamps the correction RPM to the maximum RPM
@@ -111,92 +53,27 @@ float clampCorrection(float correctionRPM)
 
 float calulateCorrection()
 {
-    float angleCorrection = 0.0;  // The angle correction RPM
     float offsetCorrection = 0.0; // The offset correction RPM
-
-    float angleErrorLeft = 0.0;  // The angle error for the left sensor
-    float angleErrorRight = 0.0; // The angle error for the right sensor
-
-    float angleError = 0.0; // The combined angle error
-
-    int successAngleLeft = calculateAngleError(leftSensor, diagonalLeftSensor, &angleErrorLeft);     // Calculate the angle error for the left sensor
-    int successAngleRight = calculateAngleError(rightSensor, diagonalRightSensor, &angleErrorRight); // Calculate the angle error for the right sensor
-
-    // If the angle error is calculated for both sensors, calculate the combined angle error
-    if (successAngleLeft && successAngleRight)
-    {
-        angleError = (angleErrorLeft - angleErrorRight) / 2;
-        if (fabs(angleErrorLeft + angleErrorRight) < 0.2)
-        {
-            state_resetAngleError(angleError);
-        }
-    }
-    // If the angle error is calculated for the left sensor, use the left angle error
-    else if (successAngleLeft)
-    {
-        angleError = angleErrorLeft;
-    }
-    // If the angle error is calculated for the right sensor, use the right angle error
-    else if (successAngleRight)
-    {
-        angleError = -angleErrorRight;
-    }
 
     float offsetError = 0.0; // Calculate the offset error
 
-    // If there is a succesful angle error from either sensor, calculate the offset error using the angle error
-    if (successAngleLeft || successAngleRight)
+    if (leftSensor && rightSensor)
     {
-
-        float offsetErrorLeft = 0.0;  // The offset error for the left sensor
-        float offsetErrorRight = 0.0; // The offset error for the right sensor
-
-        int successOffsetLeft = calculateOffset(leftSensor, angleErrorLeft, &offsetErrorLeft);     // Calculate the offset error for the left sensor
-        int successOffsetRight = calculateOffset(rightSensor, angleErrorRight, &offsetErrorRight); // Calculate the offset error for the right sensor
-
-        // If the offset error is calculated for both sensors, calculate the combined offset error
-        if (successOffsetLeft && successOffsetRight)
-        {
-            offsetError = (offsetErrorLeft - offsetErrorRight) / 2;
-        }
-        // If the offset error is calculated for the left sensor, use the left offset error
-        else if (successOffsetLeft)
-        {
-            offsetError = offsetErrorLeft;
-        }
-        // If the offset error is calculated for the right sensor, use the right offset error
-        else if (successOffsetRight)
-        {
-            offsetError = -offsetErrorRight;
-        }
-
-        angleCorrection = PID_update(&angleController, 0, angleError);
-        offsetCorrection = PID_update(&offsetController, 0, offsetError);
-        // state_resetLateralOdometryError(offsetError);
+        offsetError = leftSensor - rightSensor;
     }
-    else
+    else if (leftSensor)
     {
-        if (leftSensor && rightSensor)
-        {
-            offsetError = leftSensor - rightSensor;
-        }
-        else if (leftSensor)
-        {
-            float offset = leftSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
-            offsetError = offset - (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
-        }
-        else if (rightSensor)
-        {
-            float offset = rightSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
-            offsetError = -offset + (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
-        }
-        PID_reset(&angleController);
-        offsetCorrection = PID_update(&offsetController, 0, offsetError);
-
-        // state_resetLateralOdometryError(offsetError);
+        float offset = leftSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
+        offsetError = offset - (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
     }
+    else if (rightSensor)
+    {
+        float offset = rightSensor + ROBOT_SENSOR_CENTER_OFFSET_SIDE;
+        offsetError = -offset + (MAZE_CELL_SIZE - MAZE_WALL_THICKNESS) / 2;
+    }
+    offsetCorrection = PID_update(&offsetController, 0, offsetError);
 
-    return angleCorrection + offsetCorrection;
+    return offsetCorrection;
 }
 
 float processMeasurements()
@@ -257,7 +134,6 @@ int checkMinDistance(long leftEncoderAtStart, long rightEncoderAtStart, int minD
 
 void movement_init()
 {
-    PID_init(&angleController, MOVEMENT_PID_ANGLE_ID, MOVEMENT_PID_ANGLE_KP, MOVEMENT_PID_ANGLE_KI, MOVEMENT_PID_ANGLE_KD, MOVEMENT_PID_ANGLE_SMOOTHING, MOVEMENT_PID_ANGLE_MAX_ACC, MOVEMENT_PID_ANGLE_MAX_OUTPUT, -MOVEMENT_PID_ANGLE_MAX_OUTPUT, NULL);
     PID_init(&offsetController, MOVEMENT_PID_OFFSET_ID, MOVEMENT_PID_OFFSET_KP, MOVEMENT_PID_OFFSET_KI, MOVEMENT_PID_OFFSET_KD, MOVEMENT_PID_OFFSET_SMOOTHING, MOVEMENT_PID_OFFSET_MAX_ACC, MOVEMENT_PID_OFFSET_MAX_OUTPUT, -MOVEMENT_PID_OFFSET_MAX_OUTPUT, NULL);
 
     PID_init(&rotationControllerLeft, MOVEMENT_PID_ROTATION_LEFT_ID, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_ACC, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT, NULL);
@@ -394,13 +270,15 @@ int movement_forwardUntilSpacing(int goalSpacings)
     }
     float brakeFactor = 1.0;
 
-    if (((goalSpacings != 0 && spacingsReached == abs(goalSpacings)) || (goalSpacings == 0 && spacingsReached == 1))){
+    if (((goalSpacings != 0 && spacingsReached == abs(goalSpacings)) || (goalSpacings == 0 && spacingsReached == 1)))
+    {
         int distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
         if (SENSOR_FRONT > MOVEMENTS_SAFE_DISTANCE_MM && !firstCell)
         {
             brakeFactor = 1.0 - (0.5 / (float)DISTANCE_AFTER_SPACING_MM) * (float)distance;
         }
-        if (distance > DISTANCE_AFTER_SPACING_MM){
+        if (distance > DISTANCE_AFTER_SPACING_MM)
+        {
             {
                 goalReached = 1;
                 motors_stop();

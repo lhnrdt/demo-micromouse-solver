@@ -19,30 +19,21 @@ void IO_setup()
     TRISCbits.TRISC0 = 1;
     AD1PCFGLbits.PCFG6 = 0;
 
-    TRISCbits.TRISC1 = 1;
-    AD1PCFGLbits.PCFG7 = 0;
-
-    TRISCbits.TRISC2 = 1;
-    AD1PCFGLbits.PCFG8 = 0;
-
     // set LEDs as output
-    TRISAbits.TRISA9 = 0; // LED1
-    TRISCbits.TRISC3 = 0; // LED2
-    TRISCbits.TRISC4 = 0; // LED3
-    TRISCbits.TRISC5 = 0; // LED4
-    TRISAbits.TRISA4 = 0; // Front LED
-    TRISBbits.TRISB9 = 0; // Back LED
+    TRISBbits.TRISB6 = 0;  // red
+    TRISBbits.TRISB5 = 0;  // yellow
+    TRISBbits.TRISB10 = 0; // green
+    TRISBbits.TRISB11 = 0; // amber
 
-    TRISAbits.TRISA8 = 0; // Orthogonal sensor activation pin
-    TRISBbits.TRISB4 = 0; // Diagonal sensor activation pin
+    // switch 1 is input
+    TRISCbits.TRISC5 = 1;
 
-    TRISAbits.TRISA10 = 0; // H-Bridge output pin1 Channel A
-    TRISAbits.TRISA7 = 0;  // H-Bridge output pin2 Channel A
-    TRISBbits.TRISB12 = 0; // H-Bridge output pin1 Channel B
-    TRISBbits.TRISB11 = 0; // H-Bridge output pin2 Channel B
-    TRISBbits.TRISB13 = 0; // H-Bridge Standby pin
+    TRISBbits.TRISB12 = 0; // H-Bridge output pin1 Channel A
+    TRISBbits.TRISB13 = 0; // H-Bridge output pin2 Channel A
+    TRISBbits.TRISB14 = 0; // H-Bridge output pin1 Channel B
+    TRISBbits.TRISB15 = 0; // H-Bridge output pin2 Channel B
 
-    TRISBbits.TRISB7 = 0; // UART1 TX
+    TRISBbits.TRISB8 = 0; // UART1 TX
 
     // PIN MAPPING
 
