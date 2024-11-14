@@ -101,7 +101,8 @@ void startProgram(int argc, char *argv[])
 
 void startProgramCallback()
 {
-    startProgram(1, (char *[]){"start", "80.0"});
+    __delay_ms(500);
+    startProgram(1, (char *[]){"start", "40.0", 500});
 }
 
 void toggleLED(int argc, char *argv[])

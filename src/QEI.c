@@ -31,7 +31,7 @@ void QEI_setup(void)
     // interrupt priority
     IPC14bits.QEI1IP = QEI_PRIORITY; // set the QEI1 interrupt priority
 
-    MAX1CNT = SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
+    MAX1CNT = ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
 
     // QEI2Control bits
     QEI2CONbits.CNTERR = 0;                            // reset counter error bit
@@ -51,7 +51,7 @@ void QEI_setup(void)
     // interrupt priority
     IPC18bits.QEI2IP = QEI_PRIORITY; // set the QEI2 interrupt priority
 
-    MAX2CNT = SENSORS_ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
+    MAX2CNT = ENCODER_PPR * MOTORS_GEAR_RATIO * QEI_XMODE; // set overflow value to one rotation (16ppr * 33:1 * 4xMode)
 
     qeiStateLeft.fullRotations = 0;
     qeiStateLeft.RPM = 0.0;

@@ -25,13 +25,13 @@ void hBridge_brakeMotor2()
 
 float clampVoltage(float voltage)
 {
-    if (voltage > BATTERY_VOLTAGE)
+    if (voltage > MOTORS_MAX_VOLTAGE)
     {
-        return BATTERY_VOLTAGE;
+        return MOTORS_MAX_VOLTAGE;
     }
-    else if (voltage < -BATTERY_VOLTAGE)
+    else if (voltage < -MOTORS_MAX_VOLTAGE)
     {
-        return -BATTERY_VOLTAGE;
+        return -MOTORS_MAX_VOLTAGE;
     }
     return voltage;
 }

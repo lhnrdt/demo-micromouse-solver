@@ -8,6 +8,11 @@
       <itemPath>inc/boot.h</itemPath>
       <itemPath>inc/callbackList.h</itemPath>
       <itemPath>inc/config.h</itemPath>
+      <itemPath>inc/config/systemConfig.h</itemPath>
+      <itemPath>inc/config/hardwareConfig.h</itemPath>
+      <itemPath>inc/config/interfaceConfig.h</itemPath>
+      <itemPath>inc/config/controlConfig.h</itemPath>
+      <itemPath>inc/config/mazeConfig.h</itemPath>
       <itemPath>inc/configBits.h</itemPath>
       <itemPath>inc/DMA.h</itemPath>
       <itemPath>inc/globalTimer.h</itemPath>
