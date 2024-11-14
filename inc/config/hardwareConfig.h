@@ -5,6 +5,9 @@
 #ifndef HARDWARE_H
 #define HARDWARE_H
 
+/* Oscillator defines */
+#define PLL_FREQUENCY 20000000UL // Crystal frequency (currently supports 7.3728Mhz, 16MHz and 20MHz) [Hz]
+
 /* Design Parameters*/
 #define ROBOT_WHEEL_DIAMETER 62              // Diameter of the wheels [mm]
 #define ROBOT_WHEEL_SPACING 95.0             // Distance between the wheels [mm]

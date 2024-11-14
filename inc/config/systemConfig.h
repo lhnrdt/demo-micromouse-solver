@@ -7,8 +7,6 @@
 #ifndef SYSTEM_H
 #define SYSTEM_H
 
-/* Oscillator defines */
-#define PLL_FREQUENCY 20000000UL // Crystal frequency (currently supports 7.3728Mhz, 16MHz and 20MHz) [Hz]
 
 /* Interrupt Priorities*/
 #define TIMER1_PRIORITY 3       // Timer1 interrupt priority
