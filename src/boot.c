@@ -37,7 +37,7 @@ void boot_setup(void)
     state_init();
     world_init();
     protocol_init();
-    UART_TX1String("\n\n\n--- BOOTING --\n");
+    UART_TX1String(BOOT_MESSAGE);
 }
 
 void boot_reset(void)

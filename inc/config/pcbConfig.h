@@ -7,6 +7,9 @@
 
 #include <xc.h>
 
+/* Oscillator defines */
+#define CRYSTAL_FREQUENCY_HZ 20000000UL // Crystal frequency (currently supports 7.3728Mhz, 16MHz and 20MHz) [Hz]
+
 /* UART */
 #define RP_U1_RX 7 // UART1 RX pin
 
@@ -30,5 +33,8 @@
 
 /* Switch */
 #define IO_SW1 PORTCbits.RC5 // SW1 port register
+
+/* ADC */
+#define ADC_CHANNEL_SELECT 0b0000000001110000
 
 #endif /* INTERFACE_H */

@@ -8,7 +8,7 @@
 void PLL_setup()
 {
 
-#if (PLL_FREQUENCY == 16000000UL) // 16 MHz
+#if (CRYSTAL_FREQUENCY_HZ == 16000000UL) // 16 MHz
 
     /*** PLL setup --------------------------------------------------
      * The external PLL runs at 16MHz
@@ -22,7 +22,7 @@ void PLL_setup()
     CLKDIVbits.PLLPRE = 0;     // N1 = input/2
     CLKDIVbits.PLLPOST = 0b00; // N2 = output/2
 
-#elif (PLL_FREQUENCY == 7372800UL) // 7.3728 MHz
+#elif (CRYSTAL_FREQUENCY_HZ == 7372800UL) // 7.3728 MHz
 
     /*** PLL setup --------------------------------------------------
      * The external PLL runs at 7.3728 MHz
@@ -39,7 +39,7 @@ void PLL_setup()
     PLLFBDbits.PLLDIV = 63;    // set PPL to M=65 (43+2)
     CLKDIVbits.PLLPOST = 0b00; // N2 = output/2
 
-#elif (PLL_FREQUENCY == 20000000UL)
+#elif (CRYSTAL_FREQUENCY_HZ == 20000000UL)
 
     /*** PLL setup --------------------------------------------------
     * The external PLL runs at 20 MHz

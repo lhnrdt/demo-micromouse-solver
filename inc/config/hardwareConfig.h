@@ -5,20 +5,32 @@
 #ifndef HARDWARE_H
 #define HARDWARE_H
 
-/* Oscillator defines */
-#define PLL_FREQUENCY 20000000UL // Crystal frequency (currently supports 7.3728Mhz, 16MHz and 20MHz) [Hz]
-
 /* Design Parameters*/
-#define ROBOT_WHEEL_DIAMETER 62              // Diameter of the wheels [mm]
-#define ROBOT_WHEEL_SPACING 95.0             // Distance between the wheels [mm]
-#define ROBOT_SENSOR_CENTER_OFFSET_SIDE 36.0 // Distance from the side sensors to the center of the robot [mm]
-#define ROBOT_SENSOR_AXIS_OFFSET 35.0        // Distance from the front sensors to the center of the robot [mm]
+/*
+ *             C
+ *          ┝━━━━━┫
+ *
+ *    O═════O═════O        ┰
+ *    │           │        │
+ *    │           │    _   │ D
+ *  ║ │           │ ║  │   │
+ *  ╟─│           │─╢  │ A ┴
+ *  ║ │           │ ║  │
+ *    │           │    ‾
+ *    │           │
+ *    ╘═══════════╛
+ *
+ *  ┝━━━━━━━━━━━━━━━┫
+ *          B
+ */
 
-/* UART */
-#define UART_BAUD_RATE 115200 // Baud rate for UART1 [bytes/s]
+#define ROBOT_WHEEL_DIAMETER 62              // A: Diameter of the wheels [mm]
+#define ROBOT_WHEEL_SPACING 95.0             // B: Distance between the wheels [mm]
+#define ROBOT_SENSOR_CENTER_OFFSET_SIDE 36.0 // C: Distance from the side sensors to the center of the robot [mm]
+#define ROBOT_SENSOR_AXIS_OFFSET 35.0        // D: Distance from the front sensors to the center of the robot [mm]
 
 /* Distance Sensors */
-#define SENSORS_N 3                    // Number of sensors on the micromouse
+#define SENSORS_N 3                    // Number of sensors on the micromouse (Warning: If this is changed you need to adjust sensors.h accordingly!)
 #define SENSORS_MAX 150                // Max distance reading [mm]
 #define SENSORS_MAX_GOOD_READING_MM 70 // Max distance reading for a good reading [mm]
 

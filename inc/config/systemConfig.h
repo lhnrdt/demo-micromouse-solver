@@ -7,7 +7,6 @@
 #ifndef SYSTEM_H
 #define SYSTEM_H
 
-
 /* Interrupt Priorities*/
 #define TIMER1_PRIORITY 3       // Timer1 interrupt priority
 #define TIMER2_PRIORITY 5       // Timer2 interrupt priority
@@ -19,6 +18,7 @@
 #define DMA_ADC_PRIORITY 6      // DMA ADC interrupt priority
 #define DMA_UART_PRIORITY 1     // DMA UART interrupt priority
 #define SWITCH_PRIORITY 2       // Switch interrupt priority [Change notification]
+#define ADC_PRIORITY 5          // ADC interrupt priority
 
 /* Pulse width modulation defines */
 #define PWM_FREQUENCY 25000 // PWM frequency in [Hz]
@@ -33,7 +33,7 @@
 #define UART_SENSOR_STREAM_INTERVAL_MS 100 // Interval between sensor stream updates [ms]
 
 /* Sensor Filtering */
-#define SENSORS_FILTER_WINDOW_SIZE 5   // Window size for the moving average filter
+#define SENSORS_FILTER_WINDOW_SIZE 5 // Window size for the moving average filter
 
 /* Protocl defines */
 #define PROTOCOL_HASH_TABLE_SIZE 64 // Max number of commands that can be registered to the protocol
@@ -46,5 +46,5 @@
 #define UART_MAZE_NO_HWALL_CHARS "   "
 #define UART_MAZE_NO_VWALL_CHAR ' '
 
-
+#define BOOT_MESSAGE "\n\n\n--- BOOTING --\n"
 #endif /* SYSTEM_H */

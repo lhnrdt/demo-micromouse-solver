@@ -11,7 +11,6 @@
 
 void ADC_start1(void)
 {
-
 }
 
 void ADC_setup1()
@@ -19,10 +18,10 @@ void ADC_setup1()
 
     AD1CON1bits.ADON = 0; // disable ADC1 module
 
-    AD1CON1bits.ADSIDL = 0;   // no sampling in idle mode
-    AD1CON1bits.ADDMABM = 1;  // DMA channels are written in order of conversion
-    AD1CON1bits.AD12B = 1;    // 12-bit operation
-    //AD1CON1bits.SIMSAM = 0;   // simultaneous sampling in 10 bit mode unimplemented in 12bit mode
+    AD1CON1bits.ADSIDL = 0;  // no sampling in idle mode
+    AD1CON1bits.ADDMABM = 1; // DMA channels are written in order of conversion
+    AD1CON1bits.AD12B = 1;   // 12-bit operation
+    // AD1CON1bits.SIMSAM = 0;   // simultaneous sampling in 10 bit mode unimplemented in 12bit mode
     AD1CON1bits.FORM = 0b00;  // format is unsigned integer
     AD1CON1bits.SSRC = 0b111; // see comment below for options
 
@@ -44,12 +43,12 @@ void ADC_setup1()
     AD1CON2bits.VCFG = 0b000; // select Vref+ and Vref- as internal reference voltage
     AD1CON2bits.CSCNA = 1;    // enable analog input SCAN on channel 0
     AD1CON2bits.CHPS = 0b00;  // important for 10 bit mode //unimplemented in 12-bit mode
-    
+
     // AD1CON2bits.BUFS=x; //indicates which buffer is currently written (only if BUFM=1)
     AD1CON2bits.SMPI = SENSORS_N - 1; //!!!CHANGE HERE!!! Selects Increment Rate for DMA Addresses bits or number of sample/conversion operations per interrupt
-                          // update, now only set  to 1 because we scan 2 channels
-    AD1CON2bits.BUFM = 0; // always fill buffer starting at address 0x00
-    AD1CON2bits.ALTS = 0; // always use channel A and do not alternate
+                                      // update, now only set  to 1 because we scan 2 channels
+    AD1CON2bits.BUFM = 0;             // always fill buffer starting at address 0x00
+    AD1CON2bits.ALTS = 0;             // always use channel A and do not alternate
 
     // ADCON3
     AD1CON3bits.ADRC = 0;    // use internal clock source
@@ -62,23 +61,21 @@ void ADC_setup1()
     AD1CON4bits.DMABL = 0b000; //<2:0>: Selects Number of DMA Buffer Locations per Analog Input bits
 
     // AD1CSSL (input scan select register)
-    AD1CSSL = 0b0000000001110000; // select the analog channel 0 and 5
+    AD1CSSL = ADC_CHANNEL_SELECT; // select the analog channel 0 and 5
 
     // AD1CHS0 (input scan select register)
     AD1CHS0bits.CH0NA = 0; // negative input for S/H 0 is Vref -
-    //AD1CHS0bits.CH0SA = 0b0;  // sample channel 0 on S/h 0
+    // AD1CHS0bits.CH0SA = 0b0;  // sample channel 0 on S/h 0
 
-    //AD1CHS123bits.CH123NA = 0b00; // negative input for S/H 123 is Vref -
-    //AD1CHS123bits.CH123SA = 0b1;  // sample channel 4 and 5  on S/h 2 and 3
-    // interrupt configuration
+    // AD1CHS123bits.CH123NA = 0b00; // negative input for S/H 123 is Vref -
+    // AD1CHS123bits.CH123SA = 0b1;  // sample channel 4 and 5  on S/h 2 and 3
+    //  interrupt configuration
 
     IFS0bits.AD1IF = 0;
     IEC0bits.AD1IE = 0;
-    IPC3bits.AD1IP = 5;
+    IPC3bits.AD1IP = ADC_PRIORITY; // ADC1 interrupt priority
 
     // Start the ADC
     AD1CON1bits.ADON = 1; // set on-bit
     AD1CON1bits.ASAM = 1;
 }
-
-

@@ -14,8 +14,9 @@
 
 #include "controlConfig.h"
 #include "hardwareConfig.h"
-#include "interfaceConfig.h"
+#include "ioConfig.h"
 #include "mazeConfig.h"
+#include "pcbConfig.h"
 #include "systemConfig.h"
 
 /* Constants and precomputes */
