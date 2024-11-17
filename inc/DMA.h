@@ -11,7 +11,7 @@
 #include <stdint.h> // for uint16_t
 #include <xc.h>
 
-#include "config.h"
+#include "config/config.h"
 
 // Peripheral IRQ number selectors
 #define DMA_TRANSFER_SIZE_WORD 0

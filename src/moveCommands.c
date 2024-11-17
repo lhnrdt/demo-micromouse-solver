@@ -1,6 +1,6 @@
 #include "moveCommands.h"
 #include "IO.h"
-#include "config.h"
+#include "config/config.h"
 #include "movement.h"
 #include <stdlib.h> // for malloc, free
 #include "UART.h"

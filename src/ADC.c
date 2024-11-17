@@ -6,7 +6,7 @@
  */
 
 #include "ADC.h"
-#include "config.h"
+#include "config/config.h"
 #include <xc.h>
 
 void ADC_start1(void)

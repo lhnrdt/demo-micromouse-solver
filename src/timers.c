@@ -8,7 +8,7 @@
 #include "PLL.h"
 #include "UART.h"
 #include "callbackList.h"
-#include "config.h"
+#include "config/config.h"
 #include "timers.h"
 
 int timer1StopFlag = 0;

@@ -2,7 +2,7 @@
 #include "IO.h"
 #include "QEI.h"
 #include "UART.h"
-#include "config.h"
+#include "config/config.h"
 #include "sensors.h"
 
 #include <math.h>

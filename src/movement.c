@@ -3,7 +3,7 @@
 #include "QEI.h"
 #include "UART.h"
 #include "boot.h"
-#include "config.h"
+#include "config/config.h"
 #include "globalTimer.h"
 #include "motors.h"
 #include "navigation.h"

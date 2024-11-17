@@ -2,7 +2,7 @@
 #include "UART.h"
 #include "IO.h"
 #include "PLL.h"
-#include "config.h"
+#include "config/config.h"
 #include "protocol.h"
 #include "world.h"
 

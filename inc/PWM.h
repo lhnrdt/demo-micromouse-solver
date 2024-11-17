@@ -32,7 +32,7 @@
 #define PWM_H
 
 #include "PLL.h"
-#include "config.h"
+#include "config/config.h"
 #include <stddef.h>
 #include <xc.h> // include processor files - each processor file is guarded.
 

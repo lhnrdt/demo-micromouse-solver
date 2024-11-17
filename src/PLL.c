@@ -1,5 +1,5 @@
 #include "PLL.h"
-#include "config.h"
+#include "config/config.h"
 #include <xc.h>
 
 /**

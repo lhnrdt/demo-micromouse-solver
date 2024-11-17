@@ -1,5 +1,5 @@
 #include "globalTimer.h"
-#include "config.h"
+#include "config/config.h"
 #include <xc.h>
 
 volatile int minutesSinceStart = 0;

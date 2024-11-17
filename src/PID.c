@@ -1,5 +1,5 @@
 #include "PID.h"
-#include "config.h"
+#include "config/config.h"
 #include "globalTimer.h"
 #include <libpic30.h>
 

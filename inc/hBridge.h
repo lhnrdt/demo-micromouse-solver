@@ -7,7 +7,7 @@
 
 #ifndef HBRIGDE_H
 #define HBRIGDE_H
-#include "config.h"
+#include "config/config.h"
 #include <xc.h>
 
 

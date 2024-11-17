@@ -1,6 +1,6 @@
 #include "QEI.h"
 #include "IO.h"
-#include "config.h"
+#include "config/config.h"
 #include "globalTimer.h"
 #include "math.h"
 #include "motors.h"

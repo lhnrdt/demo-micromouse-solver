@@ -31,7 +31,7 @@
 #ifndef UART_H
 #define UART_H
 
-#include "config.h"
+#include "config/config.h"
 #include "path.h"
 #include "state.h"
 #include "world.h"

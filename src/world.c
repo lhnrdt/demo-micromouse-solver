@@ -1,7 +1,7 @@
 #include "world.h"
 #include "UART.h"
 #include "boot.h"
-#include "config.h"
+#include "config/config.h"
 #include "state.h"
 
 #include <stdbool.h>

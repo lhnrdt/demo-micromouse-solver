@@ -8,7 +8,7 @@
 #ifndef QEI_H
 #define QEI_H
 
-#include "config.h"
+#include "config/config.h"
 
 #define ENCODER_LEFT QEI_getAngleLeft()
 #define ENCODER_RIGHT QEI_getAngleRight()

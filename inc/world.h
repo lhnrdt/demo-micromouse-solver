@@ -1,6 +1,6 @@
 #ifndef WORLD_H
 #define WORLD_H
-#include "config.h"
+#include "config/config.h"
 #include "state.h"
 
 #include <stdbool.h>

@@ -1,6 +1,6 @@
 #include "protocol.h"
 #include "UART.h"
-#include "config.h"
+#include "config/config.h"
 
 #include <stddef.h>
 #include <stdio.h>

@@ -1,7 +1,7 @@
 #include "navigation.h"
 #include "IO.h"
 #include "UART.h"
-#include "config.h"
+#include "config/config.h"
 #include "moveCommands.h"
 #include "movement.h"
 #include "path.h"
