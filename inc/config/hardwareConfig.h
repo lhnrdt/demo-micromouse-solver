@@ -24,18 +24,19 @@
  *          B
  */
 
-#define ROBOT_WHEEL_DIAMETER 62              // A: Diameter of the wheels [mm]
-#define ROBOT_WHEEL_SPACING 95.0             // B: Distance between the wheels [mm]
+#define ROBOT_WHEEL_DIAMETER 60              // A: Diameter of the wheels [mm]
+#define ROBOT_WHEEL_SPACING 92.0             // B: Distance between the wheels [mm]
 #define ROBOT_SENSOR_CENTER_OFFSET_SIDE 36.0 // C: Distance from the side sensors to the center of the robot [mm]
-#define ROBOT_SENSOR_AXIS_OFFSET 35.0        // D: Distance from the front sensors to the center of the robot [mm]
+#define ROBOT_SENSOR_AXIS_OFFSET 45.0        // D: Distance from the front sensors to the center of the robot [mm]
 
 /* Distance Sensors */
 #define SENSORS_N 3                    // Number of sensors on the micromouse (Warning: If this is changed you need to adjust sensors.h accordingly!)
 #define SENSORS_MAX 150                // Max distance reading [mm]
-#define SENSORS_MAX_GOOD_READING_MM 70 // Max distance reading for a good reading [mm]
+#define SENSORS_MAX_GOOD_READING_MM 80 // Max distance reading for a good reading [mm]
+#define SENSORS_WALL_THRESHOLD 65      // If measurement is smaller, a wall is detected [mm]
 // Sensor curve: {ADC value (12bit), distance in mm}
-#define SENSORS_CURVE                                                                                                           \
-    {                                                                                                                           \
+#define SENSORS_CURVE                                                                                                                       \
+    {                                                                                                                                       \
         {2450, 20}, {2000, 27}, {1489, 40}, {1060, 60}, {813, 80}, {643, 100}, {513, 120}, {409, 140}, {321, 160}, {245, 180}, { 178, 200 } \
     }
 

@@ -8,17 +8,20 @@
 #include "hardwareConfig.h"
 #include "mazeConfig.h"
 
+#define SAFE_STOP_SPEED 10.0 // Minimum speed to still move at [RPM]
+
 /*General PID Defines*/
 #define PID_INTEGRAL_MAX_FACTOR 0.5 // Max integral factor [0-1]
 #define PID_MAX_DELTA_T 50e3        // Max time between updates [us]
 
 /*Movement PID Defines*/
-#define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85    // percentage of max RPM available to move forwards [0-1]
-#define MOVEMENT_ROTATION_TOLERANCE 3.0         // Allowed angle offset for a turn to be considered complete [deg]
-#define MOVEMENTS_SAFE_DISTANCE_MM 50           // Minimum distance before stopping infront of a wall [mm]
-#define STOP_DISTANCE_THRESHOLD_MM 50           // Minimum distance before stopping infront of a wall [mm]
-#define WALL_SENSE_OFFSET_MM MAZE_CELL_SIZE / 2 // distance after e24ntering a new cell to sensing if there is a wall [mm]
-#define DISTANCE_AFTER_SPACING_MM 120           // distance after entering a new cell to stop [mm]
+#define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85                                      // percentage of max RPM available to move forwards [0-1]
+#define MOVEMENT_ROTATION_TOLERANCE 3.0                                           // Allowed angle offset for a turn to be considered complete [deg]
+#define BRAKING_DISTANCE 120                                               // Minimum distance before slowing down  [mm]
+#define STOP_BEFORE_WALL_DISTANCE (MAZE_CELL_SIZE / 2) - ROBOT_SENSOR_AXIS_OFFSET // Minimum distance before stopping infront of a wall [mm]
+#define WALL_SENSE_OFFSET_MM MAZE_CELL_SIZE / 2                                   // distance after e24ntering a new cell to sensing if there is a wall [mm]
+#define DISTANCE_AFTER_SPACING_MM 110.0                                           // distance after entering a new cell to stop [mm]
+#define MIN_GAP_WIDTH 90                                                          // minimum distance without wall to be considered a gap [mm]
 
 #define MOVEMENT_PID_ANGLE_ID 2                              // PID controller ID for the angle
 #define MOVEMENT_PID_ANGLE_KP 2                              // angle controller proportional gain

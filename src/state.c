@@ -12,7 +12,7 @@
 #define ANGLE_TOLERANCE 3.0 * M_PI / 180.0
 
 static Transformation robotState;
-static Direction movingDirection = NORTH;
+static Direction movingDirection = MAZE_START_DIR;
 
 static float estimatedAngle = 0.0;
 

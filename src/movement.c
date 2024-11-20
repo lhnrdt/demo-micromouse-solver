@@ -96,6 +96,7 @@ void movement_forwardControl(float desiredRPM)
         // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
         desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
     }
+    
     float correctionRPM = processMeasurements();
 
     // Clamp the correction RPM, so that the maximum RPM is not exceeded
@@ -104,16 +105,22 @@ void movement_forwardControl(float desiredRPM)
     float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
     float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
 
-    float safteyFactor = 1.0;
+    float reducedSpeedLeft = desiredRPMLeft;
+    float reducedSpeedRight = desiredRPMRight;
 
-    if (SENSOR_FRONT < MOVEMENTS_SAFE_DISTANCE_MM)
+    float 
+
+    if (SENSOR_FRONT < BRAKING_DISTANCE)
     {
-        safteyFactor = 0.5 + 0.5 * (SENSOR_FRONT / MOVEMENTS_SAFE_DISTANCE_MM);
+        reducedSpeedLeft = desiredRPMLeft * ((float)SENSOR_FRONT / BRAKING_DISTANCE);
+        reducedSpeedRight = desiredRPMRight * ((float)SENSOR_FRONT / BRAKING_DISTANCE);
+        if (reducedSpeedLeft < SAFE_STOP_SPEED) reducedSpeedLeft = SAFE_STOP_SPEED;
+        if (reducedSpeedRight < SAFE_STOP_SPEED) reducedSpeedRight = SAFE_STOP_SPEED;
     }
 
     // Drive the motors
-    motors_driveLeft(desiredRPMLeft * safteyFactor);
-    motors_driveRight(desiredRPMRight * safteyFactor);
+    motors_driveLeft(reducedSpeedLeft);
+    motors_driveRight(reducedSpeedRight);
 }
 
 /**
@@ -164,7 +171,7 @@ int movement_forwardUntilDistance(int distance)
         distanceController.setPoint = 0;
     }
 
-    if (SENSOR_FRONT < STOP_DISTANCE_THRESHOLD_MM)
+    if (SENSOR_FRONT < STOP_BEFORE_WALL_DISTANCE)
     {
         motors_stop();
         return 1;
@@ -202,7 +209,7 @@ int movement_forwardUntilSpacing(int goalSpacings)
     static Cell *lastCell = NULL;
 
     // complete the move if there is a wall detected infront
-    if (SENSOR_FRONT < STOP_DISTANCE_THRESHOLD_MM)
+    if (SENSOR_FRONT < STOP_BEFORE_WALL_DISTANCE)
     {
         goalReached = 1;
         motors_stop();
@@ -260,33 +267,32 @@ int movement_forwardUntilSpacing(int goalSpacings)
     }
     else if (!isSpacing && spacingActive)
     {
-        if (!checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, 90))
+        if (!checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, MIN_GAP_WIDTH))
         {
             spacingsReached--;
         }
         spacingActive = 0;
     }
-    float brakeFactor = 1.0;
+    float reducedSpeed = targetRPM;
 
     if (((goalSpacings != 0 && spacingsReached == abs(goalSpacings)) || (goalSpacings == 0 && spacingsReached == 1)))
     {
         int distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
-        if (SENSOR_FRONT > MOVEMENTS_SAFE_DISTANCE_MM && !firstCell)
+        if (SENSOR_FRONT > BRAKING_DISTANCE && !firstCell)
         {
-            brakeFactor = 1.0 - (0.5 / (float)DISTANCE_AFTER_SPACING_MM) * (float)distance;
+            reducedSpeed = targetRPM * (1 - ((float)distance / DISTANCE_AFTER_SPACING_MM));
+            if (reducedSpeed < SAFE_STOP_SPEED) reducedSpeed = SAFE_STOP_SPEED;
         }
         if (distance > DISTANCE_AFTER_SPACING_MM)
         {
-            {
-                goalReached = 1;
-                motors_stop();
-                UART_TX1String("Move complete, Spacing reached\n");
-                state_snapToClosestCellCenter();
-                return 1;
-            }
+            goalReached = 1;
+            motors_stop();
+            UART_TX1String("Move complete, Spacing reached\n");
+            state_snapToClosestCellCenter();
+            return 1;
         }
     }
-    movement_forwardControl(targetRPM * brakeFactor);
+    movement_forwardControl(reducedSpeed);
     return 0;
 }
 
@@ -316,7 +322,6 @@ int movement_TurnClockwise(int angle)
     {
         goalReached = 1;
         motors_stop();
-        UART_TX1String("Turn complete.\n");
         return 1;
     }
     // Update the PID controllers
