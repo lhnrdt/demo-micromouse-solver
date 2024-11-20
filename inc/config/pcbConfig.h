@@ -18,8 +18,8 @@
 #define HB_B_PWM P1DC2 // right motor PWM source register
 
 /* Quadrature Encoder */
-#define RP_QEI2_A 24 // QEI2 A remappable pin number (RPx)
-#define RP_QEI2_B 25 // QEI2 B remappable pin number (RPx)
+#define RP_QEI2_A 25 // QEI2 A remappable pin number (RPx)
+#define RP_QEI2_B 24 // QEI2 B remappable pin number (RPx)
 #define RP_QEI1_A 20 // QEI1 A remappable pin number (RPx)
 #define RP_QEI1_B 19 // QEI1 B remappable pin number (RPx)
 
