@@ -153,21 +153,15 @@ void setTestRPM(int argc, char *argv[])
 void test(void)
 {
     IO_LED_AMBER = !IO_LED_AMBER;
-    // sensorStream();
+    char message[20];
+    unsigned int mm = sensors_adc_to_distance_mm(200);
+    // uint8_t mm = 150;
+    sprintf(message, "%d\n", mm);
+    UART_TX1String(message);
 }
 
 int main()
 {
-
-    uint8_t distance = sensors_adc_to_distance_mm(2500);
-    uint8_t distance1 = sensors_adc_to_distance_mm(2000);
-    uint8_t distance2 = sensors_adc_to_distance_mm(1500);
-    uint8_t distance3 = sensors_adc_to_distance_mm(1000);
-    uint8_t distance4 = sensors_adc_to_distance_mm(500);
-    uint8_t distance5 = sensors_adc_to_distance_mm(0);
-    uint8_t distance6 = sensors_adc_to_distance_mm(4000);
-    
-
     boot_setup();
 
     // register protocol commands
@@ -193,8 +187,6 @@ int main()
 
     timers_initTimerInMS(3, UART_SENSOR_STREAM_INTERVAL_MS);
     timers_registerTimerCallback(3, &sensorStream);
-
-    // PWM_setDC(&HB_A_PWM, 0.3);
 
     while (1) {}
 

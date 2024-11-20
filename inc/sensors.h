@@ -2,7 +2,6 @@
  * File:   sensors.h
  * Author: proto
  *
- * 5 Sensors: IR Sharp measuring voltage (5x15cm) sides
  *
  * Created on December 6, 2023, 1:56 PM
  */
@@ -10,7 +9,7 @@
 #ifndef SENSORS_H
 #define SENSORS_H
 #include "DMA.h"
-#include "config.h"
+#include "config/config.h"
 #include "transformation.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -20,11 +19,11 @@
  * @param value12Bit The sensor reading
  * @return The distance in mm
  */
-uint8_t sensors_to_distance_mm(unsigned int value12Bit);
+uint8_t sensors_adc_to_distance_mm(unsigned int value12Bit);
 
-#define SENSOR_LEFT sensors_to_distance_mm(DMA_adcBuffer[2])       // left sensor reading
-#define SENSOR_FRONT sensors_to_distance_mm(DMA_adcBuffer[1])      // front sensor reading
-#define SENSOR_RIGHT sensors_to_distance_mm(DMA_adcBuffer[0])      // right sensor reading
+#define SENSOR_LEFT sensors_adc_to_distance_mm(DMA_adcBuffer[2])       // left sensor reading
+#define SENSOR_FRONT sensors_adc_to_distance_mm(DMA_adcBuffer[1])      // front sensor reading
+#define SENSOR_RIGHT sensors_adc_to_distance_mm(DMA_adcBuffer[0])      // right sensor reading
 
 extern const Vector2 sensorCenter;
 

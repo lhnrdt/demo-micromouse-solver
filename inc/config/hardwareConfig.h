@@ -33,14 +33,11 @@
 #define SENSORS_N 3                    // Number of sensors on the micromouse (Warning: If this is changed you need to adjust sensors.h accordingly!)
 #define SENSORS_MAX 150                // Max distance reading [mm]
 #define SENSORS_MAX_GOOD_READING_MM 70 // Max distance reading for a good reading [mm]
-
-/* Sensor conversion coefficients [12bit to mm, 5th degree poly] */
-#define SENSORS_POLY5_A -3.90229621e-15
-#define SENSORS_POLY5_B 3.91843980e-11
-#define SENSORS_POLY5_C -1.61769837e-07
-#define SENSORS_POLY5_D 3.51976156e-04
-#define SENSORS_POLY5_E -4.27387529e-01
-#define SENSORS_POLY5_F 2.66029278e+02
+// Sensor curve: {ADC value (12bit), distance in mm}
+#define SENSORS_CURVE                                                                                                           \
+    {                                                                                                                           \
+        {2450, 20}, {2000, 27}, {1489, 40}, {1060, 60}, {813, 80}, {643, 100}, {513, 120}, {409, 140}, {321, 160}, {245, 180}, { 178, 200 } \
+    }
 
 /* Power */
 #define BATTERY_VOLTAGE 7.4 // Battery voltage [V]
