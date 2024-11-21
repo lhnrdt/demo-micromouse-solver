@@ -233,6 +233,7 @@ void UART_TX1UInt(unsigned int value)
 
 void UART_TX1World(Cell *(*world)[MAZE_SIZE], int cellX, int cellY, Direction direction, bool displayDistanceToGoal)
 {
+    return;
     char stringBuffer[(MAZE_SIZE * 4 + 2) * (MAZE_SIZE * 4 + 2)]; // 4 characters per cell, plus 1 for the last pin, plus 1 for the newline, plus 1 for the null terminator
     size_t writePos = 0;
 

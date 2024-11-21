@@ -134,9 +134,8 @@ bool isRightTurn(Direction currentDirection, Direction nextDirection)
 
 void createCommandsFromPath()
 {
-    movement_setRPM(130);
-    UART_TX1String("-- Creating commands from path --\n");
-
+    movement_setRPM(CONTROL_FASTRUN_RPM);
+    movement_actualBrakingDistance = BRAKING_DISTANCE * BRAKING_DISTANCE_FAST_RUN_MULTIPLIER;
     char buffer[64];
     Cell *currentCell = path->head;
     Cell *nextCell = currentCell->next;

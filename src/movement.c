@@ -31,6 +31,8 @@ uint8_t rightSensor = 0;
 
 float targetRPM = 100;
 
+float movement_actualBrakingDistance = BRAKING_DISTANCE;
+
 /**
  * @brief Clamps the correction RPM to the maximum RPM
  * @param correctionRPM The correction RPM
@@ -105,10 +107,26 @@ void movement_forwardControl(float desiredRPM)
 
     float correctionRPM = processMeasurements();
 
+    float reducedRPM = desiredRPM; // default to desired RPM
+    // decelerate, if needed to roughly reach target rpm at stopping points
+    if (SENSOR_FRONT < movement_actualBrakingDistance + STOP_BEFORE_WALL_DISTANCE)
+    {
+        IO_LED1 = LEDON;
+        float factor = (((float)SENSOR_FRONT - STOP_BEFORE_WALL_DISTANCE) / movement_actualBrakingDistance);
+        factor = factor < 0.0 ? 0.0 : factor; // clamp to 0
+        factor = factor > 1.0 ? 1.0 : factor; // clamp to 1
+        reducedRPM = desiredRPM * factor;
+        if (reducedRPM < SAFE_STOP_SPEED) reducedRPM = SAFE_STOP_SPEED; // clamp to safe stop speed
+    }
+    else
+    {
+        IO_LED1 = LEDOFF;
+    }
+
     // Clamp the correction RPM, so that the maximum RPM is not exceeded
     float clampedCorrectionRPM = clampCorrection(correctionRPM);
-    float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
-    float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
+    float desiredRPMLeft = reducedRPM + clampedCorrectionRPM;
+    float desiredRPMRight = reducedRPM - clampedCorrectionRPM;
 
     // Drive the motors
     motors_driveLeft(desiredRPMLeft);
@@ -315,15 +333,11 @@ int movement_forwardUntilSpacing(int goalSpacings)
         // once the spacing is reached, drive to the middle of the cell
         int distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
 
-        if (distance >= DISTANCE_AFTER_SPACING_MM - BRAKING_DISTANCE)
+        if (distance >= DISTANCE_AFTER_SPACING_MM - movement_actualBrakingDistance)
         {
             IO_LED1 = LEDON;
             // reduce speed linearly as we approach the center of the cell
-            float factor = 1.0 - ((float)distance - (DISTANCE_AFTER_SPACING_MM - BRAKING_DISTANCE)) / BRAKING_DISTANCE;
-            char message[16];
-            int factorInt = (int)(factor * 100);
-            sprintf(message, "%d\n", factorInt);
-            UART_TX1String(message);
+            float factor = 1.0 - ((float)distance - (DISTANCE_AFTER_SPACING_MM - movement_actualBrakingDistance)) / movement_actualBrakingDistance;
             factor = factor < 0.0 ? 0.0 : factor; // clamp to 0
             factor = factor > 1.0 ? 1.0 : factor; // clamp to 1
             reducedSpeed = targetRPM * factor;

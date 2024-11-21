@@ -9,8 +9,8 @@
 #define MOVEMENT_H
 #include "PID.h"
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 extern PIDController offsetController;
 
@@ -20,6 +20,8 @@ extern PIDController rotationControllerRight;
 extern uint8_t leftSensor;
 extern uint8_t frontSensor;
 extern uint8_t rightSensor;
+
+extern float movement_actualBrakingDistance;
 
 /**
  * Initializes the movement module

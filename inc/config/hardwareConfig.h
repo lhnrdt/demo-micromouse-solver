@@ -32,7 +32,7 @@
 /* Distance Sensors */
 #define SENSORS_N 3                    // Number of sensors on the micromouse (Warning: If this is changed you need to adjust sensors.h accordingly!)
 #define SENSORS_MAX 150                // Max distance reading [mm]
-#define SENSORS_MAX_GOOD_READING_MM 80 // Max distance reading for a good reading [mm]
+#define SENSORS_MAX_GOOD_READING_MM 120 // Max distance reading for a good reading [mm]
 #define SENSORS_WALL_THRESHOLD 65      // If measurement is smaller, a wall is detected [mm]
 // Sensor curve: {ADC value (12bit), distance in mm}
 #define SENSORS_CURVE                                                                                                                       \
