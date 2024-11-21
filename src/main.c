@@ -136,16 +136,17 @@ void sensorStreamManager(int argc, char *argv[])
         timers_stopTimer(3);
 }
 
-float lastRPMLeft = 0;
+float lastRPM = 0;
 
 int RPMTest()
 {
-    motors_driveLeft(lastRPMLeft);
+    motors_driveLeft(lastRPM);
+    motors_driveRight(lastRPM);
     return 0;
 }
 void startRPMTest(int argc, char *argv[])
 {
-    lastRPMLeft = atof(argv[1]);
+    lastRPM = atof(argv[1]);
     timers_initTimerInMS(1, 5);
     timers_registerTimerCallback(1, &RPMTest);
     timers_startTimer(1);
@@ -153,7 +154,7 @@ void startRPMTest(int argc, char *argv[])
 
 void setTestRPM(int argc, char *argv[])
 {
-    lastRPMLeft = atof(argv[1]);
+    lastRPM = atof(argv[1]);
 }
 
 int main()

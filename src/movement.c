@@ -333,7 +333,7 @@ int movement_forwardUntilSpacing(int goalSpacings)
         // once the spacing is reached, drive to the middle of the cell
         int distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
 
-        if (distance >= DISTANCE_AFTER_SPACING_MM - movement_actualBrakingDistance)
+        if (distance >= DISTANCE_AFTER_SPACING_MM - movement_actualBrakingDistance && SENSOR_FRONT >= movement_actualBrakingDistance + STOP_BEFORE_WALL_DISTANCE)
         {
             IO_LED1 = LEDON;
             // reduce speed linearly as we approach the center of the cell
