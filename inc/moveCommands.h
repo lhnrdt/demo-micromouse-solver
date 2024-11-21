@@ -7,9 +7,9 @@
 #define MOVE_FORWARD_SPACINGS_LEFT(X) &movement_forwardUntilSpacing, -X
 #define MOVE_FORWARD_SPACINGS_RIGHT(X) &movement_forwardUntilSpacing, X
 #define MOVE_FORWARD_TO_JUNCTION &movement_forwardUntilSpacing, 0
-#define TURN_LEFT &movement_TurnClockwise, -90
-#define TURN_RIGHT &movement_TurnClockwise, 90
-#define TURN_AROUND &movement_TurnClockwise, 180
+#define TURN_LEFT &movement_turnClockwise, -90
+#define TURN_RIGHT &movement_turnClockwise, 90
+#define TURN_AROUND &movement_turnClockwise, 180
 #define WAIT_MS(X) &movement_waitInMS, X
 
 typedef int (*MovementCallback)(int);

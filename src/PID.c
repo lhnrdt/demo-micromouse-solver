@@ -45,7 +45,7 @@ float PID_update(PIDController *pid, float setPoint, float currentValue)
 
     float deltaSeconds = (float)deltaTime * US_TO_SEC;
 
-    if (pid->maxSetPointChangePerSecond > 0)
+    if (pid->maxSetPointChangePerSecond > 0) // only for acceleration
     {
         // Limit the maximum change in set point
         float maxChange = pid->maxSetPointChangePerSecond * deltaSeconds; // Calculate the maximum change in set point

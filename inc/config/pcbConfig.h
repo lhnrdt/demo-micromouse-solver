@@ -24,10 +24,10 @@
 #define RP_QEI1_B 19 // QEI1 B remappable pin number (RPx)
 
 /* LEDs */
-#define IO_LED_RED LATBbits.LATB6    // Red LED Latch Register
-#define IO_LED_YELLOW LATBbits.LATB5 // Yellow LED Latch Register
-#define IO_LED_GREEN LATBbits.LATB10 // Green LED Latch Register
-#define IO_LED_AMBER LATBbits.LATB11 // Amber LED Latch Register
+#define IO_LED1 LATBbits.LATB6    // Red LED Latch Register
+#define IO_LED2 LATBbits.LATB5 // Yellow LED Latch Register
+#define IO_LED3 LATBbits.LATB10 // Green LED Latch Register
+#define IO_LED4 LATBbits.LATB11 // Amber LED Latch Register
 #define LEDON 0                      // LED is on when the pin is low
 #define LEDOFF 1                     // LED is off when the pin is high
 

@@ -1,21 +1,20 @@
 #include "moveCommands.h"
 #include "IO.h"
+#include "UART.h"
+#include "boot.h"
 #include "config/config.h"
 #include "movement.h"
 #include <stdlib.h> // for malloc, free
-#include "UART.h"
-#include "boot.h"
 
 int moveCommands_init(CommandList **list_ptr)
 {
     *list_ptr = malloc(sizeof(CommandList)); // Allocate memory for the list
-    if (*list_ptr == NULL){
+    if (*list_ptr == NULL)
+    {
         UART_TX1String("Error: Memory allocation failed in moveCommands::init\n");
         boot_reset();
         return 1; // Check if the allocation was successful
-    } 
-    
-    
+    }
 
     (*list_ptr)->head = NULL; // Initialize the head pointer
     (*list_ptr)->tail = NULL; // Initialize the tail pointer
@@ -25,6 +24,7 @@ int moveCommands_init(CommandList **list_ptr)
 
 int moveCommands_append(CommandList *list, MovementCallback movement, int argument)
 {
+    IO_LED1 = LEDOFF;
     CommandNode *newCommand = malloc(sizeof(CommandNode)); // Allocate memory for the new command
     if (newCommand == NULL) return 1;                      // Check if the allocation was successful
 

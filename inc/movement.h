@@ -41,7 +41,7 @@ void movement_forwardControl(float desiredRPM);
  * Turns the robot clockwise by a given angle
  * @param angle in degrees
  */
-int movement_TurnClockwise(int angle);
+int movement_turnClockwise(int angle);
 
 /**
  * Moves the robot forward until it detects the i-th spacing on the left or right side

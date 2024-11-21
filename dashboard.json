@@ -1113,7 +1113,7 @@
                         "textAlign": "left"
                     },
                     "label": {
-                        "value": "IO_LED_RED",
+                        "value": "IO_LED1",
                         "formatOnData": ""
                     }
                 }
@@ -1132,7 +1132,7 @@
                         "textAlign": "left"
                     },
                     "label": {
-                        "value": "IO_LED_YELLOW",
+                        "value": "IO_LED2",
                         "formatOnData": ""
                     }
                 }
@@ -1151,7 +1151,7 @@
                         "textAlign": "left"
                     },
                     "label": {
-                        "value": "IO_LED_GREEN",
+                        "value": "IO_LED3",
                         "formatOnData": ""
                     }
                 }
@@ -1170,7 +1170,7 @@
                         "textAlign": "left"
                     },
                     "label": {
-                        "value": "IO_LED_AMBER",
+                        "value": "IO_LED4",
                         "formatOnData": ""
                     }
                 }

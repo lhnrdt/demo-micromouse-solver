@@ -42,7 +42,7 @@ void boot_setup(void)
 
 void boot_reset(void)
 {
-    IO_LED_RED = 1;
+    IO_LED1 = 1;
     IPC3bits.U1TXIP = 7;       // Set UART1 TX interrupt priority to 7 since this is the only thing that matters now
     while (U1STAbits.UTXBF) {} // wait for the transmit buffer to empty
     // Reset the system

@@ -196,15 +196,12 @@ void createCommandsFromPath()
         nextCell = currentCell->next;
         currentDirection = nextDirection;
     }
-    IO_LED_YELLOW = LEDON;
     timers_registerTimerCallback(1, &executeFastRun);
-    IO_LED_AMBER = LEDON;
 }
 
 int addNextMove()
 {
     static bool reachedGoal = false;
-    IO_LED_AMBER = !IO_LED_AMBER;
     Vector2 position = state_getPosition();
     Direction direction = state_getDirection();
     Cell *currentCell = world_getCell(position.x, position.y);
@@ -213,7 +210,6 @@ int addNextMove()
     {
         if (direction == MAZE_START_DIR)
         {
-            IO_LED_GREEN = LEDON;
             UART_TX1String("-- Start reached, stopping --\n");
 
             path_init(&path);
@@ -230,6 +226,7 @@ int addNextMove()
         }
         else
         {
+            IO_LED2 = LEDON;
             UART_TX1String("-- Start reached, turning to start direction --\n");
 
             if (MAZE_START_DIR == (direction + 1) % 4)
@@ -246,6 +243,7 @@ int addNextMove()
     if (!reachedGoal && (currentCell->posX == MAZE_GOAL_X0 || currentCell->posX == MAZE_GOAL_X1) && (currentCell->posY == MAZE_GOAL_Y0 || currentCell->posY == MAZE_GOAL_Y1))
     {
         UART_TX1String("-- Goal reached, returning --\n");
+        IO_LED3 = LEDON;
         reachedGoal = true;
     }
 

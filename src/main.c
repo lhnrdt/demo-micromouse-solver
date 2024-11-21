@@ -81,7 +81,7 @@ void reset(int argc, char *argv[])
 void startProgram(int argc, char *argv[])
 {
 
-    IO_LED_RED = LEDOFF;
+    IO_LED1 = LEDOFF;
 
     float rpm;
     int waitMS;
@@ -110,13 +110,13 @@ void toggleLED(int argc, char *argv[])
     bool on = strcmp(argv[2], "on") == 0;
     char *color = argv[1];
     if (strcmp(color, "red") == 0)
-        IO_LED_RED = on ? LEDON : LEDOFF;
+        IO_LED1 = on ? LEDON : LEDOFF;
     else if (strcmp(color, "green") == 0)
-        IO_LED_GREEN = on ? LEDON : LEDOFF;
+        IO_LED3 = on ? LEDON : LEDOFF;
     else if (strcmp(color, "amber") == 0)
-        IO_LED_AMBER = on ? LEDON : LEDOFF;
+        IO_LED4 = on ? LEDON : LEDOFF;
     else if (strcmp(color, "yellow") == 0)
-        IO_LED_YELLOW = on ? LEDON : LEDOFF;
+        IO_LED2 = on ? LEDON : LEDOFF;
     else
         UART_TX1String("Invalid color\n");
 }
@@ -150,16 +150,6 @@ void setTestRPM(int argc, char *argv[])
     lastRPMLeft = atof(argv[1]);
 }
 
-void test(void)
-{
-    IO_LED_AMBER = !IO_LED_AMBER;
-    char message[20];
-    unsigned int mm = sensors_adc_to_distance_mm(200);
-    // uint8_t mm = 150;
-    sprintf(message, "%d\n", mm);
-    UART_TX1String(message);
-}
-
 int main()
 {
     boot_setup();
@@ -172,13 +162,12 @@ int main()
     protocol_registerCommand("testrpm", &startRPMTest);
     protocol_registerCommand("settestrpm", &setTestRPM);
 
-    IO_LED_AMBER = LEDON;
-    IO_LED_GREEN = LEDON;
-    IO_LED_YELLOW = LEDON;
-    IO_LED_RED = LEDON;
+    IO_LED1 = LEDOFF;
+    IO_LED2 = LEDOFF;
+    IO_LED3 = LEDOFF;
+    IO_LED4 = LEDON;
 
     switches_registerSW1Callback(&startProgramCallback);
-    // switches_registerSW1Callback(&test);
 
     timers_initTimerInMS(2, 5);
     timers_registerTimerCallback(2, &QEI_updateRPM);

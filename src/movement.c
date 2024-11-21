@@ -21,10 +21,8 @@
 #define SINE_ANGLE 0.7071067
 
 PIDController offsetController;
-
 PIDController rotationControllerLeft;
 PIDController rotationControllerRight;
-
 PIDController distanceController;
 
 uint8_t leftSensor = 0;
@@ -51,11 +49,14 @@ float clampCorrection(float correctionRPM)
     return correctionRPM;
 }
 
+/**
+ * @brief Calculates the correction RPM based on the sensor readings
+ * @return The correction RPM
+ */
 float calulateCorrection()
 {
     float offsetCorrection = 0.0; // The offset correction RPM
-
-    float offsetError = 0.0; // Calculate the offset error
+    float offsetError = 0.0;      // Calculate the offset error
 
     if (leftSensor && rightSensor)
     {
@@ -76,10 +77,12 @@ float calulateCorrection()
     return offsetCorrection;
 }
 
+/**
+ * @brief Processes the sensor readings and calculates the correction RPM
+ */
 float processMeasurements()
 {
-    // preProcessSensors();
-
+    // clamp sensor readings to max good reading
     leftSensor = SENSOR_LEFT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_LEFT;
     frontSensor = SENSOR_FRONT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_FRONT;
     rightSensor = SENSOR_RIGHT >= SENSORS_MAX_GOOD_READING_MM ? 0 : SENSOR_RIGHT;
@@ -88,6 +91,9 @@ float processMeasurements()
     return correction;
 }
 
+/**
+ * @brief Controls the forward movement of the robot
+ */
 void movement_forwardControl(float desiredRPM)
 {
 
@@ -96,31 +102,34 @@ void movement_forwardControl(float desiredRPM)
         // Limit the desired RPM to 85% of the maximum RPM, so the PID controller can correct the error
         desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
     }
-    
+
+    // calculate braking distance to reach SAFE_STOP_SPEED! (not 0) from max deceleration [rpm/s], current rpm, and wheel diameter
+    float brakingDistanceMM = ROBOT_WHEEL_DIAMETER / (4 * M_PI * MOTORS_MAX_DCC) * (fabs(desiredRPM * desiredRPM) - (SAFE_STOP_SPEED * SAFE_STOP_SPEED));
+    float reducedRPM = desiredRPM; // default to desired RPM
+    // decelerate, if needed to roughly reach target rpm at stopping points
+    if (SENSOR_FRONT < brakingDistanceMM + STOP_BEFORE_WALL_DISTANCE)
+    {
+        IO_LED1 = LEDON;
+        float factor = ((float)SENSOR_FRONT / brakingDistanceMM);
+        factor = factor > 1.0 ? 1.0 : factor; // clamp to 1
+        reducedRPM = desiredRPM * factor;
+        if (reducedRPM < SAFE_STOP_SPEED) reducedRPM = SAFE_STOP_SPEED; // clamp to safe stop speed
+    }
+    else
+    {
+        IO_LED1 = LEDOFF;
+    }
+
     float correctionRPM = processMeasurements();
 
     // Clamp the correction RPM, so that the maximum RPM is not exceeded
     float clampedCorrectionRPM = clampCorrection(correctionRPM);
-
-    float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
-    float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
-
-    float reducedSpeedLeft = desiredRPMLeft;
-    float reducedSpeedRight = desiredRPMRight;
-
-    float 
-
-    if (SENSOR_FRONT < BRAKING_DISTANCE)
-    {
-        reducedSpeedLeft = desiredRPMLeft * ((float)SENSOR_FRONT / BRAKING_DISTANCE);
-        reducedSpeedRight = desiredRPMRight * ((float)SENSOR_FRONT / BRAKING_DISTANCE);
-        if (reducedSpeedLeft < SAFE_STOP_SPEED) reducedSpeedLeft = SAFE_STOP_SPEED;
-        if (reducedSpeedRight < SAFE_STOP_SPEED) reducedSpeedRight = SAFE_STOP_SPEED;
-    }
+    float desiredRPMLeft = reducedRPM + clampedCorrectionRPM;
+    float desiredRPMRight = reducedRPM - clampedCorrectionRPM;
 
     // Drive the motors
-    motors_driveLeft(reducedSpeedLeft);
-    motors_driveRight(reducedSpeedRight);
+    motors_driveLeft(desiredRPMLeft);
+    motors_driveRight(desiredRPMRight);
 }
 
 /**
@@ -139,10 +148,39 @@ int checkMinDistance(long leftEncoderAtStart, long rightEncoderAtStart, int minD
 
 void movement_init()
 {
-    PID_init(&offsetController, MOVEMENT_PID_OFFSET_ID, MOVEMENT_PID_OFFSET_KP, MOVEMENT_PID_OFFSET_KI, MOVEMENT_PID_OFFSET_KD, MOVEMENT_PID_OFFSET_SMOOTHING, MOVEMENT_PID_OFFSET_MAX_ACC, MOVEMENT_PID_OFFSET_MAX_OUTPUT, -MOVEMENT_PID_OFFSET_MAX_OUTPUT, NULL);
-
-    PID_init(&rotationControllerLeft, MOVEMENT_PID_ROTATION_LEFT_ID, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_ACC, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT, NULL);
-    PID_init(&rotationControllerRight, MOVEMENT_PID_ROTATION_RIGHT_ID, MOVEMENT_PID_ROTATION_KP, MOVEMENT_PID_ROTATION_KI, MOVEMENT_PID_ROTATION_KD, MOVEMENT_PID_ROTATION_SMOOTHING, MOVEMENT_PID_ROTATION_MAX_ACC, MOVEMENT_PID_ROTATION_MAX_OUTPUT, -MOVEMENT_PID_ROTATION_MAX_OUTPUT, NULL);
+    PID_init(
+        &offsetController,
+        MOVEMENT_PID_OFFSET_ID,
+        MOVEMENT_PID_OFFSET_KP,
+        MOVEMENT_PID_OFFSET_KI,
+        MOVEMENT_PID_OFFSET_KD,
+        MOVEMENT_PID_OFFSET_SMOOTHING,
+        MOVEMENT_PID_OFFSET_MAX_ACC,
+        MOVEMENT_PID_OFFSET_MAX_OUTPUT,
+        -MOVEMENT_PID_OFFSET_MAX_OUTPUT,
+        NULL);
+    PID_init(
+        &rotationControllerLeft,
+        MOVEMENT_PID_ROTATION_LEFT_ID,
+        MOVEMENT_PID_ROTATION_KP,
+        MOVEMENT_PID_ROTATION_KI,
+        MOVEMENT_PID_ROTATION_KD,
+        MOVEMENT_PID_ROTATION_SMOOTHING,
+        MOVEMENT_PID_ROTATION_MAX_ACC,
+        MOVEMENT_PID_ROTATION_MAX_OUTPUT,
+        -MOVEMENT_PID_ROTATION_MAX_OUTPUT,
+        NULL);
+    PID_init(
+        &rotationControllerRight,
+        MOVEMENT_PID_ROTATION_RIGHT_ID,
+        MOVEMENT_PID_ROTATION_KP,
+        MOVEMENT_PID_ROTATION_KI,
+        MOVEMENT_PID_ROTATION_KD,
+        MOVEMENT_PID_ROTATION_SMOOTHING,
+        MOVEMENT_PID_ROTATION_MAX_ACC,
+        MOVEMENT_PID_ROTATION_MAX_OUTPUT,
+        -MOVEMENT_PID_ROTATION_MAX_OUTPUT,
+        NULL);
 }
 
 void movement_setRPM(float desiredRPM)
@@ -280,7 +318,9 @@ int movement_forwardUntilSpacing(int goalSpacings)
         int distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
         if (SENSOR_FRONT > BRAKING_DISTANCE && !firstCell)
         {
-            reducedSpeed = targetRPM * (1 - ((float)distance / DISTANCE_AFTER_SPACING_MM));
+            float factor = (1 - ((float)distance / DISTANCE_AFTER_SPACING_MM));
+            factor = factor > 1.0 ? 1.0 : factor; // clamp to 1
+            reducedSpeed = targetRPM * factor;
             if (reducedSpeed < SAFE_STOP_SPEED) reducedSpeed = SAFE_STOP_SPEED;
         }
         if (distance > DISTANCE_AFTER_SPACING_MM)
@@ -296,7 +336,11 @@ int movement_forwardUntilSpacing(int goalSpacings)
     return 0;
 }
 
-int movement_TurnClockwise(int angle)
+/**
+ * @brief motion primitive to turn the robot clockwise by a given angle (negative angle for counter-clockwise)
+ * @param angle the angle in degrees
+ */
+int movement_turnClockwise(int angle)
 {
     static int goalReached = 1;     // 1 if the goal is reached, 0 otherwise
     static long goalAngleLeft = 0;  // The goal angle for the left motor
@@ -335,6 +379,9 @@ int movement_TurnClockwise(int angle)
     return 0;
 }
 
+/**
+ * @brief motion primitive to wait for a given amount of time
+ */
 int movement_waitInMS(int timeInMs)
 {
     static unsigned long startTime = 0; // The start time of the wait
