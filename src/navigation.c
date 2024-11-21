@@ -24,7 +24,9 @@ int waitMSbetweenMoves = 50;
 
 int executeFastRun()
 {
-    return moveCommands_executeAll(commmandList);
+    int result = moveCommands_executeAll(commmandList);
+    if (result) IO_LED2 = LEDON;
+    return result;
 }
 
 Direction getNextDirection(Cell *currentCell, Cell *nextCell)
@@ -226,7 +228,7 @@ int addNextMove()
         }
         else
         {
-            IO_LED2 = LEDON;
+            IO_LED3 = LEDON;
             UART_TX1String("-- Start reached, turning to start direction --\n");
 
             if (MAZE_START_DIR == (direction + 1) % 4)
@@ -243,7 +245,7 @@ int addNextMove()
     if (!reachedGoal && (currentCell->posX == MAZE_GOAL_X0 || currentCell->posX == MAZE_GOAL_X1) && (currentCell->posY == MAZE_GOAL_Y0 || currentCell->posY == MAZE_GOAL_Y1))
     {
         UART_TX1String("-- Goal reached, returning --\n");
-        IO_LED3 = LEDON;
+        IO_LED4 = LEDON;
         reachedGoal = true;
     }
 

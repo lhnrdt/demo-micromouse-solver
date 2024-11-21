@@ -30,7 +30,7 @@
 
 /* UART defines */
 #define UART_RXBUFFER_SIZE 128             // Size of the UART1 receive buffer [bytes]
-#define UART_SENSOR_STREAM_INTERVAL_MS 100 // Interval between sensor stream updates [ms]
+#define UART_SENSOR_STREAM_INTERVAL_MS 40 // Interval between sensor stream updates [ms]
 
 /* Sensor Filtering */
 #define SENSORS_FILTER_WINDOW_SIZE 5 // Window size for the moving average filter

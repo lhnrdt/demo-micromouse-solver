@@ -103,29 +103,12 @@ void movement_forwardControl(float desiredRPM)
         desiredRPM = MOTORS_MAX_RPM * (desiredRPM < 0 ? -1 : 1) * MOVEMENT_FORWARD_MAX_RPM_FACTOR;
     }
 
-    // calculate braking distance to reach SAFE_STOP_SPEED! (not 0) from max deceleration [rpm/s], current rpm, and wheel diameter
-    float brakingDistanceMM = ROBOT_WHEEL_DIAMETER / (4 * M_PI * MOTORS_MAX_DCC) * (fabs(desiredRPM * desiredRPM) - (SAFE_STOP_SPEED * SAFE_STOP_SPEED));
-    float reducedRPM = desiredRPM; // default to desired RPM
-    // decelerate, if needed to roughly reach target rpm at stopping points
-    if (SENSOR_FRONT < brakingDistanceMM + STOP_BEFORE_WALL_DISTANCE)
-    {
-        IO_LED1 = LEDON;
-        float factor = ((float)SENSOR_FRONT / brakingDistanceMM);
-        factor = factor > 1.0 ? 1.0 : factor; // clamp to 1
-        reducedRPM = desiredRPM * factor;
-        if (reducedRPM < SAFE_STOP_SPEED) reducedRPM = SAFE_STOP_SPEED; // clamp to safe stop speed
-    }
-    else
-    {
-        IO_LED1 = LEDOFF;
-    }
-
     float correctionRPM = processMeasurements();
 
     // Clamp the correction RPM, so that the maximum RPM is not exceeded
     float clampedCorrectionRPM = clampCorrection(correctionRPM);
-    float desiredRPMLeft = reducedRPM + clampedCorrectionRPM;
-    float desiredRPMRight = reducedRPM - clampedCorrectionRPM;
+    float desiredRPMLeft = desiredRPM + clampedCorrectionRPM;
+    float desiredRPMRight = desiredRPM - clampedCorrectionRPM;
 
     // Drive the motors
     motors_driveLeft(desiredRPMLeft);
@@ -199,7 +182,7 @@ int movement_forwardUntilDistance(int distance)
 {
     static long leftEncoderAtStart = 0;
     static long rightEncoderAtStart = 0;
-    static int goalReached = 1;
+    static bool goalReached = 1;
 
     if (goalReached)
     {
@@ -232,9 +215,9 @@ int movement_forwardUntilSpacing(int goalSpacings)
     // a positive number counts spacings on the right
     // a zero relates to either one wall left or one wall right
 
-    static int goalReached = 1;
+    static bool goalReached = 1;
+    static bool spacingActive = 0;
     static int spacingsReached = 0;
-    static int spacingActive = 0;
 
     static long leftEncoderAtStart = 0;
     static long rightEncoderAtStart = 0;
@@ -265,10 +248,10 @@ int movement_forwardUntilSpacing(int goalSpacings)
     Cell *newCell = world_getCell(newPosition.x, newPosition.y);
 
     // if we have reached a new cell, detect new walls
-    if (
-        (lastCell->posX != newCell->posX || lastCell->posY != newCell->posY) &&
-        checkMinDistance(leftEncoderAtLastSensingPoint, rightEncoderAtLastSensingPoint, WALL_SENSE_OFFSET_MM) // measure 75 mm after encountering a new cell
-    )
+    bool coordinatesIndicateNewCell = lastCell->posX != newCell->posX || lastCell->posY != newCell->posY;
+    bool minDistanceDriven = checkMinDistance(leftEncoderAtLastSensingPoint, rightEncoderAtLastSensingPoint, WALL_SENSE_OFFSET_MM);
+
+    if (coordinatesIndicateNewCell && minDistanceDriven)
     {
         leftEncoderAtLastSensingPoint = ENCODER_LEFT;
         rightEncoderAtLastSensingPoint = ENCODER_RIGHT;
@@ -279,14 +262,20 @@ int movement_forwardUntilSpacing(int goalSpacings)
 
     bool isSpacing;
     if (goalSpacings < 0)
-        isSpacing = SENSOR_LEFT >= SENSORS_MAX_GOOD_READING_MM; // check left wall existance
+    {
+        isSpacing = SENSOR_LEFT >= SENSORS_WALL_THRESHOLD; // check left wall existance
+    }
     else if (goalSpacings > 0)
-        isSpacing = SENSOR_RIGHT >= SENSORS_MAX_GOOD_READING_MM; // check right wall existance
-
+    {
+        isSpacing = SENSOR_RIGHT >= SENSORS_WALL_THRESHOLD; // check right wall existance
+    }
     // if 0 move to the first spacing either left or right
     else if (goalSpacings == 0)
-        isSpacing = SENSOR_LEFT >= SENSORS_MAX_GOOD_READING_MM || SENSOR_RIGHT >= SENSORS_MAX_GOOD_READING_MM; // check left or right
+    {
+        isSpacing = SENSOR_LEFT >= SENSORS_WALL_THRESHOLD || SENSOR_RIGHT >= SENSORS_WALL_THRESHOLD; // check left or right
+    }
 
+    // if we have reached the goal, reset the variables
     if (goalReached)
     {
         goalReached = 0;
@@ -294,7 +283,11 @@ int movement_forwardUntilSpacing(int goalSpacings)
         spacingActive = 0;
         firstCell = true;
     }
+
+    // if we have reached a new cell, reset the first cell flag
     if (firstCell && !isSpacing) firstCell = false;
+
+    // if we have reached a spacing, update the variables
     if (isSpacing && !spacingActive)
     {
         spacingActive = 1;
@@ -303,6 +296,8 @@ int movement_forwardUntilSpacing(int goalSpacings)
         rightEncoderAtStart = ENCODER_RIGHT;
         state_updatePosition();
     }
+
+    // if we have left the spacing, check if the spacing was long enough to be counted
     else if (!isSpacing && spacingActive)
     {
         if (!checkMinDistance(leftEncoderAtStart, rightEncoderAtStart, MIN_GAP_WIDTH))
@@ -311,18 +306,35 @@ int movement_forwardUntilSpacing(int goalSpacings)
         }
         spacingActive = 0;
     }
+
     float reducedSpeed = targetRPM;
 
+    // if the right amount of spacings have been reached, complete the move
     if (((goalSpacings != 0 && spacingsReached == abs(goalSpacings)) || (goalSpacings == 0 && spacingsReached == 1)))
     {
+        // once the spacing is reached, drive to the middle of the cell
         int distance = ((float)((ENCODER_LEFT - leftEncoderAtStart) + (ENCODER_RIGHT - rightEncoderAtStart)) / 2) * WHEEL_ANGLE_TO_DISTANCE;
-        if (SENSOR_FRONT > BRAKING_DISTANCE && !firstCell)
+
+        if (distance >= DISTANCE_AFTER_SPACING_MM - BRAKING_DISTANCE)
         {
-            float factor = (1 - ((float)distance / DISTANCE_AFTER_SPACING_MM));
+            IO_LED1 = LEDON;
+            // reduce speed linearly as we approach the center of the cell
+            float factor = 1.0 - ((float)distance - (DISTANCE_AFTER_SPACING_MM - BRAKING_DISTANCE)) / BRAKING_DISTANCE;
+            char message[16];
+            int factorInt = (int)(factor * 100);
+            sprintf(message, "%d\n", factorInt);
+            UART_TX1String(message);
+            factor = factor < 0.0 ? 0.0 : factor; // clamp to 0
             factor = factor > 1.0 ? 1.0 : factor; // clamp to 1
             reducedSpeed = targetRPM * factor;
             if (reducedSpeed < SAFE_STOP_SPEED) reducedSpeed = SAFE_STOP_SPEED;
         }
+        else
+        {
+            IO_LED1 = LEDOFF;
+        }
+
+        // if we are close enough to the center, complete the move
         if (distance > DISTANCE_AFTER_SPACING_MM)
         {
             goalReached = 1;

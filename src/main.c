@@ -78,10 +78,16 @@ void reset(int argc, char *argv[])
     boot_reset();
 }
 
+/**
+ * @brief Starts the program with the given arguments
+ *
+ * @param argc the number of arguments
+ * @param argv the arguments
+ */
 void startProgram(int argc, char *argv[])
 {
 
-    IO_LED1 = LEDOFF;
+    IO_LED4 = LEDOFF;
 
     float rpm;
     int waitMS;
@@ -102,7 +108,7 @@ void startProgram(int argc, char *argv[])
 void startProgramCallback()
 {
     __delay_ms(500);
-    startProgram(1, (char *[]){"start", "40.0", 500});
+    startProgram(3, (char *[]){"start", "80.0", "200"});
 }
 
 void toggleLED(int argc, char *argv[])

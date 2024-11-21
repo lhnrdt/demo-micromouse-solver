@@ -17,10 +17,10 @@
 /*Movement PID Defines*/
 #define MOVEMENT_FORWARD_MAX_RPM_FACTOR 0.85                                      // percentage of max RPM available to move forwards [0-1]
 #define MOVEMENT_ROTATION_TOLERANCE 3.0                                           // Allowed angle offset for a turn to be considered complete [deg]
-#define BRAKING_DISTANCE 120                                                      // Minimum distance before slowing down  [mm]
 #define STOP_BEFORE_WALL_DISTANCE (MAZE_CELL_SIZE / 2) - ROBOT_SENSOR_AXIS_OFFSET // Minimum distance before stopping infront of a wall [mm]
 #define WALL_SENSE_OFFSET_MM MAZE_CELL_SIZE / 2                                   // distance after e24ntering a new cell to sensing if there is a wall [mm]
 #define DISTANCE_AFTER_SPACING_MM 110.0                                           // distance after entering a new cell to stop [mm]
+#define BRAKING_DISTANCE 110.0                                                    // Minimum distance before slowing down  [mm]
 #define MIN_GAP_WIDTH 90                                                          // minimum distance without wall to be considered a gap [mm]
 
 #define MOVEMENT_PID_ANGLE_ID 2                              // PID controller ID for the angle
@@ -62,7 +62,6 @@
 #define MOTORS_PID_KI 1.2        // 1.2           // PID controller Integral constant
 #define MOTORS_PID_KD 0.0023     // 0.0023        // PID controller Derivative constant
 #define MOTORS_PID_SMOOTHING 0.8 // Smoothing factor for the derivative error
-#define MOTORS_PID_MAX_ACC 350   // Max acceleration of the motors [RPM/s]
-#define MOTORS_MAX_DCC 350       // Max deceleration of the motors [RPM/s]
+#define MOTORS_PID_MAX_ACC 300    // Max acceleration of the motors [RPM/s]
 
 #endif /* CONTROL_H */
